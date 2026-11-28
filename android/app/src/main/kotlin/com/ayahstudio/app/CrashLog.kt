@@ -79,7 +79,7 @@ object CrashLog {
             } catch (_: Throwable) {}
         }
         if (sb.isEmpty()) return null
-        sb.append("== آخر خطوات التصدير ==\n").append(if (traceText.isEmpty()) "(ما في)" else traceText)
+        sb.append("== آخر خطوات التصدير ==\n").append(if (traceText.isEmpty()) "(لا يوجد)" else traceText)
         sb.append("\nجهاز: ${Build.MANUFACTURER} ${Build.MODEL}، أندرويد ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         return sb.toString()
     }

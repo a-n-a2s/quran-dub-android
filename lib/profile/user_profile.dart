@@ -124,15 +124,15 @@ String cleanName(String raw) {
 String? validateName(String raw) {
   final s = cleanName(raw);
   if (s.isEmpty) return 'اكتب اسمك';
-  if (!RegExp(r'[\p{L}]', unicode: true).hasMatch(s)) return 'الاسم لازم يكون فيه حروف';
+  if (!RegExp(r'[\p{L}]', unicode: true).hasMatch(s)) return 'يجب أن يحتوي الاسم على حروف';
   return null;
 }
 
 /// null = العمر مقبول، وإلا رسالة الخطأ.
 String? validateAge(int? age) {
-  if (age == null) return 'اختار عمرك';
+  if (age == null) return 'اختر عمرك';
   if (age < kMinAge || age > kMaxAge) {
-    return 'العمر لازم يكون بين $kMinAge و$kMaxAge';
+    return 'يجب أن يكون العمر بين $kMinAge و$kMaxAge';
   }
   return null;
 }

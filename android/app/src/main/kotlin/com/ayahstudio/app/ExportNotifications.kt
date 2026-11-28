@@ -35,7 +35,7 @@ object ExportNotifications {
         )
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_DONE, "انتهاء التصدير", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "لما الفيديو يجهز أو يصير خطأ"
+                description = "عند جاهزية الفيديو أو حدوث خطأ"
             }
         )
     }
@@ -99,7 +99,7 @@ object ExportNotifications {
             .setContentTitle("الفيديو جاهز ✅")
             .setContentText(
                 (if (title.isEmpty()) "" else "$title — ") +
-                    (if (saved) "محفوظ بالمعرض (Movies/AyahStudio)" else "اضغط للفتح")
+                    (if (saved) "محفوظ في المعرض (Movies/AyahStudio)" else "اضغط للفتح")
             )
             .setAutoCancel(true)
             .setContentIntent(view)
@@ -114,7 +114,7 @@ object ExportNotifications {
         if (!nm.areNotificationsEnabled()) return
         val n = NotificationCompat.Builder(ctx, CHANNEL_DONE)
             .setSmallIcon(R.drawable.ic_stat_ayah)
-            .setContentTitle(if (title.isEmpty()) "ما خلص التصدير" else "ما خلص التصدير: $title")
+            .setContentTitle(if (title.isEmpty()) "لم يكتمل التصدير" else "لم يكتمل التصدير: $title")
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setAutoCancel(true)

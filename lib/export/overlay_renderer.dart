@@ -47,7 +47,7 @@ class OverlayRenderController {
   Future<Uint8List> renderPng(OverlayRenderJob job) {
     final h = _host;
     if (h == null) {
-      throw StateError('OverlayRenderHost مش بالشجرة');
+      throw StateError('OverlayRenderHost ليس في الشجرة');
     }
     return h._render(job);
   }
@@ -101,21 +101,21 @@ class _OverlayRenderHostState extends State<OverlayRenderHost> {
   }
 
   Future<Uint8List> _renderNow(OverlayRenderJob job) async {
-    if (!mounted) throw StateError('OverlayRenderHost انشال');
+    if (!mounted) throw StateError('أُزيل OverlayRenderHost');
     setState(() => _job = job);
     await WidgetsBinding.instance.endOfFrame;
     final ro = _boundary.currentContext?.findRenderObject();
     if (ro is! RenderRepaintBoundary) {
-      throw StateError('ما لقينا مكان الرسم');
+      throw StateError('لم يُعثَر على مكان الرسم');
     }
     final image = await ro.toImage(pixelRatio: 1.0);
     try {
       if (image.width != job.width || image.height != job.band.height) {
         throw StateError(
-            'حجم صورة النص ${image.width}x${image.height} بدل ${job.width}x${job.band.height}');
+            'حجم صورة النص ${image.width}x${image.height} بدلًا من ${job.width}x${job.band.height}');
       }
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) throw StateError('ما قدرنا نحوّل صورة النص لـ PNG');
+      if (data == null) throw StateError('تعذّر تحويل صورة النص إلى PNG');
       return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } finally {
       image.dispose();

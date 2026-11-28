@@ -37,7 +37,7 @@ class SegmentMatch {
             ? '1:1 (بسملة)'
             : (preambles.isNotEmpty
                 ? preambles.map((p) => p == PreambleType.basmala ? 'بسملة' : 'استعاذة').join('+')
-                : 'مش قرآن / ما انطابق'));
+                : 'ليس قرآنًا / لم يُطابَق'));
     return where;
   }
 }

@@ -144,7 +144,7 @@ class ElementPlacement {
 
   @override
   String toString() =>
-      '${enabled ? 'شغّال' : 'مطفي'} ×${scale.toStringAsFixed(2)}${anchor == null ? '' : ' @$anchor'}';
+      '${enabled ? 'مفعّل' : 'معطّل'} ×${scale.toStringAsFixed(2)}${anchor == null ? '' : ' @$anchor'}';
 }
 
 /// مواقع وتشغيل وأحجام العناصر الخمسة. الافتراضي = شكل المقطع المرجعي بالضبط:

@@ -46,7 +46,7 @@ class ProjectLauncher {
         ),
       ));
     } catch (e) {
-      if (context.mounted) _toast(context, 'ما قدرنا نقرأ معلومات الفيديو: $e');
+      if (context.mounted) _toast(context, 'تعذّرت قراءة معلومات الفيديو: $e');
     }
   }
 
@@ -67,8 +67,8 @@ class ProjectLauncher {
                 const GoldLoader(),
                 const SizedBox(height: 18),
                 Text(p?.fraction == null
-                    ? 'جاري اختيار الفيديو…'
-                    : 'جاري تجهيز الفيديو… ${(p!.fraction! * 100).round()}٪'),
+                    ? 'جارٍ اختيار الفيديو…'
+                    : 'جارٍ تجهيز الفيديو… ${(p!.fraction! * 100).round()}٪'),
                 const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
@@ -89,7 +89,7 @@ class ProjectLauncher {
     } catch (e) {
       if (context.mounted) {
         Navigator.of(context).pop();
-        _toast(context, 'ما قدرنا نجيب الفيديو من المعرض: $e');
+        _toast(context, 'تعذّر جلب الفيديو من المعرض: $e');
       }
     }
   }
@@ -105,7 +105,7 @@ class ProjectLauncher {
     } on NoCameraAppException catch (e) {
       if (context.mounted) _toast(context, '$e');
     } catch (e) {
-      if (context.mounted) _toast(context, 'ما قدرنا نفتح الكاميرا: $e');
+      if (context.mounted) _toast(context, 'تعذّر فتح الكاميرا: $e');
     }
   }
 
@@ -127,7 +127,7 @@ class ProjectLauncher {
                     textAlign: TextAlign.center,
                     style: Theme.of(ctx).textTheme.titleLarge),
                 const SizedBox(height: 6),
-                Text('اختار مقطع فيه تلاوة، والتطبيق بيكتب الآيات والتفسير لحاله',
+                Text('اختر مقطعًا فيه تلاوة، وسيكتب التطبيق الآيات والتفسير تلقائيًا',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: p.textMuted, fontSize: 13)),
                 const SizedBox(height: 20),
@@ -159,12 +159,12 @@ class ProjectLauncher {
       final remove = await showAyahDialog<bool>(
         context,
         (ctx) => AlertDialog(
-          title: const Text('الفيديو ما عاد موجود'),
+          title: const Text('الفيديو لم يعد موجودًا'),
           content: const Text(
-              'ملف الفيديو انمسح من الجوال (أو من ذاكرة التطبيق المؤقتة). بدك تشيل المشروع من القائمة؟'),
+              'حُذف ملف الفيديو من الجهاز (أو من ذاكرة التطبيق المؤقتة). هل تريد إزالة المشروع من القائمة؟'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خليه')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('شيله')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('أبقِه')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('أزِله')),
           ],
         ),
       );
@@ -447,14 +447,14 @@ class _UploadCard extends StatelessWidget {
               onPressed: () => ProjectLauncher.pickFromGallery(context),
             ),
             const SizedBox(height: 14),
-            Text('ارفع مقطع قرآن لإضافة الآيات والتفسير',
+            Text('ارفع مقطعًا قرآنيًا لإضافة الآيات والتفسير',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: kUiFont, fontSize: 15, color: p.accentText)),
             const SizedBox(height: 10),
             TextButton.icon(
               onPressed: () => ProjectLauncher.recordFromCamera(context),
               icon: const Icon(Icons.videocam_outlined, size: 20),
-              label: const Text('أو صوّر مقطع هلأ'),
+              label: const Text('أو صوّر مقطعًا الآن'),
             ),
           ],
         ),
@@ -540,11 +540,11 @@ class _EmptyProjects extends StatelessWidget {
             child: Image.asset('assets/branding/logo_wave.png', height: 46),
           ),
           const SizedBox(height: 14),
-          Text('ما في مشاريع لسا',
+          Text('لا توجد مشاريع بعد',
               style: TextStyle(
                   fontFamily: kUiFont, fontSize: 17, fontWeight: FontWeight.w700, color: p.text)),
           const SizedBox(height: 6),
-          Text('أول مقطع بترفعه رح يطلع هون، وبترجع تكمّل عليه وقت ما بدك.',
+          Text('سيظهر هنا أول مقطع ترفعه، ويمكنك العودة لإكماله متى شئت.',
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: kUiFont, fontSize: 13, color: p.textMuted)),
         ],
@@ -561,7 +561,7 @@ class ProjectCard extends StatelessWidget {
 
   String _ago(DateTime t) {
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'هلأ';
+    if (d.inMinutes < 1) return 'الآن';
     if (d.inHours < 1) return 'قبل ${toArabicDigits('${d.inMinutes}')} د';
     if (d.inDays < 1) return 'قبل ${toArabicDigits('${d.inHours}')} س';
     if (d.inDays < 30) return 'قبل ${toArabicDigits('${d.inDays}')} يوم';
@@ -577,11 +577,11 @@ class ProjectCard extends StatelessWidget {
     final ok = await showAyahDialog<bool>(
       context,
       (ctx) => AlertDialog(
-        title: const Text('شيل المشروع من القائمة؟'),
-        content: const Text('الفيديو الأصلي ما بينمسح من الجوال.'),
+        title: const Text('إزالة المشروع من القائمة؟'),
+        content: const Text('لن يُحذَف الفيديو الأصلي من الجهاز.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('شيله')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('أزِله')),
         ],
       ),
     );
@@ -691,7 +691,7 @@ class ProjectsPage extends StatelessWidget {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
           sliver: SliverToBoxAdapter(
-            child: Text('كل مقطع حلّلته، مع تعديلاتك عليه. اكبس عليه لترجع للمحرر.',
+            child: Text('كل مقطع حلّلته مع تعديلاتك عليه. اضغط عليه للعودة إلى المحرر.',
                 style: TextStyle(fontFamily: kUiFont, fontSize: 13, color: p.textMuted)),
           ),
         ),
@@ -762,7 +762,7 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
             child: tile(
               Icons.person_rounded,
-              prof == null ? 'ملفك' : prof.name,
+              prof == null ? 'ملفك الشخصي' : prof.name,
               prof == null ? 'الاسم والعمر' : 'العمر: ${toArabicDigits('${prof.age}')} سنة',
               trailing: Icon(Icons.edit_rounded, color: p.textMuted, size: 20),
               onTap: () => showProfileEditor(context),
@@ -784,7 +784,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               const Divider(height: 1),
-              tile(Icons.translate_rounded, 'لغة الواجهة', 'العربية (باقي اللغات قريباً)'),
+              tile(Icons.translate_rounded, 'لغة الواجهة', 'العربية (بقية اللغات قريبًا)'),
               const Divider(height: 1),
               tile(Icons.menu_book_rounded, 'مصادر النص والتفسير',
                   'الرسم العثماني (مجمع الملك فهد عبر Tanzil) • التفسير الميسر',
@@ -818,8 +818,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       future: _dbCheck ??= _checkDb(),
                       builder: (_, s) => Text(
                         s.hasError
-                            ? 'خطأ بقاعدة البيانات: ${s.error}'
-                            : (s.data ?? 'جاري فحص قاعدة البيانات…'),
+                            ? 'خطأ في قاعدة البيانات: ${s.error}'
+                            : (s.data ?? 'جارٍ فحص قاعدة البيانات…'),
                         style: const TextStyle(fontSize: 13),
                       ),
                     ),

@@ -64,7 +64,7 @@ object AudioDecoder {
                     break
                 }
             }
-            if (track < 0 || format == null) throw IOException("ما في مسار صوت بالملف")
+            if (track < 0 || format == null) throw IOException("لا يوجد مسار صوتي في الملف")
             // بس مسار الصوت منتقي (extractor.readSampleData ما بيقرأ غيره).
             extractor.selectTrack(track)
             val mime = format.getString(MediaFormat.KEY_MIME)!!

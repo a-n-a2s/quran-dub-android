@@ -47,7 +47,7 @@ object MediaCopier {
         val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
         destDir.mkdirs()
         val out = File(destDir, "${System.currentTimeMillis()}_$safe")
-        val input = resolver.openInputStream(uri) ?: throw IOException("ما قدرت أفتح الملف")
+        val input = resolver.openInputStream(uri) ?: throw IOException("تعذّر فتح الملف")
         var copied = 0L
         input.use { src ->
             out.outputStream().use { dst ->

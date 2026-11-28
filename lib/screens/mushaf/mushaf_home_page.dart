@@ -76,7 +76,7 @@ class _MushafHomePageState extends State<MushafHomePage> {
                           Text('مصحفي',
                               style: TextStyle(
                                   fontFamily: kUiFont, fontSize: 28, fontWeight: FontWeight.w700, color: p.text)),
-                          Text('المصحف كامل بالرسم العثماني، مع التفسير الميسر، بدون نت',
+                          Text('المصحف كاملًا بالرسم العثماني مع التفسير الميسر، دون إنترنت',
                               style: TextStyle(fontFamily: kUiFont, fontSize: 13, color: p.textMuted)),
                         ],
                       ),
@@ -110,7 +110,7 @@ class _MushafHomePageState extends State<MushafHomePage> {
                             }),
                             icon: Icon(Icons.close_rounded, color: p.textMuted),
                           ),
-                    helperText: _q.isEmpty ? 'بنص الآية، أو اسم السورة، أو مثلاً ٢:٢٥٥' : null,
+                    helperText: _q.isEmpty ? 'بنص الآية، أو اسم السورة، أو مثلًا ٢:٢٥٥' : null,
                   ),
                 ),
               ),
@@ -186,7 +186,7 @@ class _MushafHomePageState extends State<MushafHomePage> {
         sliver: SliverToBoxAdapter(
           child: Text(
             count == 0
-                ? 'ما لقينا شي. جرّب كلمة من الآية، أو اسم السورة، أو رقمها مثل ٢:٢٥٥'
+                ? 'لا توجد نتائج. جرّب كلمة من الآية، أو اسم السورة، أو رقمها مثل ٢:٢٥٥'
                 : '${toArabicIndic(count)}${ayahs.length >= 50 ? '+' : ''} نتيجة',
             style: TextStyle(fontFamily: kUiFont, fontSize: 13, color: p.textMuted),
           ),

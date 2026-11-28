@@ -77,7 +77,7 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
       });
       _loadPreview();
     } catch (e) {
-      if (mounted) setState(() => _error = 'ما قدرنا نقرأ السور: $e');
+      if (mounted) setState(() => _error = 'تعذّرت قراءة السور: $e');
     }
   }
 
@@ -176,7 +176,7 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
                       Navigator.of(context).pop((a.surahNumber, a.ayahNumber)),
                 ),
               const Divider(height: 24),
-              const Text('أو اختار السورة والآية:',
+              const Text('أو اختر السورة والآية:',
                   style: TextStyle(fontSize: 13, color: Colors.white70)),
               const SizedBox(height: 6),
               Row(

@@ -21,7 +21,7 @@ object FrameGrabber {
             val rotation = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
                 ?.toIntOrNull() ?: 0
             val raw = r.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
-                ?: throw IOException("ما في إطار عند $timeUs")
+                ?: throw IOException("لا يوجد إطار عند $timeUs")
             // أغلب الأجهزة بترجع الإطار معدول؛ لو لأ (الشكل عكس المطلوب) بنعدله.
             val wantPortrait = height > width
             val isPortrait = raw.height > raw.width

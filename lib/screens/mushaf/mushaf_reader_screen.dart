@@ -80,11 +80,11 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final here = _page.value;
     if (b.savedPage == here) {
       await _repo.clearSaved();
-      _toast('شلنا العلامة');
+      _toast('أُزيلت العلامة');
     } else {
       await _repo.savePage(here);
       HapticFeedback.mediumImpact();
-      _toast('انحفظ مكانك: صفحة ${toArabicIndic(here)}');
+      _toast('حُفظ موضعك: صفحة ${toArabicIndic(here)}');
     }
   }
 
@@ -155,7 +155,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text('اكبس على أي آية لتشوف تفسيرها وخياراتها',
+                child: Text('اضغط على أي آية لترى تفسيرها وخياراتها',
                     style: TextStyle(fontFamily: kUiFont, fontSize: 11.5, color: p.textMuted)),
               ),
             ],
@@ -199,13 +199,13 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'رجوع للفهرس',
+            tooltip: 'العودة إلى الفهرس',
             onPressed: onClose,
             icon: Icon(Icons.close_rounded, color: p.text),
           ),
           // السهم لليمين = الصفحة اللي قبل، والشمال = الجاية (زي تقليب المصحف).
           // (أيقونات chevron بتنقلب لحالها بالواجهة العربية.)
-          arrow(Icons.chevron_left_rounded, 'الصفحة اللي قبل', onPrev),
+          arrow(Icons.chevron_left_rounded, 'الصفحة السابقة', onPrev),
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
@@ -232,13 +232,13 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-          arrow(Icons.chevron_right_rounded, 'الصفحة الجاية', onNext),
+          arrow(Icons.chevron_right_rounded, 'الصفحة التالية', onNext),
           ValueListenableBuilder(
             valueListenable: MushafRepository.instance.bookmarks,
             builder: (_, b, __) {
               final saved = b.savedPage == page;
               return IconButton(
-                tooltip: saved ? 'شيل العلامة' : 'احفظ مكاني',
+                tooltip: saved ? 'إزالة العلامة' : 'احفظ موضعي',
                 onPressed: onSave,
                 icon: Icon(saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
                     color: saved ? AyahColors.gold : p.text),
@@ -329,7 +329,7 @@ class _MushafJumpPanelState extends State<MushafJumpPanel> {
                       ),
                       const Spacer(),
                       GoldButton(
-                        label: 'روح لصفحة ${toArabicIndic(page)}',
+                        label: 'اذهب إلى صفحة ${toArabicIndic(page)}',
                         icon: Icons.menu_book_rounded,
                         onPressed: () => Navigator.pop(context, page),
                       ),

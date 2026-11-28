@@ -63,7 +63,7 @@ void main() {
     expect(t.widget<TextField>(startField).controller!.text, '1.10');
 
     // "من هون": البداية = موقع التشغيل.
-    await t.tap(find.text('من هون'));
+    await t.tap(find.text('من هنا'));
     await t.pump();
     expect(calls.last, (2.2, 3.0));
 
@@ -109,7 +109,7 @@ void main() {
         }),
       ),
     ));
-    expect(find.text('بده مراجعة'), findsWidgets); // المقطع الثاني مميّز
+    expect(find.text('بحاجة إلى مراجعة'), findsWidgets); // المقطع الثاني مميّز
     await t.tap(find.text('نص').first);
     await t.pump();
     expect(selected, 0);

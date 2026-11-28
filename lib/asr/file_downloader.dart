@@ -47,7 +47,7 @@ Future<void> downloadFile(
         if (got != expectedSha256.toLowerCase()) {
           await part.delete();
           throw DownloadException(
-              'SHA256 ما طابق لـ ${url.pathSegments.last}: '
+              'SHA256 غير مطابق لـ ${url.pathSegments.last}: '
               'المتوقع $expectedSha256، الموجود $got');
         }
       }
@@ -106,7 +106,7 @@ Future<void> _downloadOnce(
       await sink.close();
     }
     if (total != null && received != total) {
-      throw DownloadException('التحميل انقطع ($received من $total بايت)');
+      throw DownloadException('انقطع التحميل ($received من $total بايت)');
     }
   } finally {
     client.close(force: true);

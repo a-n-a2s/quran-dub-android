@@ -79,7 +79,7 @@ class AyahCueOverlay(private val plan: ExportPlan) : BitmapOverlay() {
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
             val bmp = BitmapFactory.decodeFile(cue.png, opts)
-                ?: throw VideoFrameProcessingException("ما قدرنا نقرأ صورة النص: ${cue.png}")
+                ?: throw VideoFrameProcessingException("تعذّرت قراءة صورة النص: ${cue.png}")
             loadedBitmap = bmp
             loadedIndex = i
             loadedCount++

@@ -359,7 +359,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 700));
     await _settle(t);
     // نكبس الزر نفسه (النص جوا طبقة الزر ما بيستقبل الضغط بالاختبار).
-    t.widget<GoldButton>(find.widgetWithText(GoldButton, 'خلصنا، يلا')).onPressed!();
+    t.widget<GoldButton>(find.widgetWithText(GoldButton, 'انتهينا، لنبدأ')).onPressed!();
     await _settle(t);
     expect(saved?.name, 'أنس');
     expect(saved?.age, kDefaultAge);
@@ -423,7 +423,7 @@ void main() {
     await t.pumpWidget(_app(MushafReaderScreen(index: idx, initialPage: 604)));
     await _settle(t);
     await _shot(t, '12_mushaf_page604');
-    await t.tap(find.byTooltip('الصفحة اللي قبل'));
+    await t.tap(find.byTooltip('الصفحة السابقة'));
     await t.pump(const Duration(milliseconds: 500));
     await _settle(t);
     expect(find.textContaining('صفحة ٦٠٣'), findsOneWidget);

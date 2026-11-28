@@ -125,9 +125,9 @@ class _AyahActionsPanelState extends State<AyahActionsPanel> {
                     _Action(
                       icon: Icons.translate_rounded,
                       label: 'الترجمة',
-                      badge: 'تضاف لاحقاً',
+                      badge: 'تُضاف لاحقًا',
                       dim: true,
-                      onTap: () => _toast('الترجمات (الإنجليزية والإندونيسية والماليزية) بتنضاف قريباً'),
+                      onTap: () => _toast('الترجمات (الإنجليزية والإندونيسية والماليزية) ستُضاف قريبًا'),
                     ),
                     _Action(
                       icon: Icons.copy_rounded,
@@ -135,7 +135,7 @@ class _AyahActionsPanelState extends State<AyahActionsPanel> {
                       onTap: () async {
                         await Clipboard.setData(ClipboardData(text: ayahShareText(a, s)));
                         HapticFeedback.lightImpact();
-                        _toast('انسخت الآية');
+                        _toast('نُسخت الآية');
                       },
                     ),
                     _Action(
@@ -143,7 +143,7 @@ class _AyahActionsPanelState extends State<AyahActionsPanel> {
                       label: 'مشاركة',
                       onTap: () async {
                         final ok = await TextShare.share(ayahShareText(a, s));
-                        if (!ok) _toast('ما قدرنا نفتح المشاركة');
+                        if (!ok) _toast('تعذّر فتح المشاركة');
                       },
                     ),
                     _Action(
@@ -191,7 +191,7 @@ class _AyahActionsPanelState extends State<AyahActionsPanel> {
                                 Text(
                                   snap.connectionState != ConnectionState.done
                                       ? 'لحظة…'
-                                      : (t == null ? 'ما لقينا التفسير' : TafsirDisplay.withFinalStop(t)),
+                                      : (t == null ? 'لم يُعثَر على التفسير' : TafsirDisplay.withFinalStop(t)),
                                   style: TextStyle(fontFamily: 'Amiri', fontSize: 18, height: 1.8, color: p.text),
                                 ),
                               ],

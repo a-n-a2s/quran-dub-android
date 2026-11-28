@@ -163,7 +163,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
       case SegmentKind.basmala:
         return 'بسملة';
       case SegmentKind.istiadha:
-        return 'استعاذة (ما بتنكتب)';
+        return 'استعاذة (لا تُكتَب)';
       case SegmentKind.nonQuran:
         return 'كلام غير قرآني';
     }
@@ -186,7 +186,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
         children: [
           Row(
             children: [
-              _big(Icons.chevron_right, 'المقطع اللي قبله',
+              _big(Icons.chevron_right, 'المقطع السابق',
                   widget.index > 0 ? () => widget.onStep(-1) : null),
               Expanded(
                 child: Text(
@@ -198,9 +198,9 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                       fontSize: 15, fontWeight: FontWeight.bold, color: _gold),
                 ),
               ),
-              _big(Icons.chevron_left, 'المقطع اللي بعده',
+              _big(Icons.chevron_left, 'المقطع التالي',
                   widget.index + 1 < widget.count ? () => widget.onStep(1) : null),
-              _big(Icons.close, 'سكّر اللوحة', widget.onClose),
+              _big(Icons.close, 'إغلاق اللوحة', widget.onClose),
             ],
           ),
           if (s.text.isNotEmpty)
@@ -224,10 +224,10 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                   Expanded(
                     child: Text(
                       s.inferred
-                          ? 'التعرف ما سمع هالآية، وتوقيتها تقديري. تأكد منها.'
+                          ? 'لم يلتقط التعرّف هذه الآية، وتوقيتها تقديري. تحقّق منها.'
                           : (s.suggestedRef != null && s.kind == SegmentKind.nonQuran
-                              ? 'شكلها آية (${s.suggestedRef}) بس مش أكيد.'
-                              : 'التطبيق مش متأكد من هالمقطع.'),
+                              ? 'يبدو أنها آية (${s.suggestedRef})، لكن ذلك غير مؤكد.'
+                              : 'التطبيق غير متأكد من هذا المقطع.'),
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),
@@ -235,7 +235,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                     style: FilledButton.styleFrom(
                         minimumSize: const Size(72, 44), backgroundColor: _review),
                     onPressed: widget.onConfirm,
-                    child: const Text('صح ✓'),
+                    child: const Text('صحيح ✓'),
                   ),
                 ],
               ),
@@ -248,7 +248,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               'المدة ${(s.end - s.start).toStringAsFixed(2)} ثانية'
-              ' • اسحب المقبضين الذهبيين فوق كمان',
+              ' • ويمكنك أيضًا سحب المقبضين الذهبيين في الأعلى',
               style: const TextStyle(fontSize: 12, color: Colors.white60),
             ),
           ),
@@ -259,10 +259,10 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
             children: [
               _action(Icons.play_arrow, 'شغّل المقطع', widget.onPlay),
               if (s.kind != SegmentKind.istiadha)
-                _action(Icons.menu_book, s.isAyah ? 'تغيير الآية' : 'خليها آية',
+                _action(Icons.menu_book, s.isAyah ? 'تغيير الآية' : 'اجعلها آية',
                     widget.onChangeAyah),
               if (s.isAyah || s.kind == SegmentKind.basmala)
-                _action(Icons.text_fields, 'مش آية (نص خاص)', widget.onConvertToNonQuran),
+                _action(Icons.text_fields, 'ليست آية (نص خاص)', widget.onConvertToNonQuran),
               _action(Icons.delete_outline, 'حذف المقطع', () async {
                 final ok = await showDialog<bool>(
                   context: context,
@@ -271,7 +271,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                     child: AlertDialog(
                       title: const Text('حذف المقطع؟'),
                       content: const Text(
-                          'بيختفي من الخط الزمني ومن الفيديو. بتقدر ترجّع كل التعديلات بزر "رجوع للتحليل الأصلي".'),
+                          'سيختفي من الخط الزمني ومن الفيديو، ويمكنك التراجع عن كل التعديلات بزر "العودة إلى التحليل الأصلي".'),
                       actions: [
                         TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
@@ -289,7 +289,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
           ),
           if (s.kind == SegmentKind.nonQuran) ...[
             const SizedBox(height: 10),
-            const Text('النص اللي بيطلع بهالجزء (مقدمة، دعاء…). فاضي = الشاشة نظيفة.',
+            const Text('النص الذي يظهر في هذا الجزء (مقدمة، دعاء…). تركه فارغًا = شاشة خالية.',
                 style: TextStyle(fontSize: 12, color: Colors.white70)),
             const SizedBox(height: 4),
             TextField(
@@ -300,7 +300,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
               maxLines: 3,
               style: const TextStyle(fontSize: 16),
               decoration: const InputDecoration(
-                  border: OutlineInputBorder(), hintText: 'اكتب النص هون'),
+                  border: OutlineInputBorder(), hintText: 'اكتب النص هنا'),
               onChanged: widget.onUserText,
             ),
           ],
@@ -309,13 +309,13 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
             Row(
               children: [
                 const Expanded(
-                  child: Text('أحجام هالمقطع بس',
+                  child: Text('أحجام هذا المقطع فقط',
                       style: TextStyle(fontSize: 13, color: Colors.white)),
                 ),
                 if (widget.hasOwnScales)
                   TextButton(
                       onPressed: widget.onResetScales,
-                      child: const Text('رجّع للحجم العام')),
+                      child: const Text('إعادة إلى الحجم العام')),
               ],
             ),
             for (final e in widget.scales.keys)
@@ -410,7 +410,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                 minimumSize: const Size(56, 44),
                 padding: const EdgeInsets.symmetric(horizontal: 6)),
             onPressed: () => _toPlayhead(isStart),
-            child: Text(isStart ? 'من هون' : 'لهون',
+            child: Text(isStart ? 'من هنا' : 'إلى هنا',
                 style: const TextStyle(fontSize: 12)),
           ),
         ),

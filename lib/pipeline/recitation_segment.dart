@@ -165,16 +165,16 @@ class RecitationSegment {
         SegmentKind.basmala => 'بسملة',
         SegmentKind.istiadha => 'استعاذة (مخفية)',
         SegmentKind.nonQuran => (userText ?? '').trim().isEmpty
-            ? 'مش قرآن (فاضي)'
+            ? 'ليس قرآنًا (فارغ)'
             : 'نص المستخدم',
       };
 
   /// سطر ملخص: [0.10–5.51s] 1:1 آية ثقة 90%
   String describe() {
     final where = ref ?? '';
-    final review = needsReview ? ' ⚠️ بده مراجعة' : '';
+    final review = needsReview ? ' ⚠️ بحاجة إلى مراجعة' : '';
     final sug = (suggestedRef == null ? '' : ' (اقتراح $suggestedRef)') +
-        (inferred ? ' (مستنتجة: التعرف ما طلّعها)' : '');
+        (inferred ? ' (مستنتجة: لم يلتقطها التعرّف)' : '');
     return '[${start.toStringAsFixed(2)}–${end.toStringAsFixed(2)}s] '
         '${where.isEmpty ? '' : '$where '}$kindLabel'
         '${showAyahNumber ? ' ﴿$ayah﴾' : ''} ثقة ${(confidence * 100).round()}%'

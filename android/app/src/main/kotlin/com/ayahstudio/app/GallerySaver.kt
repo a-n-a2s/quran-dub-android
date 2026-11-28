@@ -55,7 +55,7 @@ object GallerySaver {
         val uri = resolver.insert(collection, values)
             ?: throw IllegalStateException("MediaStore رفض إضافة الفيديو")
         try {
-            val out = resolver.openOutputStream(uri) ?: throw IllegalStateException("ما انفتح ملف المعرض")
+            val out = resolver.openOutputStream(uri) ?: throw IllegalStateException("تعذّر فتح ملف المعرض")
             file.inputStream().use { src -> out.use { dst -> copy(src, dst, file.length(), onProgress) } }
             resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
         } catch (e: Exception) {
@@ -67,9 +67,9 @@ object GallerySaver {
 
     @Suppress("DEPRECATION")
     private fun saveLegacy(ctx: Context, file: File, name: String, onProgress: (Float) -> Unit): Saved {
-        if (!canSave(ctx)) throw SecurityException("صلاحية التخزين مش موجودة")
+        if (!canSave(ctx)) throw SecurityException("صلاحية التخزين غير ممنوحة")
         val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), ALBUM)
-        if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("ما قدرنا ننشئ مجلد $dir")
+        if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("تعذّر إنشاء المجلد $dir")
         val dest = File(dir, name)
         file.inputStream().use { src -> dest.outputStream().use { dst -> copy(src, dst, file.length(), onProgress) } }
         val values = ContentValues().apply {

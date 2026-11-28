@@ -564,7 +564,7 @@ class _TimelinePainter extends CustomPainter {
     _fill.color = const Color(0x0FFFFFFF);
     canvas.drawRRect(RRect.fromLTRBR(x0, top, xEnd, top + h, const Radius.circular(8)), _fill);
     if (segments.isEmpty) {
-      final tp = label('اكبس + لتضيف آية');
+      final tp = label('اضغط + لإضافة آية');
       tp.paint(canvas, Offset(size.width / 2 - tp.width / 2, top + (h - tp.height) / 2));
     }
     RRect? selRect;

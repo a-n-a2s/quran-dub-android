@@ -66,7 +66,7 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
         _setStep('اختيار ملف...');
         final picked = await MediaPicker.pick();
         if (picked == null) {
-          _log('ما انختار ملف.');
+          _log('لم يُختَر أي ملف.');
           return;
         }
         input = picked.path;
@@ -96,7 +96,7 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
         input = await mgr.ensureTestClip(
             onProgress: (r, t) =>
                 _setStep('تحميل مقطع الاختبار', t == null ? null : r / t));
-        _log('مقطع الاختبار: ${had ? 'موجود' : 'نزل وتحقق SHA256'} '
+        _log('مقطع الاختبار: ${had ? 'موجود' : 'نُزِّل وتُحقِّق من SHA256'} '
             '(${_sec(clipSw.elapsedMilliseconds)})');
       }
 
@@ -124,14 +124,14 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
       _log('— النتيجة —');
       _log('الآيات: ${found.join('، ')}');
       final review = r.segments.where((s) => s.needsReview).length;
-      if (review > 0) _log('بدها مراجعة: $review مقاطع');
+      if (review > 0) _log('تحتاج إلى مراجعة: $review مقاطع');
       if (!pickFile) {
         final missing = _expected.where((e) => !found.contains(e)).toList();
         final wrong = found.where((f) => !_expected.contains(f)).toList();
         _passed = missing.isEmpty && wrong.isEmpty;
         _log(_passed!
             ? '✅ مطابق: الفاتحة 1:1–1:7 كاملة'
-            : '❌ ناقص: ${missing.join('، ')}${wrong.isEmpty ? '' : ' | غلط: ${wrong.join('، ')}'}');
+            : '❌ ناقص: ${missing.join('، ')}${wrong.isEmpty ? '' : ' | خطأ: ${wrong.join('، ')}'}');
       } else {
         _passed = true;
       }
@@ -139,14 +139,14 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
       // 3) أوقات كل خطوة.
       _log('— وقت كل خطوة —');
       _log('قاعدة البيانات + QuranMatcher: '
-          '${matcherMs <= 5 ? 'كانوا جاهزين' : 'جهزوا بعد ${_sec(matcherMs)}'}'
+          '${matcherMs <= 5 ? 'كانا جاهزين' : 'جهزا بعد ${_sec(matcherMs)}'}'
           '، نص الآيات والتفسير: ${textMs <= 5 ? 'جاهز' : _sec(textMs)}');
       _log('النموذج: ${r.modelReport}');
       _log('فك الصوت: ${_sec(r.timings['decode'] ?? 0)} | '
           'انتظار القرآن: ${_sec(r.timings['quran_wait'] ?? 0)} | '
           'المطابقة + التقسيم: ${r.timings['match']}ms');
       _log('طول الصوت: ${t.audioSeconds.toStringAsFixed(1)} ثانية (${t.sourceSampleRate}Hz)');
-      _log('خيطين: تحميل المحرك ${t.initMs == 0 ? '0ms (عايش من قبل)' : '${t.initMs}ms'} | '
+      _log('خيطان: تحميل المحرك ${t.initMs == 0 ? '0ms (محمّل مسبقًا)' : '${t.initMs}ms'} | '
           'VAD + تعرف ${t.recognizeMs}ms → RTF ${t.rtf.toStringAsFixed(3)}');
 
       // 4) نفس الملف بـ 4 خيوط (المقارنة).
@@ -157,11 +157,11 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
       final same = t4.segments.length == t.segments.length &&
           [for (var i = 0; i < t.segments.length; i++) t4.segments[i].text == t.segments[i].text]
               .every((e) => e);
-      _log('4 خيوط: تحميل المحرك ${t4.initMs == 0 ? '0ms (عايش من قبل)' : '${t4.initMs}ms'} | '
+      _log('4 خيوط: تحميل المحرك ${t4.initMs == 0 ? '0ms (محمّل مسبقًا)' : '${t4.initMs}ms'} | '
           'VAD + تعرف ${t4.recognizeMs}ms → RTF ${t4.rtf.toStringAsFixed(3)} '
           '(${t.recognizeMs == 0 ? '' : '${(t.recognizeMs / t4.recognizeMs).toStringAsFixed(2)}× '}'
-          'مقارنة بخيطين، النص ${same ? 'نفسه ✅' : 'اختلف ⚠️'})');
-      _log('الجوال: ${Platform.numberOfProcessors} أنوية، Android ${Platform.operatingSystemVersion}');
+          'مقارنةً بخيطين، النص ${same ? 'نفسه ✅' : 'اختلف ⚠️'})');
+      _log('الجهاز: ${Platform.numberOfProcessors} أنوية، Android ${Platform.operatingSystemVersion}');
       _log('الوقت الكلي للتجربة: ${_sec(total.elapsedMilliseconds)}');
     } catch (e, st) {
       _passed = false;
@@ -181,8 +181,8 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
   Future<void> _deleteModel() async {
     final mgr = await RecitationPipeline.instance.modelManager();
     if (await mgr.dir.exists()) await mgr.dir.delete(recursive: true);
-    _log('انمسحت ملفات النموذج. الضغطة الجاية بتنزّلها من جديد '
-        '(المحرك اللي بالذاكرة بيضل لحد ما تسكّر التطبيق).');
+    _log('حُذفت ملفات النموذج، وستُنزَّل من جديد عند الضغطة التالية '
+        '(يبقى المحرك المحمَّل في الذاكرة حتى تُغلق التطبيق).');
   }
 
   @override
@@ -193,7 +193,7 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('أداة تطوير (يوم 5): خط الأنابيب كامل',
+            const Text('أداة تطوير (اليوم 5): خط المعالجة كاملًا',
                 style: TextStyle(fontSize: 12, color: Colors.black54)),
             const SizedBox(height: 8),
             FilledButton.icon(
@@ -235,7 +235,7 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
                         await Clipboard.setData(ClipboardData(text: _lines.join('\n')));
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('انتسخت النتيجة')));
+                              const SnackBar(content: Text('نُسخت النتيجة')));
                         }
                       },
                       icon: const Icon(Icons.copy),
@@ -245,7 +245,7 @@ class _AsrDebugPanelState extends State<AsrDebugPanel> {
                   const SizedBox(width: 8),
                   TextButton(
                     onPressed: _running ? null : _deleteModel,
-                    child: const Text('مسح النموذج'),
+                    child: const Text('حذف النموذج'),
                   ),
                 ],
               ),

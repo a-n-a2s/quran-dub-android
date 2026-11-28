@@ -51,7 +51,7 @@ void main() {
     expect(s.width, 1080);
     expect(s.error, isNull);
     expect(s.progress, 1);
-    expect(s.label, contains('خلص'));
+    expect(s.label, contains('اكتمل'));
   });
 
   test('الأخطاء بالعربي، وكود مش معروف = unknown', () {
@@ -66,7 +66,7 @@ void main() {
       expect(k.message, isNotEmpty);
     }
     expect(ExportErrorKind.encoderUnsupported.message, contains('ترميز'));
-    expect(ExportStatus.fromMap({'phase': 'cancelled'}).label, contains('انلغى'));
+    expect(ExportStatus.fromMap({'phase': 'cancelled'}).label, contains('أُلغي'));
   });
 
   test('مراحل شغّالة/خالصة', () {

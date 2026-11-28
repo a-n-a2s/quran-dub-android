@@ -65,7 +65,7 @@ class WavAudio {
 
   static _WavHeader _header(Uint8List bytes) {
     if (!looksLikeWav(bytes)) {
-      throw const UnsupportedAudioException('مش ملف WAV (RIFF/WAVE)');
+      throw const UnsupportedAudioException('ليس ملف WAV (RIFF/WAVE)');
     }
     final bd = ByteData.sublistView(bytes);
     int? format, channels, rate, bits;
@@ -102,12 +102,12 @@ class WavAudio {
       throw const UnsupportedAudioException('WAV بدون data');
     }
     if (channels < 1 || rate < 1000) {
-      throw UnsupportedAudioException('WAV غريب: $channels قناة، $rate Hz');
+      throw UnsupportedAudioException('WAV غير مألوف: $channels قناة، $rate Hz');
     }
     final isFloat = format == 3;
     if (!(format == 1 && (bits == 8 || bits == 16 || bits == 24 || bits == 32)) &&
         !(isFloat && (bits == 32 || bits == 64))) {
-      throw UnsupportedAudioException('صيغة WAV مش مدعومة: format=$format bits=$bits');
+      throw UnsupportedAudioException('صيغة WAV غير مدعومة: format=$format bits=$bits');
     }
     return _WavHeader(channels, rate, bits, isFloat, dataStart, dataLen);
   }

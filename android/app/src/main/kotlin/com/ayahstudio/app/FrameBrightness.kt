@@ -46,7 +46,7 @@ object FrameBrightness {
                 sumBright += b
                 n++
             }
-            if (n == 0) throw IOException("ما قدرنا نقرأ إطارات من الفيديو")
+            if (n == 0) throw IOException("تعذّرت قراءة إطارات من الفيديو")
             return Result(sumLuma / n, sumBright / n, n)
         } finally {
             try { r.release() } catch (_: Exception) {}

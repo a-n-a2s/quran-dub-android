@@ -122,7 +122,7 @@ class ExportService : Service() {
                     return START_NOT_STICKY
                 }
                 if (path == null) {
-                    fail("unknown", "ما في خطة تصدير")
+                    fail("unknown", "لا توجد خطة تصدير")
                 } else {
                     begin(path)
                 }
@@ -187,7 +187,7 @@ class ExportService : Service() {
         val p = try {
             ExportPlan.read(planPath)
         } catch (e: Exception) {
-            fail("unknown", "خطة التصدير مش مقروءة: ${e.message}")
+            fail("unknown", "تعذّرت قراءة خطة التصدير: ${e.message}")
             return
         }
         plan = p
@@ -358,7 +358,7 @@ class ExportService : Service() {
                 }
             } else if (state == Transformer.PROGRESS_STATE_UNAVAILABLE && lastPercent < 0) {
                 lastPercent = 0
-                updateNotification("جاري التصدير…", 0, true)
+                updateNotification("جارٍ التصدير…", 0, true)
             }
             main.postDelayed(this, 500)
         }
@@ -414,7 +414,7 @@ class ExportService : Service() {
             "overlayImagesLoaded" to (overlay?.loadedCount ?: 0),
         )
         status("saving", 0.0, base)
-        updateNotification("الحفظ بالمعرض…", 100, true)
+        updateNotification("الحفظ في المعرض…", 100, true)
         io.execute {
             var extra: Map<String, Any?> = mapOf("savedToGallery" to false)
             var uri: Uri? = null
@@ -476,13 +476,13 @@ class ExportService : Service() {
     }
 
     private fun errorMessage(kind: String) = when (kind) {
-        "noSpace" -> "المساحة على الجوال ما بتكفي."
-        "encoderUnsupported" -> "الجوال ما بيدعم ترميز فيديو بهالأبعاد."
-        "decoderUnsupported" -> "ما قدرنا نقرأ صيغة الفيديو الأصلي."
-        "inputMissing" -> "ملف الفيديو الأصلي مش موجود."
-        "timeout" -> "أندرويد وقّف التصدير لأنه طوّل كتير بالخلفية."
-        "foreground" -> "أندرويد رفض تشغيل خدمة التصدير. افتح التطبيق وانسخ تقرير التصدير."
-        else -> "صار خطأ بالتصدير. افتح التطبيق للتفاصيل."
+        "noSpace" -> "المساحة على الجهاز لا تكفي."
+        "encoderUnsupported" -> "الجهاز لا يدعم ترميز فيديو بهذه الأبعاد."
+        "decoderUnsupported" -> "تعذّرت قراءة صيغة الفيديو الأصلي."
+        "inputMissing" -> "ملف الفيديو الأصلي غير موجود."
+        "timeout" -> "أوقف نظام أندرويد التصدير لأنه استغرق وقتًا طويلًا في الخلفية."
+        "foreground" -> "رفض نظام أندرويد تشغيل خدمة التصدير. افتح التطبيق وانسخ تقرير التصدير."
+        else -> "حدث خطأ في التصدير. افتح التطبيق لمعرفة التفاصيل."
     }
 
     /** صور النص وملف الخطة (بمجلد التصدير) ما عاد إلهم لزوم. */

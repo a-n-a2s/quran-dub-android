@@ -131,7 +131,7 @@ class AsrModelManager {
     final sums = parseSha256Sums(await sumsFile.readAsString());
     for (final f in files) {
       if (sums[f.name] != f.sha256) {
-        throw DownloadException('SHA256SUMS بالـ Release ما بيطابق التطبيق '
+        throw DownloadException('SHA256SUMS في الإصدار (Release) لا يطابق التطبيق '
             'لـ ${f.name} (${sums[f.name]})');
       }
     }

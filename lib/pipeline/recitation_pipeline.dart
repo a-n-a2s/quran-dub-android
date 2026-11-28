@@ -22,7 +22,7 @@ extension PipelineStageLabel on PipelineStage {
         PipelineStage.decodingAudio => 'استخراج الصوت',
         PipelineStage.recognizing => 'التعرف على التلاوة',
         PipelineStage.matching => 'مطابقة الآيات والتوقيت',
-        PipelineStage.done => 'خلص',
+        PipelineStage.done => 'اكتمل',
       };
 }
 

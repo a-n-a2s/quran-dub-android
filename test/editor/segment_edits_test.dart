@@ -212,7 +212,7 @@ void main() {
       final b = setUserText(a.segments, 0, '   ');
       expect(b.segments.single.userText, isNull);
       expect(b.segments.single.isVisible, isFalse);
-      expect(b.segments.single.kindLabel, 'مش قرآن (فاضي)');
+      expect(b.segments.single.kindLabel, 'ليس قرآنًا (فارغ)');
     });
 
     test('convertToNonQuran: الآية بتصير مقطع لنص المستخدم بنفس الوقت، وجيرانها من نفس الآية بينبنوا من جديد', () {
@@ -228,7 +228,7 @@ void main() {
     });
   });
 
-  group('بده مراجعة', () {
+  group('بحاجة إلى مراجعة', () {
     test('confirmSegment بيأكّد كل أجزاء نفس التلاوة', () {
       final segs = buildAyahReading(text, 2, 255, [(0.0, 4.0), (4.0, 8.0)],
           needsReview: true, inferred: true);

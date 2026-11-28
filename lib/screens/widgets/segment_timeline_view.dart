@@ -341,7 +341,7 @@ class _SegmentTimelineViewState extends State<SegmentTimelineView> {
                           color: Colors.white),
                     ),
                     if (review && w > 40)
-                      const Text('بده مراجعة',
+                      const Text('بحاجة إلى مراجعة',
                           maxLines: 1,
                           textDirection: TextDirection.rtl,
                           style: TextStyle(fontSize: 10, color: Colors.white)),
@@ -411,7 +411,7 @@ String segmentBlockLabel(RecitationSegment s) {
   switch (s.kind) {
     case SegmentKind.nonQuran:
       final t = (s.userText ?? '').trim();
-      return t.isEmpty ? 'فاضي' : t;
+      return t.isEmpty ? 'فارغ' : t;
     case SegmentKind.basmala:
       return 'بسملة';
     case SegmentKind.istiadha:
@@ -439,10 +439,10 @@ class _Legend extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Wrap(children: [
         dot(_gold, 'آية'),
-        dot(_review, 'بده مراجعة'),
+        dot(_review, 'بحاجة إلى مراجعة'),
         dot(Colors.teal, 'بسملة'),
         dot(Colors.lightBlueAccent, 'نص المستخدم'),
-        dot(Colors.white38, 'فاضي / استعاذة'),
+        dot(Colors.white38, 'فارغ / استعاذة'),
       ]),
     );
   }

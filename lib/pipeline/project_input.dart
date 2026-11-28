@@ -83,7 +83,7 @@ class VideoInfo {
   String toString() =>
       '${rotatedWidth}x$rotatedHeight (خام ${width}x$height، دوران ${rotationDegrees}°)، '
       '${durationSeconds.toStringAsFixed(1)}s، ${fps > 0 ? '${fps.toStringAsFixed(1)}fps، ' : ''}'
-      '${hasAudioTrack ? 'فيه صوت' : 'بدون صوت'}';
+      '${hasAudioTrack ? 'يحتوي على صوت' : 'بدون صوت'}';
 }
 
 /// إدخال المشروع (يوم 6، المواصفات القسم 2): مقطع المستخدم (من المعرض أو

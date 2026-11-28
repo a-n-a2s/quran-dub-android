@@ -37,7 +37,7 @@ class NativeAudioDecoder {
       String input, String output) async {
     final r = await _channel.invokeMapMethod<String, Object?>(
         'decodeToMonoWav', {'input': input, 'output': output});
-    if (r == null) throw const UnsupportedAudioException('فك الصوت ما رجّع نتيجة');
+    if (r == null) throw const UnsupportedAudioException('لم يُرجِع فكّ الصوت أي نتيجة');
     return NativeDecodeResult(
       output,
       r['sampleRate'] as int,

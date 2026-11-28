@@ -13,7 +13,7 @@ class VideoInfoReader {
   static Future<VideoInfo> read(String path) async {
     final r =
         await _channel.invokeMapMethod<String, Object?>('getInfo', {'path': path});
-    if (r == null) throw const VideoInfoException('ما قدرنا نقرأ معلومات الفيديو');
+    if (r == null) throw const VideoInfoException('تعذّرت قراءة معلومات الفيديو');
     return VideoInfo.fromJson({
       'width': r['width'],
       'height': r['height'],
@@ -34,7 +34,7 @@ class VideoInfoReader {
       'width': width,
       'height': height,
     });
-    if (r == null) throw const VideoInfoException('ما قدرنا نقرأ إطار');
+    if (r == null) throw const VideoInfoException('تعذّرت قراءة إطار');
     return r;
   }
 

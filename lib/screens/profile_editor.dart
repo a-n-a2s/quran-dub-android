@@ -67,11 +67,11 @@ class _ProfileEditorPanelState extends State<ProfileEditorPanel> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('ملفك',
+            Text('ملفك الشخصي',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: kUiFont, fontSize: 22, fontWeight: FontWeight.w700, color: p.text)),
             const SizedBox(height: 4),
-            Text('بيضل على جوالك بس',
+            Text('يبقى على جهازك فقط',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, color: p.textMuted)),
             const SizedBox(height: 18),

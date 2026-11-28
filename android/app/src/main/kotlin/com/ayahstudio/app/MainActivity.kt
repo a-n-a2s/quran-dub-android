@@ -104,7 +104,7 @@ class MainActivity : FlutterActivity() {
                         if (plan == null) {
                             result.error("ARGS", "plan مطلوب", null)
                         } else if (ExportHub.isRunning) {
-                            result.error("BUSY", "في تصدير شغّال", null)
+                            result.error("BUSY", "يوجد تصدير قيد التنفيذ", null)
                         } else {
                             try {
                                 ExportService.start(this, plan)
@@ -128,7 +128,7 @@ class MainActivity : FlutterActivity() {
                     "share", "open" -> {
                         val uri = ExportService.shareableUri(this, ExportHub.status)
                         if (uri == null) {
-                            result.error("NO_OUTPUT", "ما في فيديو جاهز", null)
+                            result.error("NO_OUTPUT", "لا يوجد فيديو جاهز", null)
                             return@setMethodCallHandler
                         }
                         try {
@@ -151,7 +151,7 @@ class MainActivity : FlutterActivity() {
                         ) {
                             result.success(true)
                         } else if (pendingNotifPermission != null) {
-                            result.error("BUSY", "في طلب صلاحية شغّال", null)
+                            result.error("BUSY", "يوجد طلب صلاحية قيد التنفيذ", null)
                         } else {
                             pendingNotifPermission = result
                             ActivityCompat.requestPermissions(
@@ -163,7 +163,7 @@ class MainActivity : FlutterActivity() {
                         if (GallerySaver.canSave(this)) {
                             result.success(true)
                         } else if (pendingStoragePermission != null) {
-                            result.error("BUSY", "في طلب صلاحية شغّال", null)
+                            result.error("BUSY", "يوجد طلب صلاحية قيد التنفيذ", null)
                         } else {
                             pendingStoragePermission = result
                             ActivityCompat.requestPermissions(
@@ -197,7 +197,7 @@ class MainActivity : FlutterActivity() {
     private fun saveLastToGallery(result: MethodChannel.Result) {
         val st = ExportHub.status
         if (st["phase"] != "done") {
-            result.error("NO_OUTPUT", "ما في فيديو جاهز", null)
+            result.error("NO_OUTPUT", "لا يوجد فيديو جاهز", null)
             return
         }
         if (st["savedToGallery"] == true) {
@@ -206,7 +206,7 @@ class MainActivity : FlutterActivity() {
         }
         val path = st["outputPath"] as? String
         if (path == null || !File(path).exists()) {
-            result.error("NO_OUTPUT", "ملف الفيديو مش موجود", null)
+            result.error("NO_OUTPUT", "ملف الفيديو غير موجود", null)
             return
         }
         val name = File(path).name.let { if (it.startsWith("AyahStudio")) it else "AyahStudio_$it" }
@@ -238,7 +238,7 @@ class MainActivity : FlutterActivity() {
                         val input = call.argument<String>("input")
                         val output = call.argument<String>("output")
                         if (input == null || output == null) {
-                            result.error("ARGS", "input و output مطلوبين", null)
+                            result.error("ARGS", "input و output مطلوبان", null)
                             return@setMethodCallHandler
                         }
                         audioExecutor.execute {
@@ -277,7 +277,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "pickMedia" -> {
                         if (pendingPick != null) {
-                            result.error("BUSY", "في اختيار ملف شغّال", null)
+                            result.error("BUSY", "يوجد اختيار ملف قيد التنفيذ", null)
                             return@setMethodCallHandler
                         }
                         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -338,7 +338,7 @@ class MainActivity : FlutterActivity() {
                         val w = call.argument<Int>("width") ?: 0
                         val h = call.argument<Int>("height") ?: 0
                         if (path == null || w <= 0 || h <= 0) {
-                            result.error("ARGS", "path/width/height مطلوبين", null)
+                            result.error("ARGS", "path/width/height مطلوبة", null)
                             return@setMethodCallHandler
                         }
                         audioExecutor.execute {
@@ -358,7 +358,7 @@ class MainActivity : FlutterActivity() {
                         val h = call.argument<Int>("height") ?: 0
                         val portrait = call.argument<Boolean>("portrait")
                         if (path == null || count <= 0 || h <= 0) {
-                            result.error("ARGS", "path/count/height مطلوبين", null)
+                            result.error("ARGS", "path/count/height مطلوبة", null)
                             return@setMethodCallHandler
                         }
                         audioExecutor.execute {
@@ -412,7 +412,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "pickVideo" -> {
                         if (pendingGalleryPick != null) {
-                            result.error("BUSY", "في اختيار فيديو شغّال", null)
+                            result.error("BUSY", "يوجد اختيار فيديو قيد التنفيذ", null)
                             return@setMethodCallHandler
                         }
                         pendingGalleryPick = result
@@ -468,7 +468,7 @@ class MainActivity : FlutterActivity() {
                     )
                     "requestPermissions" -> {
                         if (pendingPermissionResult != null) {
-                            result.error("BUSY", "في طلب صلاحيات شغّال", null)
+                            result.error("BUSY", "يوجد طلب صلاحيات قيد التنفيذ", null)
                             return@setMethodCallHandler
                         }
                         if (hasPermission(Manifest.permission.CAMERA) &&
@@ -482,7 +482,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "recordVideo" -> {
                         if (pendingCameraRecord != null) {
-                            result.error("BUSY", "في تصوير شغّال", null)
+                            result.error("BUSY", "يوجد تصوير قيد التنفيذ", null)
                             return@setMethodCallHandler
                         }
                         if (!hasPermission(Manifest.permission.CAMERA) ||
@@ -490,13 +490,13 @@ class MainActivity : FlutterActivity() {
                         ) {
                             result.error(
                                 "PERMISSION_DENIED",
-                                "لازم صلاحية الكاميرا والمايكروفون قبل التصوير", null
+                                "يلزم منح صلاحية الكاميرا والميكروفون قبل التصوير", null
                             )
                             return@setMethodCallHandler
                         }
                         val captureIntent = Intent(MediaStore.ACTION_VIDEO_CAPTURE)
                         if (packageManager.resolveActivity(captureIntent, 0) == null) {
-                            result.error("NO_CAMERA_APP", "ما في تطبيق كاميرا على الجوال", null)
+                            result.error("NO_CAMERA_APP", "لا يوجد تطبيق كاميرا على الجهاز", null)
                             return@setMethodCallHandler
                         }
                         try {
@@ -576,7 +576,7 @@ class MainActivity : FlutterActivity() {
                 val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
                 val out = File(cacheDir, "picked_${System.currentTimeMillis()}_$safe")
                 val input = contentResolver.openInputStream(uri)
-                    ?: throw IllegalStateException("ما قدرت أفتح الملف")
+                    ?: throw IllegalStateException("تعذّر فتح الملف")
                 input.use { src -> out.outputStream().use { dst -> src.copyTo(dst) } }
                 runOnUiThread {
                     result.success(
@@ -635,7 +635,7 @@ class MainActivity : FlutterActivity() {
         }
         val returnedUri = data?.data
         if (returnedUri == null) {
-            result.error("CAMERA", "ما رجع التصوير ملف فيديو", null)
+            result.error("CAMERA", "لم يُرجِع التصوير ملف فيديو", null)
             return
         }
         audioExecutor.execute {

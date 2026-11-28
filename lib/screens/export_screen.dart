@@ -149,7 +149,7 @@ class _ExportScreenState extends State<ExportScreen> {
       final needed = plan.estimatedBytes * 2 + 50 * 1024 * 1024;
       if (free >= 0 && free < needed) {
         _fail(ExportErrorKind.noSpace,
-            'متاح ${formatBytes(free)}، محتاجين ~${formatBytes(needed)}');
+            'المتاح ${formatBytes(free)}، والمطلوب ~${formatBytes(needed)}');
         return;
       }
 
@@ -260,7 +260,7 @@ class _ExportScreenState extends State<ExportScreen> {
         ..writeln('المدة: ${((s.durationMs ?? 0) / 1000).toStringAsFixed(2)}s، '
             'وقت التصدير: ${((s.elapsedMs ?? 0) / 1000).toStringAsFixed(1)}s')
         ..writeln('المرمّز: ${s.videoEncoder}')
-        ..writeln(s.savedToGallery ? 'بالمعرض: ${s.galleryPath}' : 'مش محفوظ بالمعرض');
+        ..writeln(s.savedToGallery ? 'في المعرض: ${s.galleryPath}' : 'غير محفوظ في المعرض');
     }
     if (s.errorDetail != null) b.writeln('تفاصيل: ${s.errorDetail}');
     return b.toString();
@@ -346,7 +346,7 @@ class _ExportScreenState extends State<ExportScreen> {
         if (_otherExportRunning && !s.phase.isRunning)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text('في تصدير ثاني شغّال هلأ. استنى لحد ما يخلص.',
+            child: Text('يوجد تصدير آخر قيد التنفيذ الآن. انتظر حتى ينتهي.',
                 style: TextStyle(fontFamily: kUiFont, color: AyahColors.review)),
           ),
         if (idleLike)
@@ -372,13 +372,13 @@ class _ExportScreenState extends State<ExportScreen> {
                       color: s.phase == ExportPhase.failed ? AyahColors.danger : null),
                 ),
                 const SizedBox(height: 6),
-                Text('الآيات والتفسير رح ينحرقوا بالفيديو بنفس الشكل اللي شفته بالمحرر.',
+                Text('ستُدمَج الآيات والتفسير في الفيديو بالشكل نفسه الذي رأيته في المحرر.',
                     textAlign: TextAlign.center, style: tt.bodySmall),
                 const SizedBox(height: 18),
                 GoldButton(
                   onPressed: _otherExportRunning ? null : _start,
                   icon: Icons.file_download_rounded,
-                  label: s.phase == ExportPhase.idle ? 'ابدأ التصدير' : 'جرّب كمان مرة',
+                  label: s.phase == ExportPhase.idle ? 'ابدأ التصدير' : 'حاول مرة أخرى',
                 ),
               ],
             ),
@@ -417,9 +417,9 @@ class _ExportScreenState extends State<ExportScreen> {
                 const SizedBox(height: 8),
                 Text(
                   s.phase == ExportPhase.preparing
-                      ? 'خليك بالتطبيق لحد ما يجهز النص (ثواني)، وبعدها بتقدر تطلع والتصدير بيكمّل بالخلفية.'
-                      : 'بتقدر تطلع من التطبيق: التصدير بيكمّل بالخلفية'
-                          '${_notificationsOff ? ' (الإشعارات مطفية، فارجع للتطبيق تشوف النتيجة).' : ' ورح يوصلك إشعار لما يخلص.'}',
+                      ? 'ابقَ في التطبيق حتى يجهز النص (بضع ثوانٍ)، ثم يمكنك الخروج وسيكتمل التصدير في الخلفية.'
+                      : 'يمكنك الخروج من التطبيق: سيكتمل التصدير في الخلفية'
+                          '${_notificationsOff ? ' (الإشعارات معطّلة، فارجع إلى التطبيق لترى النتيجة).' : '، وسيصلك إشعار عند انتهائه.'}',
                   textAlign: TextAlign.center,
                   style: tt.bodySmall,
                 ),
@@ -449,14 +449,14 @@ class _ExportScreenState extends State<ExportScreen> {
                 const SizedBox(height: 6),
                 Text(
                     '${s.width}×${s.height} • ${s.fileSizeBytes != null ? formatBytes(s.fileSizeBytes!) : ''}'
-                    ' • خلص بـ ${((s.elapsedMs ?? 0) / 1000).toStringAsFixed(0)} ثانية',
+                    ' • اكتمل في ${((s.elapsedMs ?? 0) / 1000).toStringAsFixed(0)} ثانية',
                     textAlign: TextAlign.center,
                     style: tt.bodySmall),
-                Text(s.savedToGallery ? 'محفوظ بالمعرض ✓' : 'لسا مش محفوظ بالمعرض.',
+                Text(s.savedToGallery ? 'محفوظ في المعرض ✓' : 'لم يُحفَظ في المعرض بعد.',
                     style: tt.bodySmall?.copyWith(color: p.accentText)),
                 const SizedBox(height: 18),
                 GoldButton(
-                  onPressed: () => _call(VideoExporter.share, 'ما انفتحت المشاركة'),
+                  onPressed: () => _call(VideoExporter.share, 'تعذّر فتح المشاركة'),
                   icon: Icons.share_rounded,
                   label: 'مشاركة',
                 ),
@@ -465,7 +465,7 @@ class _ExportScreenState extends State<ExportScreen> {
                   children: [
                     Expanded(
                       child: GoldOutlineButton(
-                        onPressed: () => _call(VideoExporter.open, 'ما في تطبيق يفتح الفيديو'),
+                        onPressed: () => _call(VideoExporter.open, 'لا يوجد تطبيق يفتح الفيديو'),
                         icon: Icons.play_circle_outline_rounded,
                         label: 'فتح',
                       ),
@@ -477,9 +477,9 @@ class _ExportScreenState extends State<ExportScreen> {
                           onPressed: () => _call(() async {
                             await VideoExporter.requestStoragePermission();
                             await VideoExporter.saveToGallery();
-                          }, 'ما انحفظ'),
+                          }, 'لم يُحفَظ'),
                           icon: Icons.save_alt_rounded,
-                          label: 'حفظ بالمعرض',
+                          label: 'حفظ في المعرض',
                         ),
                       ),
                     ],
@@ -495,7 +495,7 @@ class _ExportScreenState extends State<ExportScreen> {
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: _report()));
                 ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('انتسخ تقرير التصدير')));
+                    const SnackBar(content: Text('نُسخ تقرير التصدير')));
               },
               icon: const Icon(Icons.copy_rounded, size: 18),
               label: const Text('نسخ تقرير التصدير'),

@@ -18,13 +18,13 @@ class CameraPermissionDeniedException implements Exception {
   const CameraPermissionDeniedException();
   @override
   String toString() =>
-      'لازم صلاحية الكاميرا والمايكروفون عشان تصوّر مقطع من جوا التطبيق.';
+      'يلزم منح صلاحية الكاميرا والميكروفون لتصوير مقطع من داخل التطبيق.';
 }
 
 class NoCameraAppException implements Exception {
   const NoCameraAppException();
   @override
-  String toString() => 'ما في تطبيق كاميرا على الجوال.';
+  String toString() => 'لا يوجد تطبيق كاميرا على الجهاز.';
 }
 
 /// تصوير فيديو (مع صوت) من جوا التطبيق (يوم 6، المواصفات القسم 2): intent

@@ -55,7 +55,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       setState(() {
         _state = _AnalysisState.error;
         _errorMessage = 'المقطع قصير جداً '
-            '(${info.durationSeconds.toStringAsFixed(1)} ثانية). لازم يكون فيه '
+            '(${info.durationSeconds.toStringAsFixed(1)} ثانية). يجب أن يحتوي على '
             'تلاوة واضحة.';
       });
       return;
@@ -64,7 +64,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       setState(() {
         _state = _AnalysisState.error;
         _errorMessage =
-            'ما في صوت بهالفيديو. اختار ملف تلاوة منفصل عشان يتركّب عليه.';
+            'لا يوجد صوت في هذا الفيديو. اختر ملف تلاوة منفصلًا ليُركَّب عليه.';
       });
       return;
     }
@@ -93,8 +93,8 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       if (!anyAyah) {
         setState(() {
           _state = _AnalysisState.error;
-          _errorMessage = 'ما انلقط قرآن بهالمقطع. جرّب مقطع فيه تلاوة أوضح، '
-              'أو اختار ملف تلاوة منفصل.';
+          _errorMessage = 'لم تُلتقَط تلاوة قرآنية في هذا المقطع. جرّب مقطعًا فيه تلاوة أوضح، '
+              'أو اختر ملف تلاوة منفصلًا.';
         });
         return;
       }
@@ -114,14 +114,14 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
   String _describeError(Object e) {
     if (e is DownloadException) {
-      return 'ما قدرنا ننزّل محرك التعرف (~20MB، أول استخدام بس). تأكد من '
-          'النت وجرّب كمان مرة.\n${e.message}';
+      return 'تعذّر تنزيل محرك التعرّف (~20MB، في أول استخدام فقط). تأكّد من '
+          'اتصالك بالإنترنت وحاول مرة أخرى.\n${e.message}';
     }
     if (e is SocketException || e is HttpException) {
-      return 'النت مقطوع. محرك التعرف محتاج تنزيل مرة وحدة بس (~20MB)، '
-          'وبعدها بيشتغل بدون نت أبداً.';
+      return 'لا يوجد اتصال بالإنترنت. يحتاج محرك التعرّف إلى التنزيل مرة واحدة فقط (~20MB)، '
+          'ثم يعمل بعدها دون إنترنت تمامًا.';
     }
-    return 'حصل خطأ: $e';
+    return 'حدث خطأ: $e';
   }
 
   Future<void> _pickExternalAudio() async {
@@ -216,7 +216,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                           Text(
                             _input.hasExternalAudio
                                 ? _input.externalAudioPath!.split('/').last
-                                : 'من صوت الفيديو نفسه (أو أضف ملف منفصل)',
+                                : 'من صوت الفيديو نفسه (أو أضف ملفًا منفصلًا)',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodySmall,
@@ -267,7 +267,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             children: [
               const GoldLoader(size: 96),
               const SizedBox(height: 22),
-              Text(_stageLabel.isEmpty ? 'عم نجهّز…' : _stageLabel,
+              Text(_stageLabel.isEmpty ? 'جارٍ التجهيز…' : _stageLabel,
                   textAlign: TextAlign.center, style: tt.titleMedium),
               const SizedBox(height: 6),
               Text(pct == null ? 'لحظات…' : '$pct٪',
@@ -279,7 +279,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                 child: LinearProgressIndicator(value: _progress, minHeight: 8),
               ),
               const SizedBox(height: 16),
-              Text('التعرف بيصير على جوالك نفسه، بدون ما يطلع الصوت لأي سيرفر.',
+              Text('يجري التعرّف على جهازك نفسه، دون أن يُرسَل الصوت إلى أي خادم.',
                   textAlign: TextAlign.center, style: tt.bodySmall),
             ],
           ),
@@ -295,7 +295,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
               Text(_errorMessage ?? 'خطأ غير معروف',
                   textAlign: TextAlign.center, style: tt.bodyLarge),
               const SizedBox(height: 18),
-              GoldButton(label: 'جرّب كمان مرة', icon: Icons.refresh_rounded, onPressed: _validateAndRun),
+              GoldButton(label: 'حاول مرة أخرى', icon: Icons.refresh_rounded, onPressed: _validateAndRun),
             ],
           ),
         );
@@ -318,10 +318,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                     child: const Icon(Icons.check_rounded, size: 38, color: AyahColors.ink),
                   ),
                   const SizedBox(height: 14),
-                  Text('لقينا ${toArabicDigits('${refs.length}')} آية',
+                  Text('وجدنا ${toArabicDigits('${refs.length}')} آية',
                       style: tt.headlineSmall),
                   const SizedBox(height: 4),
-                  Text('بتقدر تعدّل أي شي بالمحرر: التوقيت، الآية، الشكل.',
+                  Text('يمكنك تعديل أي شيء في المحرر: التوقيت، والآية، والشكل.',
                       textAlign: TextAlign.center, style: tt.bodySmall),
                   const SizedBox(height: 16),
                   Wrap(
@@ -346,7 +346,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                       await Clipboard.setData(ClipboardData(text: analysisReport(_input, r)));
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('انتسخ التقرير. الصقه بالمحادثة.')));
+                          const SnackBar(content: Text('نُسخ التقرير. الصقه في المحادثة.')));
                     },
                     icon: const Icon(Icons.copy_rounded, size: 18),
                     label: const Text('نسخ تقرير التحليل'),
@@ -436,7 +436,7 @@ class _VideoInfoCard extends StatelessWidget {
               chip(Icons.timer_outlined, '${v.durationSeconds.toStringAsFixed(1)} ث'),
               if (v.fps > 0) chip(Icons.speed_rounded, '${v.fps.toStringAsFixed(0)}fps'),
               chip(v.hasAudioTrack ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                  v.hasAudioTrack ? 'فيه صوت' : 'بدون صوت'),
+                  v.hasAudioTrack ? 'يحتوي على صوت' : 'بدون صوت'),
             ],
           ),
         ],

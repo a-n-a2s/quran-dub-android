@@ -271,23 +271,23 @@ class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixi
                               height: 1.25)),
                     ),
                     const SizedBox(height: 10),
-                    Text('ارفع مقطع فيه تلاوة، وإحنا منكتب فوقه الآيات بالرسم العثماني وتفسيرها، متزامنة مع الصوت',
+                    Text('ارفع مقطعًا فيه تلاوة، وسنكتب فوقه الآيات بالرسم العثماني وتفسيرها، متزامنةً مع الصوت',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontFamily: kUiFont, fontSize: 15, height: 1.6, color: p.textMuted)),
                   ]),
                 ),
                 const SizedBox(height: 26),
-                _reveal(0.45, 0.9, const _Feature(Icons.graphic_eq_rounded, 'تعرّف تلقائي على التلاوة', 'بأي صوت، وعلى جوالك بدون سيرفر')),
+                _reveal(0.45, 0.9, const _Feature(Icons.graphic_eq_rounded, 'تعرّف تلقائي على التلاوة', 'بأي صوت، وعلى جهازك دون خادم')),
                 const SizedBox(height: 10),
-                _reveal(0.52, 0.95, const _Feature(Icons.subject_rounded, 'التفسير الميسر تحت كل آية', 'وكل شي بتقدر تعدّله بإيدك')),
+                _reveal(0.52, 0.95, const _Feature(Icons.subject_rounded, 'التفسير الميسر تحت كل آية', 'ويمكنك تعديل كل شيء بنفسك')),
                 const SizedBox(height: 10),
-                _reveal(0.6, 1, const _Feature(Icons.menu_book_rounded, 'مصحفي', 'المصحف كامل جوا التطبيق، بدون نت')),
+                _reveal(0.6, 1, const _Feature(Icons.menu_book_rounded, 'مصحفي', 'المصحف كاملًا داخل التطبيق، دون إنترنت')),
                 const SizedBox(height: 30),
                 _reveal(
                   0.7,
                   1,
                   GoldButton(
-                    label: 'يلا نبدأ',
+                    label: 'لنبدأ',
                     icon: Icons.arrow_forward_rounded,
                     height: 58,
                     fontSize: 19,
@@ -430,8 +430,8 @@ class _NameStep extends StatelessWidget {
         children: [
           const _StepHeader(
             icon: Icons.person_rounded,
-            title: 'شو اسمك؟',
-            sub: 'منستعمله بس لنرحّب فيك جوا التطبيق.\nبيضل على جوالك.',
+            title: 'ما اسمك؟',
+            sub: 'نستخدمه فقط للترحيب بك داخل التطبيق.\nويبقى على جهازك.',
           ),
           const SizedBox(height: 30),
           NameField(controller: controller, focus: focus, error: error, onChanged: onChanged, onSubmitted: onNext),
@@ -507,8 +507,8 @@ class _AgeStep extends StatelessWidget {
         children: [
           _StepHeader(
             icon: Icons.cake_rounded,
-            title: name.isEmpty ? 'قديش عمرك؟' : 'قديش عمرك يا $name؟',
-            sub: 'اسحب المسطرة، أو اكبس على الرقم واكتبه.',
+            title: name.isEmpty ? 'كم عمرك؟' : 'كم عمرك يا $name؟',
+            sub: 'اسحب المسطرة، أو اضغط على الرقم واكتبه.',
           ),
           const SizedBox(height: 22),
           AgeInput(age: age, onChanged: onAge),
@@ -519,7 +519,7 @@ class _AgeStep extends StatelessWidget {
               Icon(Icons.lock_outline_rounded, size: 16, color: p.textMuted),
               const SizedBox(width: 6),
               Flexible(
-                child: Text('اسمك وعمرك بيضلّوا على جوالك، وما منبعتهم لأي مكان.',
+                child: Text('يبقى اسمك وعمرك على جهازك، ولا نرسلهما إلى أي مكان.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
               ),
@@ -527,7 +527,7 @@ class _AgeStep extends StatelessWidget {
           ),
           const SizedBox(height: 26),
           GoldButton(
-            label: saving ? 'لحظة…' : 'خلصنا، يلا',
+            label: saving ? 'لحظة…' : 'انتهينا، لنبدأ',
             icon: Icons.check_rounded,
             height: 56,
             onPressed: saving ? null : onDone,
@@ -574,7 +574,7 @@ class _AgeInputState extends State<AgeInput> {
 
   void _commit() {
     final v = parseAgeInput(_text.text);
-    final err = v == null ? 'اكتب رقم' : validateAge(v);
+    final err = v == null ? 'اكتب رقمًا' : validateAge(v);
     if (err != null) {
       HapticFeedback.heavyImpact();
       setState(() => _error = err);
@@ -669,7 +669,7 @@ class _AgeInputState extends State<AgeInput> {
           TextButton.icon(
             onPressed: _typing ? _commit : _startTyping,
             icon: Icon(_typing ? Icons.straighten_rounded : Icons.keyboard_rounded, size: 18),
-            label: Text(_typing ? 'رجّعني للمسطرة' : 'أو اكتب الرقم'),
+            label: Text(_typing ? 'العودة إلى المسطرة' : 'أو اكتب الرقم'),
           ),
         ],
       ),

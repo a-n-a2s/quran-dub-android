@@ -35,7 +35,7 @@ class _CrashReportBannerState extends State<CrashReportBanner> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('التطبيق طلع لحاله آخر مرة',
+            const Text('أُغلق التطبيق فجأةً في المرة السابقة',
                 style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             ConstrainedBox(
@@ -53,7 +53,7 @@ class _CrashReportBannerState extends State<CrashReportBanner> {
                   await Clipboard.setData(ClipboardData(text: r));
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('اننسخ التقرير')));
+                      const SnackBar(content: Text('نُسخ التقرير')));
                 },
                 child: const Text('نسخ التقرير'),
               ),
