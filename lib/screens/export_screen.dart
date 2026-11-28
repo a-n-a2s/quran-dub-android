@@ -305,7 +305,7 @@ class _ExportScreenState extends State<ExportScreen> {
     final req = widget.request;
     final size = req.size;
     final info = req.input.videoInfo;
-    final audio = ExportAudio.forInput(req.input);
+    final audio = ExportAudio.forInput(req.input, req.effectiveTools);
     final idleLike = s.phase == ExportPhase.idle ||
         s.phase == ExportPhase.failed ||
         s.phase == ExportPhase.cancelled;
@@ -323,14 +323,19 @@ class _ExportScreenState extends State<ExportScreen> {
               _infoRow(Icons.aspect_ratio_rounded,
                   '${size.width}×${size.height}'
                   '${size.width != info.rotatedWidth || size.height != info.rotatedHeight ? ' (الأصل ${info.rotatedWidth}×${info.rotatedHeight})' : ''}'
-                  ' • ${info.durationSeconds.toStringAsFixed(1)} ثانية'),
+                  ' • ${(req.outputDuration ?? info.durationSeconds).toStringAsFixed(1)} ثانية'
+                  '${req.effectiveTools.isTrimmed(info.durationSeconds) ? ' (بعد القص)' : ''}'),
               _infoRow(
                   Icons.graphic_eq_rounded,
                   switch (audio) {
                     ExternalAudio() => 'الصوت: ملف التلاوة المنفصل',
-                    NoAudio() => 'الفيديو بدون صوت',
-                    OriginalAudio() => 'الصوت: صوت الفيديو الأصلي',
+                    MixedAudio() => 'الصوت: التلاوة مدموجة مع صوت الفيديو',
+                    NoAudio() => info.hasAudioTrack ? 'الصوت مكتوم' : 'الفيديو بدون صوت',
+                    OriginalAudio(:final gain) =>
+                      gain < 0.999 ? 'الصوت: صوت الفيديو (${(gain * 100).round()}٪)' : 'الصوت: صوت الفيديو الأصلي',
                   }),
+              if (req.effectiveTools.darken > 0.001)
+                _infoRow(Icons.brightness_6_rounded, 'تغميق ${(req.effectiveTools.darken * 100).round()}٪'),
               _infoRow(Icons.text_fields_rounded,
                   'النص: ${req.style.color == OverlayTextColor.white ? 'أبيض' : 'أسود'}'
                   '${req.style.shadowStrength > 0 ? ' • ظل ${(req.style.shadowStrength * 100).round()}٪' : ''}'),
