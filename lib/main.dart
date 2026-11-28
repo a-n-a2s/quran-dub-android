@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data/quran_database.dart';
+import 'profile/user_profile.dart';
 import 'screens/home_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'ui/app_settings.dart';
 import 'ui/app_theme.dart';
 
@@ -34,7 +36,17 @@ class QuranDubApp extends StatelessWidget {
         // الواجهة عربي (يوم 14: 4 لغات واجهة).
         builder: (context, child) =>
             Directionality(textDirection: TextDirection.rtl, child: child!),
-        home: const HomeShell(),
+        // أول فتح بس: الترحيب والتسجيل (يوم 11). بعد الحفظ بتتبدّل للرئيسية.
+        home: ValueListenableBuilder<UserProfile?>(
+          valueListenable: AppSettings.profile,
+          builder: (context, profile, _) => AnimatedSwitcher(
+            duration: const Duration(milliseconds: 600),
+            switchInCurve: Curves.easeOutCubic,
+            child: profile == null
+                ? const OnboardingScreen(key: ValueKey('onboarding'))
+                : const HomeShell(key: ValueKey('home')),
+          ),
+        ),
       ),
     );
   }

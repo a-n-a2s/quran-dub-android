@@ -16,11 +16,14 @@ import '../pipeline/project_input.dart';
 import '../platform/camera_recorder.dart';
 import '../platform/gallery_picker.dart';
 import '../platform/video_info.dart';
+import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart';
 import '../ui/app_settings.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import 'analysis_screen.dart';
+import 'mushaf/mushaf_home_page.dart';
+import 'profile_editor.dart';
 import 'overlay_editor_screen.dart';
 
 /// تشغيل مشروع جديد (من المعرض أو الكاميرا) أو فتح مشروع قديم. مشترك بين
@@ -197,6 +200,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  bool _mushafOpened = false;
 
   @override
   Widget build(BuildContext context) {
@@ -213,6 +217,8 @@ class _HomeShellState extends State<HomeShell> {
               children: [
                 HomePage(onSeeAll: () => setState(() => _tab = 1)),
                 const ProjectsPage(),
+                // مصحفي (يوم 11): بيتبنى أول ما يفتحه المستخدم بس.
+                _tab == 2 || _mushafOpened ? const MushafHomePage() : const SizedBox.shrink(),
                 const SettingsPage(),
               ],
             ),
@@ -220,7 +226,10 @@ class _HomeShellState extends State<HomeShell> {
         ),
         bottomNavigationBar: _BottomBar(
           index: _tab,
-          onTab: (i) => setState(() => _tab = i),
+          onTab: (i) => setState(() {
+            _tab = i;
+            if (i == 2) _mushafOpened = true;
+          }),
           onUpload: () => ProjectLauncher.chooseSource(context),
         ),
       ),
@@ -251,7 +260,7 @@ class _BottomBar extends StatelessWidget {
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   color: on ? AyahColors.gold.withValues(alpha: 0.16) : Colors.transparent,
@@ -300,7 +309,9 @@ class _BottomBar extends StatelessWidget {
                   onPressed: onUpload,
                 ),
               ),
-              item(2, Icons.settings_outlined, Icons.settings_rounded, 'الإعدادات'),
+              // زر + بالنص بالضبط: كبستين يمين وكبستين شمال (يوم 11).
+              item(2, Icons.menu_book_outlined, Icons.menu_book_rounded, 'مصحفي'),
+              item(3, Icons.settings_outlined, Icons.settings_rounded, 'الإعدادات'),
             ],
           ),
         ),
@@ -345,12 +356,19 @@ class HomePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('آية ستوديو',
-                          style: TextStyle(
-                              fontFamily: kUiFont,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: p.text)),
+                      // "أهلاً يا {الاسم}" (يوم 11، من ملف المستخدم المحلي).
+                      ValueListenableBuilder<UserProfile?>(
+                        valueListenable: AppSettings.profile,
+                        builder: (_, prof, __) => Text(
+                            prof == null ? 'آية ستوديو' : 'أهلاً يا ${prof.name}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontFamily: kUiFont,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: p.text)),
+                      ),
                       Text('الآيات والتفسير فوق مقطعك تلقائياً',
                           style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
                     ],
@@ -737,6 +755,21 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(
                 fontFamily: kUiFont, fontSize: 28, fontWeight: FontWeight.w700, color: p.text)),
         const SizedBox(height: 18),
+        // الملف الشخصي (يوم 11): الاسم والعمر، محلي بس.
+        ValueListenableBuilder<UserProfile?>(
+          valueListenable: AppSettings.profile,
+          builder: (_, prof, __) => GlassCard(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+            child: tile(
+              Icons.person_rounded,
+              prof == null ? 'ملفك' : prof.name,
+              prof == null ? 'الاسم والعمر' : 'العمر: ${toArabicDigits('${prof.age}')} سنة',
+              trailing: Icon(Icons.edit_rounded, color: p.textMuted, size: 20),
+              onTap: () => showProfileEditor(context),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         GlassCard(
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
           child: Column(

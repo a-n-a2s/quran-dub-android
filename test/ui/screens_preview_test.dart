@@ -10,12 +10,20 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_dub/editor/waveform.dart';
+import 'package:quran_dub/mushaf/mushaf_bookmarks.dart';
+import 'package:quran_dub/mushaf/mushaf_data.dart';
+import 'package:quran_dub/mushaf/mushaf_repository.dart';
 import 'package:quran_dub/overlay/overlay_frame.dart';
 import 'package:quran_dub/overlay/overlay_style.dart';
 import 'package:quran_dub/overlay/overlay_timeline.dart';
 import 'package:quran_dub/pipeline/recitation_segment.dart';
+import 'package:quran_dub/profile/user_profile.dart';
 import 'package:quran_dub/projects/recent_projects.dart';
 import 'package:quran_dub/screens/home_screen.dart';
+import 'package:quran_dub/screens/mushaf/ayah_actions_sheet.dart';
+import 'package:quran_dub/screens/mushaf/mushaf_home_page.dart';
+import 'package:quran_dub/screens/mushaf/mushaf_reader_screen.dart';
+import 'package:quran_dub/screens/onboarding_screen.dart';
 import 'package:quran_dub/screens/widgets/editor_timeline.dart';
 import 'package:quran_dub/ui/app_settings.dart';
 import 'package:quran_dub/ui/app_theme.dart';
@@ -145,6 +153,7 @@ void main() {
       ));
     });
     AppSettings.dark.value = true;
+    AppSettings.profile.value = UserProfile.create(name: 'أنس', age: 27);
     await t.pumpWidget(_app(const HomeShell()));
     await t.runAsync(() async {
       final ctx = _key.currentContext!;
@@ -294,5 +303,151 @@ void main() {
     ));
     await _settle(t);
     await _shot(t, '03_editor');
+  });
+
+  // ---------------- يوم 11: الترحيب والتسجيل ----------------
+  Future<void> precacheLogo(WidgetTester t) => t.runAsync(() async {
+        final ctx = _key.currentContext!;
+        await precacheImage(const AssetImage('assets/branding/logo_mark.png'), ctx);
+      });
+
+  testWidgets('الترحيب: الشاشة الأولى', (t) async {
+    await phone(t);
+    await t.pumpWidget(_app(const OnboardingScreen()));
+    await precacheLogo(t);
+    await _settle(t);
+    await t.pump(const Duration(milliseconds: 1500));
+    await _settle(t);
+    await _shot(t, '04_onboarding_welcome');
+  });
+
+  testWidgets('التسجيل: الاسم', (t) async {
+    await phone(t);
+    await t.pumpWidget(_app(const OnboardingScreen(initialStep: 1)));
+    await _settle(t);
+    await t.enterText(find.byType(TextField), 'أنس');
+    await _settle(t);
+    await _shot(t, '05_onboarding_name');
+  });
+
+  testWidgets('التسجيل: العمر بالمسطرة (نهاري كمان)', (t) async {
+    await phone(t);
+    await t.pumpWidget(_app(const OnboardingScreen(initialStep: 2)));
+    await _settle(t);
+    // سحب المسطرة لعمر تاني (الرقم الكبير بيتحدّث).
+    await t.drag(find.byType(ListWheelScrollView), const Offset(-120, 0));
+    await t.pump(const Duration(milliseconds: 600));
+    await _settle(t);
+    await _shot(t, '06_onboarding_age');
+    AppSettings.dark.value = false;
+    await t.pumpWidget(_app(const OnboardingScreen(initialStep: 2), dark: false));
+    await _settle(t);
+    await _shot(t, '07_onboarding_age_light');
+    AppSettings.dark.value = true;
+  });
+
+  testWidgets('التسجيل كامل: الاسم الفاضي مرفوض، وبعدين بيحفظ', (t) async {
+    await phone(t);
+    UserProfile? saved;
+    await t.pumpWidget(_app(OnboardingScreen(initialStep: 1, onDone: (p) => saved = p)));
+    await _settle(t);
+    await t.tap(find.text('التالي'));
+    await _settle(t);
+    expect(find.text('اكتب اسمك'), findsOneWidget);
+    await t.enterText(find.byType(TextField), ' أنس ');
+    await t.tap(find.text('التالي'));
+    await t.pump(const Duration(milliseconds: 700));
+    await _settle(t);
+    await t.tap(find.text('خلصنا، يلا'));
+    await _settle(t);
+    expect(saved?.name, 'أنس');
+    expect(saved?.age, kDefaultAge);
+  });
+
+  // ---------------- يوم 11: مصحفي ----------------
+  MushafIndex? mushaf;
+  Future<MushafIndex> loadMushaf(WidgetTester t) async {
+    mushaf ??= MushafIndex.fromSeedFile('assets/quran/quran_data.json.gz');
+    MushafRepository.instance.indexForTest = mushaf;
+    final dir = await t.runAsync(() => Directory.systemTemp.createTemp('mushaf_prev'));
+    final store = MushafBookmarkStore(File('${dir!.path}/b.json'));
+    await t.runAsync(() => store.save(MushafBookmarks.empty.savePage(293)));
+    MushafRepository.instance.storeForTest = store;
+    MushafRepository.instance.bookmarks.value = MushafBookmarks.empty.savePage(293);
+    return mushaf!;
+  }
+
+  testWidgets('مصحفي: الفهرس + تابع القراءة + الشريط السفلي', (t) async {
+    await phone(t);
+    await loadMushaf(t);
+    AppSettings.profile.value = UserProfile.create(name: 'أنس', age: 27);
+    await t.pumpWidget(_app(const HomeShell()));
+    await _settle(t);
+    await t.tap(find.text('مصحفي'));
+    await _settle(t);
+    await _settle(t);
+    await _shot(t, '08_mushaf_index');
+  });
+
+  testWidgets('مصحفي: البحث', (t) async {
+    await phone(t);
+    await loadMushaf(t);
+    await t.pumpWidget(_app(const Scaffold(body: SafeArea(child: MushafHomePage(initialQuery: 'الحي القيوم')))));
+    await _settle(t);
+    await _shot(t, '09_mushaf_search');
+  });
+
+  testWidgets('مصحفي: صفحة ٢ (عنوان السورة والبسملة) ليلي', (t) async {
+    await phone(t);
+    final idx = await loadMushaf(t);
+    await t.pumpWidget(_app(MushafReaderScreen(index: idx, initialPage: 2)));
+    await _settle(t);
+    await _shot(t, '10_mushaf_page2_dark');
+  });
+
+  testWidgets('مصحفي: صفحة ٤٢ وآية الكرسي معلّمة (نهاري)', (t) async {
+    await phone(t);
+    final idx = await loadMushaf(t);
+    AppSettings.dark.value = false;
+    await t.pumpWidget(_app(MushafReaderScreen(index: idx, initialPage: 42, highlight: (surah: 2, ayah: 255)),
+        dark: false));
+    await _settle(t);
+    await _shot(t, '11_mushaf_page42_light');
+    AppSettings.dark.value = true;
+  });
+
+  testWidgets('مصحفي: آخر صفحة (٣ سور) + التقليب للصفحة اللي قبل', (t) async {
+    await phone(t);
+    final idx = await loadMushaf(t);
+    await t.pumpWidget(_app(MushafReaderScreen(index: idx, initialPage: 604)));
+    await _settle(t);
+    await _shot(t, '12_mushaf_page604');
+    await t.tap(find.byTooltip('الصفحة اللي قبل'));
+    await t.pump(const Duration(milliseconds: 500));
+    await _settle(t);
+    expect(find.textContaining('صفحة ٦٠٣'), findsOneWidget);
+  });
+
+  testWidgets('مصحفي: لوحة الآية (التفسير مفتوح)', (t) async {
+    await phone(t);
+    final idx = await loadMushaf(t);
+    final a = idx.page(42).ayahs.firstWhere((x) => x.ayah == 255);
+    await t.pumpWidget(_app(Scaffold(
+      body: Align(
+        alignment: Alignment.bottomCenter,
+        child: Material(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: AyahActionsPanel(
+            index: idx,
+            ayah: a,
+            openTafsir: true,
+            tafsirForTest:
+                'الله الذي لا يستحق الألوهية والعبودية إلا هو، الحيُّ الذي له جميع معاني الحياة الكاملة كما يليق بجلاله، القائم على كل شيء',
+          ),
+        ),
+      ),
+    )));
+    await _settle(t);
+    await _shot(t, '13_mushaf_ayah_sheet');
   });
 }

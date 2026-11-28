@@ -59,7 +59,31 @@ class MainActivity : FlutterActivity() {
         configureGalleryChannel(flutterEngine)
         configureCameraChannel(flutterEngine)
         configureExportChannel(flutterEngine)
+        configureShareChannel(flutterEngine)
         CrashLog.install(this)
+    }
+
+    // يوم 11 ("مصحفي"): مشاركة نص الآية بقائمة المشاركة تبع الجوال.
+    private fun configureShareChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.ayahstudio.app/share")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "text" -> {
+                        val text = call.argument<String>("text") ?: ""
+                        try {
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            startActivity(Intent.createChooser(send, call.argument<String>("title")))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("NO_APP", e.message ?: e.toString(), null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     override fun onDestroy() {

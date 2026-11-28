@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart';
 
 class AppSettings {
@@ -22,7 +23,34 @@ class AppSettings {
     return File('${dir.path}/ui_settings.json');
   }
 
+  /// ملف المستخدم (الاسم والعمر، يوم 11). null = لسا ما سجّل → شاشة الترحيب.
+  static final ValueNotifier<UserProfile?> profile = ValueNotifier<UserProfile?>(null);
+
+  static UserProfileStore? _profileStore;
+
+  /// للاختبارات: مخزن بمجلد مؤقت.
+  @visibleForTesting
+  static set profileStoreForTest(UserProfileStore? s) => _profileStore = s;
+
+  static Future<UserProfileStore> _profiles() async {
+    final s = _profileStore;
+    if (s != null) return s;
+    final dir = await getApplicationSupportDirectory();
+    return _profileStore = UserProfileStore(File('${dir.path}/user_profile.json'));
+  }
+
+  /// حفظ الملف (أول تسجيل أو تعديل من الإعدادات). محلي بس.
+  static Future<void> saveProfile(UserProfile p) async {
+    profile.value = p;
+    try {
+      await (await _profiles()).save(p);
+    } catch (_) {}
+  }
+
   static Future<void> load() async {
+    try {
+      profile.value = await (await _profiles()).load();
+    } catch (_) {}
     try {
       final f = await _file();
       if (!await f.exists()) return;

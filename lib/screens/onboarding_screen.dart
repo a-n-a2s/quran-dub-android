@@ -1,0 +1,678 @@
+// شاشة الترحيب والتسجيل (يوم 11، طلب أنس: "قبل كل اشي"). بتطلع **أول فتح بس**:
+// ترحيب فخم بهوية التطبيق (الشعار بحركة ناعمة وتوهّج ذهبي على خلفية زمردية)،
+// بعدين الاسم، بعدين العمر (مسطرة بتنسحب أو كتابة الرقم). البيانات محلية بس
+// (`AppSettings.saveProfile`)، وما بتنبعت لأي مكان.
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../profile/user_profile.dart';
+import '../projects/recent_projects.dart' show toArabicDigits;
+import '../ui/age_ruler.dart';
+import '../ui/app_settings.dart';
+import '../ui/app_theme.dart';
+import '../ui/ayah_widgets.dart';
+
+class OnboardingScreen extends StatefulWidget {
+  /// للاختبارات (اللقطات): يبلّش من خطوة معيّنة.
+  final int initialStep;
+
+  /// بيتنادى بعد الحفظ (الافتراضي: `AppSettings.saveProfile` بيبدّل الشاشة).
+  final ValueChanged<UserProfile>? onDone;
+
+  const OnboardingScreen({super.key, this.initialStep = 0, this.onDone});
+
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> with TickerProviderStateMixin {
+  late final PageController _pages = PageController(initialPage: widget.initialStep);
+  late int _step = widget.initialStep;
+  final _name = TextEditingController();
+  final _nameFocus = FocusNode();
+  String? _nameError;
+  int _age = kDefaultAge;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _name.dispose();
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  void _go(int step) {
+    FocusScope.of(context).unfocus();
+    setState(() => _step = step);
+    _pages.animateToPage(step,
+        duration: const Duration(milliseconds: 520), curve: Curves.easeOutCubic);
+    if (step == 1) {
+      Future<void>.delayed(const Duration(milliseconds: 560), () {
+        if (mounted && _step == 1) _nameFocus.requestFocus();
+      });
+    }
+  }
+
+  void _nextFromName() {
+    final err = validateName(_name.text);
+    setState(() => _nameError = err);
+    if (err != null) {
+      HapticFeedback.heavyImpact();
+      return;
+    }
+    HapticFeedback.lightImpact();
+    _go(2);
+  }
+
+  Future<void> _finish() async {
+    if (_saving) return;
+    final nameErr = validateName(_name.text);
+    if (nameErr != null) {
+      setState(() => _nameError = nameErr);
+      _go(1);
+      return;
+    }
+    if (validateAge(_age) != null) return;
+    setState(() => _saving = true);
+    HapticFeedback.mediumImpact();
+    final profile = UserProfile.create(name: _name.text, age: _age);
+    final done = widget.onDone;
+    if (done != null) {
+      done(profile);
+    } else {
+      await AppSettings.saveProfile(profile);
+    }
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: p.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        body: AyahBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 52,
+                  child: AnimatedOpacity(
+                    opacity: _step == 0 ? 0 : 1,
+                    duration: const Duration(milliseconds: 250),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 8),
+                        IconButton(
+                          tooltip: 'رجوع',
+                          onPressed: _step == 0 ? null : () => _go(_step - 1),
+                          icon: Icon(Icons.arrow_back_rounded, color: p.text),
+                        ),
+                        const Spacer(),
+                        _Dots(count: 2, index: math.max(0, _step - 1)),
+                        const Spacer(),
+                        const SizedBox(width: 56),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _pages,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [
+                      _WelcomeStep(onStart: () => _go(1)),
+                      _NameStep(
+                        controller: _name,
+                        focus: _nameFocus,
+                        error: _nameError,
+                        onChanged: (_) {
+                          if (_nameError != null) setState(() => _nameError = null);
+                        },
+                        onNext: _nextFromName,
+                      ),
+                      _AgeStep(
+                        name: cleanName(_name.text),
+                        age: _age,
+                        onAge: (v) => setState(() => _age = v),
+                        saving: _saving,
+                        onDone: _finish,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Dots extends StatelessWidget {
+  final int count;
+  final int index;
+  const _Dots({required this.count, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < count; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            width: i == index ? 28 : 8,
+            height: 8,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              gradient: i <= index ? AyahColors.goldGradient : null,
+              color: i <= index ? null : p.textMuted.withValues(alpha: 0.35),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// الخطوة 1: الترحيب.
+class _WelcomeStep extends StatefulWidget {
+  final VoidCallback onStart;
+  const _WelcomeStep({required this.onStart});
+
+  @override
+  State<_WelcomeStep> createState() => _WelcomeStepState();
+}
+
+class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixin {
+  // دخول (مرة وحدة) + طفو وتوهّج (متكرر وناعم).
+  late final AnimationController _intro =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..forward();
+  late final AnimationController _float =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))
+        ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _intro.dispose();
+    _float.dispose();
+    super.dispose();
+  }
+
+  Animation<double> _part(double a, double b) =>
+      CurvedAnimation(parent: _intro, curve: Interval(a, b, curve: Curves.easeOutCubic));
+
+  Widget _reveal(double a, double b, Widget child) {
+    final t = _part(a, b);
+    return AnimatedBuilder(
+      animation: t,
+      builder: (_, c) => Opacity(
+        opacity: t.value,
+        child: Transform.translate(offset: Offset(0, 24 * (1 - t.value)), child: c),
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    final logoIn = _part(0, 0.55);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final logo = math.min(190.0, box.maxHeight * 0.26);
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(26, 0, 26, 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight - 24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedBuilder(
+                  animation: Listenable.merge([logoIn, _float]),
+                  builder: (_, __) {
+                    final f = Curves.easeInOut.transform(_float.value);
+                    return Opacity(
+                      opacity: logoIn.value,
+                      child: Transform.translate(
+                        offset: Offset(0, -8 * f),
+                        child: Transform.scale(
+                          scale: 0.7 + 0.3 * logoIn.value,
+                          child: _GlowRing(size: logo * 1.35, glow: 0.35 + 0.35 * f, child: AyahLogo(size: logo)),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 26),
+                _reveal(
+                  0.3,
+                  0.75,
+                  Column(children: [
+                    Text('أهلاً وسهلاً',
+                        style: TextStyle(
+                            fontFamily: kUiFont, fontSize: 16, color: p.accentText, letterSpacing: 0.5)),
+                    const SizedBox(height: 6),
+                    ShaderMask(
+                      shaderCallback: (r) => AyahColors.goldVertical.createShader(r),
+                      child: const Text('آية ستوديو',
+                          style: TextStyle(
+                              fontFamily: kUiFont,
+                              fontSize: 38,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              height: 1.25)),
+                    ),
+                    const SizedBox(height: 10),
+                    Text('ارفع مقطع فيه تلاوة، وإحنا منكتب فوقه الآيات بالرسم العثماني وتفسيرها، متزامنة مع الصوت',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: kUiFont, fontSize: 15, height: 1.6, color: p.textMuted)),
+                  ]),
+                ),
+                const SizedBox(height: 26),
+                _reveal(0.45, 0.9, const _Feature(Icons.graphic_eq_rounded, 'تعرّف تلقائي على التلاوة', 'بأي صوت، وعلى جوالك بدون سيرفر')),
+                const SizedBox(height: 10),
+                _reveal(0.52, 0.95, const _Feature(Icons.subject_rounded, 'التفسير الميسر تحت كل آية', 'وكل شي بتقدر تعدّله بإيدك')),
+                const SizedBox(height: 10),
+                _reveal(0.6, 1, const _Feature(Icons.menu_book_rounded, 'مصحفي', 'المصحف كامل جوا التطبيق، بدون نت')),
+                const SizedBox(height: 30),
+                _reveal(
+                  0.7,
+                  1,
+                  GoldButton(
+                    label: 'يلا نبدأ',
+                    icon: Icons.arrow_forward_rounded,
+                    height: 58,
+                    fontSize: 19,
+                    onPressed: widget.onStart,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _GlowRing extends StatelessWidget {
+  final double size;
+  final double glow;
+  final Widget child;
+  const _GlowRing({required this.size, required this.glow, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [
+          AyahColors.emeraldLight.withValues(alpha: 0.55),
+          AyahColors.deep.withValues(alpha: 0.0),
+        ]),
+        border: Border.all(color: AyahColors.gold.withValues(alpha: 0.55), width: 1.4),
+        boxShadow: [
+          BoxShadow(color: AyahColors.gold.withValues(alpha: glow * 0.5), blurRadius: 40, spreadRadius: 2),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+class _Feature extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String sub;
+  const _Feature(this.icon, this.title, this.sub);
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return GlassCard(
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AyahColors.gold.withValues(alpha: 0.14),
+              border: Border.all(color: AyahColors.gold.withValues(alpha: 0.4)),
+            ),
+            child: Icon(icon, color: AyahColors.gold, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: TextStyle(
+                        fontFamily: kUiFont, fontSize: 15, fontWeight: FontWeight.w600, color: p.text)),
+                Text(sub, style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, color: p.textMuted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepHeader extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String sub;
+  const _StepHeader({required this.icon, required this.title, required this.sub});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return Column(
+      children: [
+        Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: AyahColors.goldGradient,
+            boxShadow: [BoxShadow(color: AyahColors.gold.withValues(alpha: 0.4), blurRadius: 24)],
+          ),
+          child: Icon(icon, size: 36, color: AyahColors.deep),
+        ),
+        const SizedBox(height: 18),
+        Text(title,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: kUiFont, fontSize: 28, fontWeight: FontWeight.w700, color: p.text)),
+        const SizedBox(height: 8),
+        Text(sub,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: kUiFont, fontSize: 14, height: 1.6, color: p.textMuted)),
+      ],
+    );
+  }
+}
+
+/// الخطوة 2: الاسم.
+class _NameStep extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode focus;
+  final String? error;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onNext;
+  const _NameStep({
+    required this.controller,
+    required this.focus,
+    required this.error,
+    required this.onChanged,
+    required this.onNext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+      child: Column(
+        children: [
+          const _StepHeader(
+            icon: Icons.person_rounded,
+            title: 'شو اسمك؟',
+            sub: 'منستعمله بس لنرحّب فيك جوا التطبيق.\nبيضل على جوالك.',
+          ),
+          const SizedBox(height: 30),
+          NameField(controller: controller, focus: focus, error: error, onChanged: onChanged, onSubmitted: onNext),
+          const SizedBox(height: 28),
+          GoldButton(label: 'التالي', icon: Icons.arrow_forward_rounded, height: 56, onPressed: onNext),
+        ],
+      ),
+    );
+  }
+}
+
+/// حقل الاسم (مشترك مع تعديل الملف بالإعدادات).
+class NameField extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode? focus;
+  final String? error;
+  final ValueChanged<String>? onChanged;
+  final VoidCallback? onSubmitted;
+  const NameField({
+    super.key,
+    required this.controller,
+    this.focus,
+    this.error,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return TextField(
+      controller: controller,
+      focusNode: focus,
+      textAlign: TextAlign.center,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.next,
+      maxLength: kMaxNameLength,
+      onChanged: onChanged,
+      onSubmitted: (_) => onSubmitted?.call(),
+      style: TextStyle(fontFamily: kUiFont, fontSize: 22, fontWeight: FontWeight.w600, color: p.text),
+      decoration: InputDecoration(
+        hintText: 'اسمك',
+        counterText: '',
+        errorText: error,
+        prefixIcon: Icon(Icons.badge_outlined, color: p.accentText),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      ),
+    );
+  }
+}
+
+/// الخطوة 3: العمر.
+class _AgeStep extends StatelessWidget {
+  final String name;
+  final int age;
+  final ValueChanged<int> onAge;
+  final bool saving;
+  final VoidCallback onDone;
+  const _AgeStep({
+    required this.name,
+    required this.age,
+    required this.onAge,
+    required this.saving,
+    required this.onDone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
+      child: Column(
+        children: [
+          _StepHeader(
+            icon: Icons.cake_rounded,
+            title: name.isEmpty ? 'قديش عمرك؟' : 'قديش عمرك يا $name؟',
+            sub: 'اسحب المسطرة، أو اكبس على الرقم واكتبه.',
+          ),
+          const SizedBox(height: 22),
+          AgeInput(age: age, onChanged: onAge),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lock_outline_rounded, size: 16, color: p.textMuted),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text('اسمك وعمرك بيضلّوا على جوالك، وما منبعتهم لأي مكان.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 26),
+          GoldButton(
+            label: saving ? 'لحظة…' : 'خلصنا، يلا',
+            icon: Icons.check_rounded,
+            height: 56,
+            onPressed: saving ? null : onDone,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// الرقم الكبير + المسطرة + "اكتب الرقم" (مشترك مع الإعدادات).
+class AgeInput extends StatefulWidget {
+  final int age;
+  final ValueChanged<int> onChanged;
+  const AgeInput({super.key, required this.age, required this.onChanged});
+
+  @override
+  State<AgeInput> createState() => _AgeInputState();
+}
+
+class _AgeInputState extends State<AgeInput> {
+  bool _typing = false;
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _startTyping() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _typing = true;
+      _error = null;
+      _text.text = '${widget.age}';
+      _text.selection = TextSelection(baseOffset: 0, extentOffset: _text.text.length);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+  }
+
+  void _commit() {
+    final v = parseAgeInput(_text.text);
+    final err = v == null ? 'اكتب رقم' : validateAge(v);
+    if (err != null) {
+      HapticFeedback.heavyImpact();
+      setState(() => _error = err);
+      return;
+    }
+    widget.onChanged(v!);
+    setState(() => _typing = false);
+    _focus.unfocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    final readout = GestureDetector(
+      onTap: _startTyping,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 160),
+            transitionBuilder: (c, a) => FadeTransition(
+              opacity: a,
+              child: ScaleTransition(scale: Tween(begin: 0.85, end: 1.0).animate(a), child: c),
+            ),
+            child: ShaderMask(
+              key: ValueKey(widget.age),
+              shaderCallback: (r) => AyahColors.goldVertical.createShader(r),
+              child: Text(
+                toArabicDigits('${widget.age}'),
+                style: const TextStyle(
+                    fontFamily: kUiFont, fontSize: 76, fontWeight: FontWeight.w700, color: Colors.white, height: 1.1),
+              ),
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('سنة', style: TextStyle(fontFamily: kUiFont, fontSize: 16, color: p.accentText)),
+              const SizedBox(width: 8),
+              Icon(Icons.edit_rounded, size: 15, color: p.textMuted),
+            ],
+          ),
+        ],
+      ),
+    );
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(8, 18, 8, 14),
+      child: Column(
+        children: [
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 220),
+            crossFadeState: _typing ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            firstChild: Center(child: readout),
+            secondChild: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _text,
+                      focusNode: _focus,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      maxLength: 3,
+                      onSubmitted: (_) => _commit(),
+                      style: TextStyle(
+                          fontFamily: kUiFont, fontSize: 34, fontWeight: FontWeight.w700, color: p.text),
+                      decoration: InputDecoration(
+                        counterText: '',
+                        errorText: _error,
+                        hintText: '$kMinAge–$kMaxAge',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  RoundIconButton(icon: Icons.check_rounded, gold: true, size: 50, tooltip: 'تم', onPressed: _commit),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          AgeRulerPicker(
+            min: kMinAge,
+            max: kMaxAge,
+            value: widget.age,
+            onChanged: (v) {
+              if (_typing) setState(() => _typing = false);
+              widget.onChanged(v);
+            },
+          ),
+          const SizedBox(height: 4),
+          TextButton.icon(
+            onPressed: _typing ? _commit : _startTyping,
+            icon: Icon(_typing ? Icons.straighten_rounded : Icons.keyboard_rounded, size: 18),
+            label: Text(_typing ? 'رجّعني للمسطرة' : 'أو اكتب الرقم'),
+          ),
+        ],
+      ),
+    );
+  }
+}
