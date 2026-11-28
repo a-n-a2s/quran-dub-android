@@ -15,6 +15,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -374,7 +375,9 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
                       width: TimelineMetrics.handleTouch,
                       height: TimelineMetrics.ayahH + 20,
                       child: GestureDetector(
-                        behavior: HitTestBehavior.translucent,
+                        // opaque: السحب على المقبض ما بيوصل لسحب الخط الزمني تحته.
+                        behavior: HitTestBehavior.opaque,
+                        dragStartBehavior: DragStartBehavior.down,
                         onHorizontalDragStart: (d) => _hStart(sel, isStart, d),
                         onHorizontalDragUpdate: _hUpdate,
                         onHorizontalDragEnd: _hEnd,

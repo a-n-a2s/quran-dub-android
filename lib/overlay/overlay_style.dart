@@ -156,6 +156,26 @@ class OverlayStyle {
     return base.copyWith(segmentScales: const {}, segmentStyles: const {});
   }
 
+  /// (طلب أنس 2026-11-28: "كل الآيات" لازم تحرّك/تغيّر الكل، حتى الآيات اللي
+  /// إلها شكل خاص.) بترجع هالشكل بعد ما تنقل عليه **بس الإشياء اللي تغيّرت** بين
+  /// [from] و[to] (الخط، اللون، الظل، الخلفية، نمط التفسير، وكل عنصر تغيّر
+  /// مكانه/حجمه/تشغيله). الباقي اللي خاص بهالآية بيضل.
+  OverlayStyle carryChanges(OverlayStyle from, OverlayStyle to) {
+    var l = layout;
+    for (final e in OverlayElement.values) {
+      if (from.layout[e] != to.layout[e]) l = l.update(e, (_) => to.layout[e]);
+    }
+    return copyWith(
+      tafsirMode: from.tafsirMode != to.tafsirMode ? to.tafsirMode : null,
+      font: from.font != to.font ? to.font : null,
+      tafsirFont: from.tafsirFont != to.tafsirFont ? to.tafsirFont : null,
+      color: from.color != to.color ? to.color : null,
+      shadowStrength: (from.shadowStrength - to.shadowStrength).abs() > 1e-9 ? to.shadowStrength : null,
+      background: from.background != to.background ? to.background : null,
+      layout: l,
+    );
+  }
+
   /// هل للمقطع [index] شكل خاص (غير الحجم).
   bool hasOwnStyle(int index) => segmentStyles.containsKey(index);
 

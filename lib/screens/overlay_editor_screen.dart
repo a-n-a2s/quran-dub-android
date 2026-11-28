@@ -629,7 +629,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _lastStyleEdit = now;
     final seg = _scopeSeg;
     if (seg == null) {
-      setState(() => _style = s);
+      // "كل الآيات": التغيير بينطبّق كمان على الآيات اللي إلها شكل خاص.
+      final old = _style;
+      final carried = s.segmentStyles.isEmpty
+          ? s.segmentStyles
+          : {for (final e in s.segmentStyles.entries) e.key: e.value.carryChanges(old, s)};
+      setState(() => _style = s.copyWith(segmentStyles: carried));
+      if (carried.isNotEmpty) _saveEdits();
       return;
     }
     // شكل خاص بهالآية (كل أجزائها)، والحجم الخاص القديم بينطوي جواه.
@@ -637,10 +643,9 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         reciterName: '', segmentScales: const {}, segmentStyles: const {});
     final styles = {..._style.segmentStyles};
     final scales = {..._style.segmentScales};
-    for (final i in _groupOf(seg)) {
-      styles[i] = own;
-      scales.remove(i);
-    }
+    // المقطع المحدد بس (طلب أنس: كل قطعة على الخط الزمني لحالها).
+    styles[seg] = own;
+    scales.remove(seg);
     setState(() => _style = _style.copyWith(segmentStyles: styles, segmentScales: scales));
     _saveEdits();
   }
@@ -652,10 +657,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _checkpoint();
     final styles = {..._style.segmentStyles};
     final scales = {..._style.segmentScales};
-    for (final i in _groupOf(sel)) {
-      styles.remove(i);
-      scales.remove(i);
-    }
+    styles.remove(sel);
+    scales.remove(sel);
     setState(() => _style = _style.copyWith(segmentStyles: styles, segmentScales: scales));
     _saveEdits();
   }
@@ -924,7 +927,9 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _saveEdits(now: saveNow);
   }
 
-  void _selectSegment(int? i) {
+  /// [seek]: روح لأول المقطع لو مش ظاهر. الكبسة على الخط الزمني بتحدد بس
+  /// (طلب أنس 2026-11-28: ما يرجعني لأوله)؛ التالية/السابقة/المراجعة بتروح.
+  void _selectSegment(int? i, {bool seek = false}) {
     FocusScope.of(context).unfocus();
     setState(() {
       if (i != _selectedSegment) _applyToAll = false;
@@ -935,7 +940,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       final s = _segments[i];
       final t = _time.value;
       // المقطع برا اللي ظاهر هلأ → روح لأوله (عشان المعاينة تعرضه).
-      if (t < s.start || t >= s.end) {
+      if (seek && (t < s.start || t >= s.end)) {
         _seek(Duration(milliseconds: (s.start * 1000).round() + 30));
       }
     }
@@ -959,16 +964,14 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             duration: _duration),
         select: false,
         continuous: true);
-    // المعاينة بتوريك أول/آخر الآية وانت بتسحب (seek مضبوط، آخر طلب بس).
-    final seg = _segments[index];
-    _seekTo(isStart ? seg.start + 0.03 : seg.end - 0.05);
+    // (طلب أنس 2026-11-28) بدون seek وقت السحب: كان السهم والوقت يقفزوا مع
+    // كل حركة والخط "يرجرج". النص بالمعاينة بيتحدّث لحاله من التوقيت الجديد.
+    _updateCue();
   }
 
   void _onHandleEnd() {
     _saveEdits(now: true);
-    final back = _timeBeforeHandle;
     _timeBeforeHandle = null;
-    if (back != null) _seekTo(back);
   }
 
   void _onBounds(int index, double start, double end) {
@@ -1004,7 +1007,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _applyEdit(confirmSegment(_segments, index), select: false, saveNow: true);
     // على المقطع الجاي اللي بده مراجعة (لو في).
     final next = nextNeedingReview(_segments, after: index);
-    if (next != null && next != index) _selectSegment(next);
+    if (next != null && next != index) _selectSegment(next, seek: true);
   }
 
   Future<void> _delete(int index) async {
@@ -1524,7 +1527,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             label: 'مراجعة',
             badge: review,
             color: AyahColors.review,
-            onTap: () => _selectSegment(nextNeedingReview(_segments, after: -1)),
+            onTap: () => _selectSegment(nextNeedingReview(_segments, after: -1), seek: true),
           ),
         _ToolButton(icon: Icons.zoom_in_rounded, label: 'تكبير', onTap: () => _timelineKey.currentState?.zoomBy(1.6)),
         _ToolButton(icon: Icons.zoom_out_rounded, label: 'تصغير', onTap: () => _timelineKey.currentState?.zoomBy(1 / 1.6)),
@@ -1549,7 +1552,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   void _step(int d) {
     final sel = _selectedSegment;
     if (sel == null) return;
-    _selectSegment((sel + d).clamp(0, _segments.length - 1));
+    _selectSegment((sel + d).clamp(0, _segments.length - 1), seek: true);
   }
 
   Future<void> _confirmDelete(int index) async {

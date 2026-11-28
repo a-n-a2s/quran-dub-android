@@ -149,4 +149,19 @@ void main() {
       expect(back.segmentStyles[1]!.shadowStrength, 0.5);
     });
   });
+
+  test('"كل الآيات": التغيير بينتقل للآيات اللي إلها شكل خاص، والباقي الخاص بيضل', () {
+    final moved = OverlayLayout.reference.update(
+        OverlayElement.ayah, (p) => p.copyWith(anchor: const ElementAnchor(0.5, 0.2)));
+    const own = OverlayStyle(color: OverlayTextColor.black, shadowStrength: 1);
+    const before = OverlayStyle();
+    final after = before.copyWith(layout: moved);
+    final c = own.carryChanges(before, after);
+    expect(c.layout[OverlayElement.ayah].anchor!.top, closeTo(0.2, 1e-9));
+    expect(c.color, OverlayTextColor.black); // ما تغيّر بالعام → بيضل الخاص
+    expect(c.shadowStrength, 1);
+    final c2 = own.carryChanges(before, before.copyWith(color: OverlayTextColor.white, shadowStrength: 0.3));
+    expect(c2.shadowStrength, closeTo(0.3, 1e-9));
+    expect(c2.layout, own.layout);
+  });
 }
