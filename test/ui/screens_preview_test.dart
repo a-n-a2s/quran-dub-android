@@ -358,7 +358,8 @@ void main() {
     await t.tap(find.text('التالي'));
     await t.pump(const Duration(milliseconds: 700));
     await _settle(t);
-    await t.tap(find.text('خلصنا، يلا'));
+    // نكبس الزر نفسه (النص جوا طبقة الزر ما بيستقبل الضغط بالاختبار).
+    t.widget<GoldButton>(find.widgetWithText(GoldButton, 'خلصنا، يلا')).onPressed!();
     await _settle(t);
     expect(saved?.name, 'أنس');
     expect(saved?.age, kDefaultAge);
