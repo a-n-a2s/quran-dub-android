@@ -17,10 +17,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:quran_dub/asr/native_audio_decoder.dart';
+import 'package:quran_dub/asr/wav_audio.dart';
 import 'package:quran_dub/editor/segment_edits.dart';
 import 'package:quran_dub/export/export_plan.dart';
 import 'package:quran_dub/export/export_request.dart';
 import 'package:quran_dub/export/export_status.dart';
+import 'package:quran_dub/export/video_tools.dart';
 import 'package:quran_dub/overlay/ayah_font.dart';
 import 'package:quran_dub/overlay/overlay_colors.dart';
 import 'package:quran_dub/overlay/overlay_frame.dart';
@@ -174,12 +177,17 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
         problems.add('التعديلات اليدوية ما انطبقت زي المتوقع: ${result['edited']}');
       }
     }
+    // يوم 11: أدوات الفيديو (قص، صوت، دمج، تغميق) من cases.json.
+    final tools = c['tools'] == null ? null : VideoTools.fromJson(c['tools']);
     final req = ExportRequest(
         input: input,
         segments: segments,
         style: style,
         surahNames: _surahNames,
-        keepWorkFiles: true);
+        keepWorkFiles: true,
+        tools: tools);
+    final (trimStart, _) = req.trimWindow;
+    final darken = req.effectiveTools.darken;
 
     final done = Completer<(ExportStatus, ExportPlan?, String?)>();
     await tester.pumpWidget(MaterialApp(
@@ -235,13 +243,15 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
     if (oi.rotatedWidth != W || oi.rotatedHeight != H) {
       problems.add('أبعاد الناتج ${oi.rotatedWidth}x${oi.rotatedHeight} بدل ${W}x$H');
     }
-    if ((oi.durationMs - info.durationMs).abs() > 250) {
-      problems.add('المدة ${oi.durationMs}ms بدل ${info.durationMs}ms');
+    final wantMs = ((req.outputDuration ?? info.durationSeconds) * 1000).round();
+    if ((oi.durationMs - wantMs).abs() > 250) {
+      problems.add('المدة ${oi.durationMs}ms بدل ${wantMs}ms');
     }
     if (info.fps > 0 && oi.fps > 0 && (oi.fps - info.fps).abs() > 1.0) {
       problems.add('fps ${oi.fps} بدل ${info.fps}');
     }
-    final wantAudio = c['audio'] != null || info.hasAudioTrack;
+    final wantAudio = plan.hasAudio;
+    result['audioKind'] = plan.audio.kind;
     if (oi.hasAudioTrack != wantAudio) problems.add('الصوت: ${oi.hasAudioTrack}');
     if (W.isOdd || H.isOdd) problems.add('أبعاد فردية');
 
@@ -260,7 +270,15 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
       final alpha = tl.opacityOf(tl.items[i], t);
       final us = (t * 1e6).round();
       final outF = await VideoInfoReader.frameRgba(out, us, W, H);
-      final srcF = await VideoInfoReader.frameRgba(videoPath, us, W, H);
+      // يوم 11: لحظة الناتج t = لحظة الأصل t + بداية القص.
+      final srcUs = ((t + trimStart) * 1e6).round();
+      final srcRaw = await VideoInfoReader.frameRgba(videoPath, srcUs, W, H);
+      // التغميق: المتوقع = الأصل × (1 − d) (زي طبقة المعاينة السودا بشفافية d).
+      final srcF = darken <= 0
+          ? srcRaw
+          : Uint8List.fromList([
+              for (var q = 0; q < srcRaw.length; q++) q % 4 == 3 ? srcRaw[q] : (srcRaw[q] * (1 - darken)).round()
+            ]);
       final ov = await decodePngRgba(File(plan.cues[i].png).readAsBytesSync());
       final b = plan.band;
       final expected = Uint8List.fromList(srcF);
@@ -307,17 +325,34 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
         if (rowExpInk && expFirst < 0) expFirst = b.top + y;
         if (rowOutInk && outFirst < 0) outFirst = b.top + y;
       }
-      double outside = 0;
+      double outside = 0, outsideLin = 0, outsideRaw = 0;
       var outsideN = 0;
+      double lin(int v) => math.pow(v / 255, 2.2).toDouble();
+      int unlin(double v) => (math.pow(v.clamp(0, 1), 1 / 2.2) * 255).round();
       for (var y = 0; y < H; y += 7) {
         if (y >= b.top && y < b.bottom) continue;
         for (var x = 0; x < W; x += 7) {
           final p = (y * W + x) * 4;
           for (var k = 0; k < 3; k++) {
             outside += (outF[p + k] - srcF[p + k]).abs();
+            outsideRaw += (outF[p + k] - srcRaw[p + k]).abs();
+            if (darken > 0) outsideLin += (outF[p + k] - unlin(lin(srcRaw[p + k]) * (1 - darken))).abs();
           }
           outsideN += 3;
         }
+      }
+      if (darken > 0 && outsideN > 0) {
+        // للتقرير: Media3 بيغمّق بفضاء gamma (زي المعاينة) ولا linear؟
+        (result['darkenCheck'] ??= <Object?>[]) as List<Object?>;
+        (result['darkenCheck'] as List<Object?>).add({
+          't': t,
+          'vsGamma': outside / outsideN,
+          'vsLinear': outsideLin / outsideN,
+          'vsUndarkened': outsideRaw / outsideN,
+        });
+        if (outsideRaw / outsideN < 4) problems.add('t=$t: التغميق ما بيّن بالناتج');
+        // المقارنة اللي تحت بالأقرب (gamma هو المطابق للمعاينة؛ linear بنسجّله).
+        if (outsideLin < outside) outside = outsideLin;
       }
       final chk = FrameCheck(
         t,
@@ -394,6 +429,37 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
     // نسخة من الناتج وصور النص للتقرير.
     File(out).copySync('$outDir/$name.mp4');
     if (plan.cues.isNotEmpty) File(plan.cues.first.png).copySync('$outDir/${name}_cue0.png');
+    // يوم 11: مستوى الصوت (RMS) بالناتج مقابل المتوقع من الكسب والدمج.
+    if (c['audioLevel'] == true && plan.hasAudio) {
+      final tmp = Directory('${outDir}/wav_$name')..createSync(recursive: true);
+      Future<double> rms(String path, double from, double to) async {
+        final wav = await NativeAudioDecoder.ensureWav(path, tmp);
+        final a = WavAudio.decode(File(wav).readAsBytesSync());
+        final i0 = (from * a.sampleRate).round().clamp(0, a.samples.length);
+        final i1 = (to * a.sampleRate).round().clamp(i0, a.samples.length);
+        var acc = 0.0;
+        for (var i = i0; i < i1; i++) {
+          acc += a.samples[i] * a.samples[i];
+        }
+        return i1 > i0 ? math.sqrt(acc / (i1 - i0)) : 0;
+      }
+
+      final d = req.outputDuration ?? info.durationSeconds;
+      final outR = await rms(out, 1, d - 1);
+      final vg = plan.audio.videoGain, eg = plan.audio.externalGain;
+      final vR = vg > 0 ? await rms(videoPath, trimStart + 1, trimStart + d - 1) : 0.0;
+      final eR = eg > 0 && input.externalAudioPath != null
+          ? await rms(input.externalAudioPath!, trimStart + 1, trimStart + d - 1)
+          : 0.0;
+      // مصدرين مختلفين بالتردد (440 و660Hz) = مش مترابطين: الطاقات بتنجمع.
+      final want = math.sqrt(math.pow(vg * vR, 2) + math.pow(eg * eR, 2));
+      result['audioRms'] = {'out': outR, 'want': want, 'video': vR, 'external': eR, 'vg': vg, 'eg': eg};
+      final ratio = want > 0 ? outR / want : 0;
+      if (ratio < 0.7 || ratio > 1.4) {
+        problems.add('مستوى الصوت ${outR.toStringAsFixed(4)} بدل ${want.toStringAsFixed(4)} (نسبة ${ratio.toStringAsFixed(2)})');
+      }
+    }
+
     if (workDir != null) {
       try {
         Directory(workDir).deleteSync(recursive: true);
