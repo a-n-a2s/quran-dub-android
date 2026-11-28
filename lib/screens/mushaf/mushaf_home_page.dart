@@ -245,10 +245,20 @@ class _ContinueCard extends StatelessWidget {
               children: [
                 Text('تابع القراءة: صفحة ${toArabicIndic(page)}',
                     style: TextStyle(fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: p.text)),
-                Text('${s.fullName} • الجزء ${toArabicIndic(index.page(page).juz)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: kMushafFont, fontSize: 15, height: 1.5, color: p.accentText)),
+                // اسم السورة بالخط العثماني، والأرقام بخط الواجهة (خط المصحف بيرسم
+                // الأرقام كعلامة نهاية آية).
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: s.fullName,
+                        style: TextStyle(fontFamily: kMushafFont, fontSize: 15, height: 1.5, color: p.accentText)),
+                    TextSpan(
+                        text: '  •  الجزء ${toArabicIndic(index.page(page).juz)}',
+                        style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, color: p.textMuted)),
+                  ]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
