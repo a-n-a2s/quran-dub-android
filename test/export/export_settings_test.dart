@@ -113,7 +113,7 @@ void main() {
       final a = ExportAudio.forInput(ext);
       expect(a, isA<ExternalAudio>());
       expect(a.path, '/a.m4a');
-      expect(a.toJson(), {'kind': 'external', 'path': '/a.m4a'});
+      expect(a.toJson(), {'kind': 'external', 'path': '/a.m4a', 'videoGain': 0.0, 'externalGain': 1.0});
       // ملف منفصل موجود بس مطفي → صوت الفيديو.
       expect(ExportAudio.forInput(ext.withUseExternalAudio(false)),
           isA<OriginalAudio>());

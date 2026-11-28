@@ -7,6 +7,7 @@ import '../pipeline/project_input.dart';
 import '../pipeline/recitation_segment.dart';
 import 'export_plan.dart';
 import 'export_settings.dart';
+import 'video_tools.dart';
 
 /// شو بدنا نصدّر: المقطع، المقاطع (بعد التصحيح لاحقاً يوم 10)، وشكل النص
 /// اللي اختاره المستخدم بالمعاينة.
@@ -23,6 +24,9 @@ class ExportRequest {
   /// للتجربة بالـ CI: الـ Kotlin ما بيمسح صور النص والملف المؤقت.
   final bool keepWorkFiles;
 
+  /// أدوات الفيديو (يوم 11): القص والصوت والتغميق. null = الافتراضي للمشروع.
+  final VideoTools? tools;
+
   const ExportRequest({
     required this.input,
     required this.segments,
@@ -30,18 +34,45 @@ class ExportRequest {
     this.quality = ExportQuality.original,
     this.surahNames,
     this.keepWorkFiles = false,
+    this.tools,
   });
+
+  VideoTools get effectiveTools {
+    final d = input.videoInfo.durationSeconds;
+    final t = tools ?? VideoTools.defaultsFor(input);
+    return input.videoInfo.durationMs > 0 ? t.normalized(d) : t;
+  }
+
+  /// بداية ونهاية القص (ثواني من أول الأصل). بدون مدة معروفة: بدون قص.
+  (double, double) get trimWindow {
+    final info = input.videoInfo;
+    if (info.durationMs <= 0) return (0, double.infinity);
+    final t = effectiveTools;
+    return (t.startFor(info.durationSeconds), t.endFor(info.durationSeconds));
+  }
+
+  /// المقاطع على خط الناتج (بعد القص، بنفس الطول والترتيب).
+  List<RecitationSegment> get outputSegments {
+    final (s, e) = trimWindow;
+    return trimSegments(segments, s, e);
+  }
+
+  /// مدة الناتج (بعد القص)، أو null لو مش معروفة.
+  double? get outputDuration {
+    final info = input.videoInfo;
+    if (info.durationMs <= 0) return null;
+    final (s, e) = trimWindow;
+    return e - s;
+  }
 
   ExportSize get size => exportSizeFor(
       input.videoInfo.rotatedWidth, input.videoInfo.rotatedHeight,
       quality: quality);
 
   /// نفس الخط الزمني تبع المعاينة بالضبط (نفس الدالة ونفس المدة).
-  OverlayTimeline get timeline {
-    final info = input.videoInfo;
-    return OverlayTimeline.build(segments,
-        videoDuration: info.durationMs > 0 ? info.durationSeconds : null);
-  }
+  /// يوم 11: على خط الناتج بعد القص (المقاطع منزاحة بـ −بداية القص).
+  OverlayTimeline get timeline =>
+      OverlayTimeline.build(outputSegments, videoDuration: outputDuration);
 }
 
 /// مسار صورة المقطع رقم [i] بمجلد العمل.
@@ -60,20 +91,26 @@ ExportPlan planForRequest(
   final metrics = OverlayMetrics.forSize(size.width, size.height);
   final tl = req.timeline;
   final fps = effectiveFps(info.fps);
+  final tools = req.effectiveTools;
+  final (trimStart, trimEnd) = req.trimWindow;
+  final outSegs = req.outputSegments;
   return ExportPlan(
     id: id,
     inputPath: req.input.videoPath,
-    audio: ExportAudio.forInput(req.input),
+    audio: ExportAudio.forInput(req.input, tools),
+    trimStartSeconds: trimStart,
+    trimEndSeconds: trimEnd.isFinite && trimEnd < info.durationSeconds - 0.005 ? trimEnd : null,
+    darken: tools.darken,
     size: size,
     sourceSize: ExportSize(info.rotatedWidth, info.rotatedHeight),
     videoBitrate: videoBitrateFor(size, fps),
     fps: fps,
-    durationSeconds: info.durationSeconds,
-    fileName: exportFileName(req.segments, now),
+    durationSeconds: req.outputDuration ?? info.durationSeconds,
+    fileName: exportFileName(outSegs, now),
     outputPath: '$workDir/output.mp4',
     band: overlayBandForLayouts(metrics, req.style.allLayouts),
     cues: exportCuesFor(tl, (i) => overlayPngPath(workDir, i)),
-    title: exportTitle(req.segments),
+    title: exportTitle(outSegs),
     style: req.style.toJson(),
   );
 }

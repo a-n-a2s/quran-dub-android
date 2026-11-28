@@ -11,7 +11,7 @@ import java.io.File
 data class ExportPlan(
     val id: String,
     val input: String,
-    /** "original" / "external" / "none" (يوم 11 بيضيف التوطية والدمج). */
+    /** "original" / "external" / "mix" / "none" (يوم 11: الدمج والكسب). */
     val audioKind: String,
     val audioPath: String?,
     val width: Int,
@@ -29,7 +29,17 @@ data class ExportPlan(
     val bandHeight: Int,
     val cues: List<Cue>,
     val title: String,
+    /** يوم 11: كسب صوت الفيديو وملف التلاوة (original/external/mix). */
+    val videoGain: Float = 1f,
+    val externalGain: Float = 1f,
+    /** يوم 11: القص (ms من أول الأصل). [trimEndMs] < 0 = لآخر المقطع. */
+    val trimStartMs: Long = 0L,
+    val trimEndMs: Long = -1L,
+    /** يوم 11: تغميق الفيديو تحت النص (0..0.6). */
+    val darken: Float = 0f,
 ) {
+    val isTrimmed: Boolean get() = trimStartMs > 0L || trimEndMs >= 0L
+
     /** صورة نص من [startUs] لـ [endUs]، وشفافيتها عينات (وقت، alpha) خطية. */
     class Cue(
         val startUs: Long,
@@ -87,6 +97,7 @@ data class ExportPlan(
                 )
             }
             cues.sortBy { it.startUs }
+            val trim = o.optJSONObject("trim")
             return ExportPlan(
                 id = o.getString("id"),
                 input = o.getString("input"),
@@ -107,6 +118,11 @@ data class ExportPlan(
                 bandHeight = band.getInt("height"),
                 cues = cues,
                 title = o.optString("title", ""),
+                videoGain = audio.optDouble("videoGain", if (audio.getString("kind") == "external") 0.0 else 1.0).toFloat(),
+                externalGain = audio.optDouble("externalGain", 1.0).toFloat(),
+                trimStartMs = trim?.optLong("startMs", 0L) ?: 0L,
+                trimEndMs = if (trim == null || trim.isNull("endMs")) -1L else trim.getLong("endMs"),
+                darken = o.optDouble("darken", 0.0).toFloat(),
             )
         }
     }

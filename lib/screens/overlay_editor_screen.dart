@@ -13,6 +13,7 @@ import 'package:video_player/video_player.dart';
 import '../asr/native_audio_decoder.dart';
 import '../data/quran_database.dart';
 import '../editor/project_edit_store.dart';
+import '../export/video_tools.dart';
 import '../editor/segment_edits.dart';
 import '../editor/timeline_geometry.dart';
 import '../editor/waveform.dart';
@@ -36,6 +37,7 @@ import 'export_screen.dart';
 import 'widgets/ayah_picker_dialog.dart';
 import 'widgets/segment_detail_panel.dart';
 import 'widgets/editor_timeline.dart';
+import 'widgets/trim_bar.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 
@@ -62,7 +64,11 @@ enum _Tool {
   colors('الألوان والظل', Icons.palette_rounded),
   templates('القوالب', Icons.auto_awesome_mosaic_rounded),
   details('تفاصيل الآية', Icons.tune_rounded),
-  split('تقسيم الآية', Icons.call_split_rounded);
+  split('تقسيم الآية', Icons.call_split_rounded),
+  // يوم 11: أدوات الفيديو.
+  trim('القص', Icons.content_cut_rounded),
+  audio('الصوت', Icons.volume_up_rounded),
+  darken('التغميق', Icons.brightness_6_rounded);
 
   final String label;
   final IconData icon;
@@ -150,6 +156,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   DateTime _lastNativeSeek = DateTime.fromMillisecondsSinceEpoch(0);
   double? _seekTarget;
   _Tool? _tool;
+
+  /// أدوات الفيديو (يوم 11): القص والصوت والتغميق. نفس القيم بالمعاينة
+  /// والتصدير، وبتنحفظ مع تعديلات المشروع.
+  late VideoTools _tools = VideoTools.defaultsFor(widget.input);
   final GlobalKey<EditorTimelineState> _timelineKey = GlobalKey<EditorTimelineState>();
 
   late OverlayTimeline _timeline;
@@ -227,6 +237,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _ticker = createTicker((_) {
       if (!_scrubbing) _time.value = _clock.now(_wallSeconds);
       _updateCue();
+      // يوم 11: التشغيل بيوقف عند نهاية القص (المعاينة = الناتج).
+      if (_playing.value && !_scrubbing && _time.value >= _trimEnd - 0.02 && _trimEnd < _duration - 0.01) {
+        _pauseAtTrimEnd();
+      }
     })..start();
     _init();
     _autoPickColor();
@@ -274,10 +288,12 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       _editStore = store;
       final saved = await store.loadEdits(base: _baseSignature);
       if (saved != null && saved.segments.isNotEmpty && mounted) {
+        if (saved.tools != null) WidgetsBinding.instance.addPostFrameCallback((_) => _applyVolumes());
         setState(() {
           _segments = saved.segments;
           _style = _style.copyWith(
               segmentScales: saved.segmentScales, segmentStyles: saved.segmentStyles);
+          if (saved.tools != null) _tools = saved.tools!;
           _hasEdits = true;
           _rebuildTimeline();
         });
@@ -298,7 +314,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           .save(_segments,
               base: _baseSignature,
               segmentScales: _style.segmentScales,
-              segmentStyles: _style.segmentStyles)
+              segmentStyles: _style.segmentStyles,
+              tools: _tools)
           .catchError((_) {});
     }
 
@@ -376,8 +393,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         final audio = VideoPlayerController.file(File(input.externalAudioPath!));
         _audio = audio;
         await audio.initialize();
-        await video.setVolume(0);
       }
+      await _applyVolumes();
       _master!.addListener(_onPlayerUpdate);
       if (!mounted) return;
       setState(() => _ready = true);
@@ -413,8 +430,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     } else {
       final dur = m.value.duration;
       if (m.value.position >= dur - const Duration(milliseconds: 100) ||
-          _time.value >= _duration - 0.1) {
-        await _seekTo(0, now: true);
+          _time.value >= _duration - 0.1 ||
+          _time.value >= _trimEnd - 0.1 ||
+          _time.value < _trimStart - 0.05) {
+        await _seekTo(_trimStart, now: true);
       } else if (_seekTimer != null ||
           _seekTarget != null ||
           (m.value.position.inMicroseconds / 1e6 - _time.value).abs() > 0.25) {
@@ -565,6 +584,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           segments: _segments,
           style: _style,
           surahNames: _surahNames,
+          tools: _tools,
         ),
       ),
     ));
@@ -577,7 +597,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       _editStore
           ?.save(_segments, base: _baseSignature,
               segmentScales: _style.segmentScales,
-              segmentStyles: _style.segmentStyles)
+              segmentStyles: _style.segmentStyles,
+              tools: _tools)
           .catchError((_) {});
     }
     _seekTimer?.cancel();
@@ -1250,6 +1271,9 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
                     fit: StackFit.expand,
                     children: [
                       RepaintBoundary(child: VideoPlayer(_video!)),
+                      // يوم 11: التغميق تحت النص (نفس قيمة التصدير).
+                      if (_tools.darken > 0.001)
+                        IgnorePointer(child: ColoredBox(color: Color.fromRGBO(0, 0, 0, _tools.darken))),
                       RepaintBoundary(
                         child: ValueListenableBuilder<OverlayCue?>(
                           valueListenable: _cue,
@@ -1425,6 +1449,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               onDragHandle: _onDragHandle,
               onHandleEnd: _onHandleEnd,
               onAdd: _addSegmentFlow,
+              trimStart: _trimStart,
+              trimEnd: _trimEnd < _duration - 0.005 ? _trimEnd : null,
             ),
           ),
           // زر "+" ثابت عطرف مسار الآيات (زي زر الإضافة بـ CapCut).
@@ -1521,6 +1547,9 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         _ToolButton(icon: _Tool.fonts.icon, label: 'الخطوط', onTap: () => _openTool(_Tool.fonts)),
         _ToolButton(icon: _Tool.colors.icon, label: 'الألوان', onTap: () => _openTool(_Tool.colors)),
         _ToolButton(icon: _Tool.templates.icon, label: 'القوالب', onTap: () => _openTool(_Tool.templates)),
+        _ToolButton(icon: _Tool.trim.icon, label: 'القص', onTap: () => _openTool(_Tool.trim)),
+        _ToolButton(icon: _Tool.audio.icon, label: 'الصوت', onTap: () => _openTool(_Tool.audio)),
+        _ToolButton(icon: _Tool.darken.icon, label: 'التغميق', onTap: () => _openTool(_Tool.darken)),
         if (review > 0)
           _ToolButton(
             icon: Icons.priority_high_rounded,
@@ -1774,6 +1803,12 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         body = _templatesTab();
       case _Tool.split:
         body = _splitPanel();
+      case _Tool.trim:
+        body = _trimPanel();
+      case _Tool.audio:
+        body = _audioPanel();
+      case _Tool.darken:
+        body = _darkenPanel();
       case _Tool.details:
         final sel = _selectedSegment;
         body = sel == null || sel >= _segments.length
@@ -1839,9 +1874,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               _selectedSegment! < _segments.length &&
               _segments[_selectedSegment!].isVisible &&
               t != _Tool.details &&
-              t != _Tool.split)
+              t != _Tool.split &&
+              !_isVideoTool(t))
             _scopeBar(),
-          if (!_can && t != _Tool.templates && t != _Tool.details && t != _Tool.split)
+          if (!_can && t != _Tool.templates && t != _Tool.details && t != _Tool.split && !_isVideoTool(t))
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: _Note('التخصيص (العناصر والخطوط والألوان) بالخطط المدفوعة. بالمجاني: القوالب الجاهزة.'),
@@ -1854,6 +1890,214 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           ),
         ],
       ),
+    );
+  }
+
+  // ------------------------- أدوات الفيديو (يوم 11) -------------------------
+
+  bool _isVideoTool(_Tool t) => t == _Tool.trim || t == _Tool.audio || t == _Tool.darken;
+
+  double get _trimStart => _duration > 0 ? _tools.startFor(_duration) : 0;
+  double get _trimEnd => _duration > 0 ? _tools.endFor(_duration) : _duration;
+
+  bool get _hasExternal => _audio != null;
+  bool get _videoHasAudio => widget.input.videoInfo.hasAudioTrack;
+
+  /// الصوت بالمعاينة = نفس كسب التصدير.
+  Future<void> _applyVolumes() async {
+    try {
+      final v = _video;
+      if (v != null) await v.setVolume(_videoHasAudio ? _tools.originalGain : 0);
+      await _audio?.setVolume(_tools.recitationGain);
+    } catch (_) {}
+  }
+
+  void _setTools(VideoTools t, {bool save = true}) {
+    setState(() => _tools = _duration > 0 ? t.normalized(_duration) : t);
+    _applyVolumes();
+    if (save) _saveEdits();
+  }
+
+  Future<void> _pauseAtTrimEnd() async {
+    final all = [_video!, if (_audio != null) _audio!];
+    await Future.wait([for (final c in all) c.pause()]);
+    await _seekTo(_trimEnd, now: true);
+  }
+
+  Widget _secondsField(String label, double value, ValueChanged<double> onSubmit) {
+    final c = TextEditingController(text: value.toStringAsFixed(2));
+    return SizedBox(
+      width: 120,
+      child: TextField(
+        controller: c,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textAlign: TextAlign.center,
+        decoration: InputDecoration(labelText: label, suffixText: 'ث', isDense: true),
+        onSubmitted: (txt) {
+          final v = parseSecondsInput(txt);
+          if (v != null) onSubmit(v);
+        },
+      ),
+    );
+  }
+
+  Widget _trimPanel() {
+    final d = _duration;
+    final s = _trimStart, e = _trimEnd;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Note('اسحب المقبضين الذهبيين لتختار بداية ونهاية المقطع. القص مش حذف: '
+            'تعديلاتك على الآيات بتضل، والآيات برا القص ما بتطلع بالفيديو.'),
+        const SizedBox(height: 10),
+        TrimBar(
+          duration: d,
+          start: s,
+          end: e,
+          thumbs: _thumbs,
+          onChanged: (ns, ne, isStart) {
+            setState(() => _tools = _tools.copyWith(
+                trimStart: ns, trimEnd: ne >= d - 0.005 ? null : ne, clearTrimEnd: ne >= d - 0.005));
+            _seekTo(isStart ? ns : ne);
+          },
+          onDragEnd: () => _setTools(_tools),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _secondsField('البداية', s, (v) => _setTools(_tools.copyWith(trimStart: v))),
+            _secondsField('النهاية', e, (v) => _setTools(v >= d ? _tools.copyWith(clearTrimEnd: true) : _tools.copyWith(trimEnd: v))),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: () => _setTools(_tools.copyWith(trimStart: _time.value)),
+              icon: const Icon(Icons.first_page_rounded),
+              label: const Text('البداية من هون'),
+            ),
+            TextButton.icon(
+              onPressed: () => _setTools(_tools.copyWith(trimEnd: _time.value)),
+              icon: const Icon(Icons.last_page_rounded),
+              label: const Text('النهاية لهون'),
+            ),
+            TextButton.icon(
+              onPressed: () => _setTools(_tools.copyWith(trimStart: 0, clearTrimEnd: true)),
+              icon: const Icon(Icons.restore_rounded),
+              label: const Text('بدون قص'),
+            ),
+          ],
+        ),
+        Text('مدة الفيديو الناتج: ${_clockText(e - s)}',
+            textAlign: TextAlign.center, style: const TextStyle(fontFamily: kUiFont, color: Colors.white70)),
+      ],
+    );
+  }
+
+  Widget _volumeRow(String label, IconData icon, double value, bool muted, ValueChanged<double> onChanged,
+      {VoidCallback? onMute, String? note}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: _gold),
+            const SizedBox(width: 8),
+            Expanded(child: Text(label, style: const TextStyle(fontFamily: kUiFont, color: Colors.white))),
+            Text(muted ? 'مكتوم' : '${(value * 100).round()}٪',
+                style: const TextStyle(fontFamily: kUiFont, color: Colors.white70)),
+            if (onMute != null)
+              IconButton(
+                tooltip: muted ? 'شغّل الصوت' : 'كتم',
+                onPressed: onMute,
+                icon: Icon(muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                    color: muted ? AyahColors.danger : Colors.white),
+              ),
+          ],
+        ),
+        Slider(value: value, onChanged: muted ? null : onChanged, onChangeEnd: (_) => _saveEdits()),
+        if (note != null) _Note(note),
+      ],
+    );
+  }
+
+  Widget _audioPanel() {
+    final t = _tools;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!_videoHasAudio)
+          const _Note('الفيديو ما فيه صوت أصلاً.')
+        else
+          _volumeRow(
+            'صوت المقطع الأصلي',
+            Icons.movie_outlined,
+            t.originalVolume,
+            t.originalMuted,
+            (v) => _setTools(t.copyWith(originalVolume: v), save: false),
+            onMute: () => _setTools(t.copyWith(originalMuted: !t.originalMuted)),
+          ),
+        if (_hasExternal) ...[
+          const SizedBox(height: 8),
+          _volumeRow(
+            'ملف التلاوة',
+            Icons.record_voice_over_outlined,
+            t.recitationVolume,
+            false,
+            (v) => _setTools(t.copyWith(recitationVolume: v), save: false),
+            note: t.originalGain > 0 && _videoHasAudio
+                ? 'التلاوة مدموجة مع صوت المقطع بالنسبة اللي اخترتها.'
+                : 'صوت المقطع مكتوم، فالتلاوة بس. ارفع صوت المقطع لتدمجهم.',
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _darkenPanel() {
+    final t = _tools;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _Note('تغميق خفيف للفيديو كله تحت النص، عشان الآيات تبين أوضح. النص نفسه ما بيتغمّق.'),
+        Row(
+          children: [
+            const Icon(Icons.brightness_6_rounded, color: _gold),
+            Expanded(
+              child: Slider(
+                value: t.darken,
+                max: kMaxDarken,
+                onChanged: (v) => _setTools(t.copyWith(darken: v), save: false),
+                onChangeEnd: (_) => _saveEdits(),
+              ),
+            ),
+            SizedBox(
+              width: 48,
+              child: Text('${(t.darken * 100).round()}٪',
+                  style: const TextStyle(fontFamily: kUiFont, color: Colors.white70)),
+            ),
+          ],
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            for (final v in const [0.0, 0.15, 0.3, 0.45])
+              ChoiceChip(
+                label: Text(v == 0 ? 'بدون' : '${(v * 100).round()}٪'),
+                selected: (t.darken - v).abs() < 0.01,
+                onSelected: (_) => _setTools(t.copyWith(darken: v)),
+              ),
+          ],
+        ),
+      ],
     );
   }
 

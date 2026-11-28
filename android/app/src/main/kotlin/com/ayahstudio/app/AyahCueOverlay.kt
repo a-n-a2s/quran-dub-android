@@ -32,6 +32,21 @@ class AyahCueOverlay(private val plan: ExportPlan) : BitmapOverlay() {
     private val bandAnchorY: Float =
         1f - 2f * (plan.bandTop + plan.bandHeight / 2f) / plan.height.toFloat()
 
+    /**
+     * يوم 11 (القص): الـ cues على خط الناتج (بيبلّش من 0). لو Media3 بيعطي
+     * الإطارات بوقتها بالأصل (بعد بداية القص)، بنطرح بداية القص؛ ولو بيعطيها
+     * من 0، ما بنطرح شي. بنقرّر من أول إطار (الفرق ≥ نص بداية القص).
+     */
+    private var offsetUs: Long = -1L
+
+    private fun rel(tUs: Long): Long {
+        if (offsetUs < 0L) {
+            val ts = plan.trimStartMs * 1000L
+            offsetUs = if (ts > 0L && tUs >= ts / 2) ts else 0L
+        }
+        return tUs - offsetUs
+    }
+
     private fun cueIndexAt(tUs: Long): Int {
         val cues = plan.cues
         var lo = 0
@@ -50,7 +65,7 @@ class AyahCueOverlay(private val plan: ExportPlan) : BitmapOverlay() {
 
     @Throws(VideoFrameProcessingException::class)
     override fun getBitmap(presentationTimeUs: Long): Bitmap {
-        val i = cueIndexAt(presentationTimeUs)
+        val i = cueIndexAt(rel(presentationTimeUs))
         if (i < 0) return transparent
         if (i != loadedIndex) {
             val cue = plan.cues[i]
@@ -73,8 +88,9 @@ class AyahCueOverlay(private val plan: ExportPlan) : BitmapOverlay() {
     }
 
     override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
-        val i = cueIndexAt(presentationTimeUs)
-        val alpha = if (i < 0) 0f else plan.cues[i].alphaAt(presentationTimeUs)
+        val t = rel(presentationTimeUs)
+        val i = cueIndexAt(t)
+        val alpha = if (i < 0) 0f else plan.cues[i].alphaAt(t)
         return StaticOverlaySettings.Builder()
             .setAlphaScale(alpha)
             .setBackgroundFrameAnchor(0f, bandAnchorY)

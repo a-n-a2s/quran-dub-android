@@ -7,6 +7,7 @@ import 'dart:io';
 
 import '../overlay/overlay_layout.dart';
 import '../overlay/overlay_style.dart';
+import '../export/video_tools.dart';
 import '../pipeline/recitation_segment.dart';
 
 /// تعديلات مشروع محفوظة: المقاطع وأحجام كل مقطع.
@@ -16,7 +17,10 @@ class ProjectEdits {
 
   /// الشكل الخاص بكل آية (`OverlayStyle.segmentStyles`).
   final Map<int, OverlayStyle> segmentStyles;
-  const ProjectEdits(this.segments, this.segmentScales, [this.segmentStyles = const {}]);
+
+  /// أدوات الفيديو (يوم 11). null = ما انحفظت (الافتراضي للمشروع).
+  final VideoTools? tools;
+  const ProjectEdits(this.segments, this.segmentScales, [this.segmentStyles = const {}, this.tools]);
 }
 
 /// تعديلات مشروع واحد: قائمة المقاطع بعد كل التصحيحات اليدوية (تغيير آية،
@@ -70,7 +74,8 @@ class ProjectEditStore {
           styles[idx] = OverlayStyle.fromJson(v);
         });
       }
-      return ProjectEdits(out, scales, styles);
+      final tools = j['videoTools'] == null ? null : VideoTools.fromJson(j['videoTools']);
+      return ProjectEdits(out, scales, styles, tools);
     } catch (_) {
       return null;
     }
@@ -79,7 +84,8 @@ class ProjectEditStore {
   Future<void> save(List<RecitationSegment> segments,
       {String? base,
       Map<int, Map<OverlayElement, double>> segmentScales = const {},
-      Map<int, OverlayStyle> segmentStyles = const {}}) async {
+      Map<int, OverlayStyle> segmentStyles = const {},
+      VideoTools? tools}) async {
     final tmp = File('${file.path}.tmp');
     await file.parent.create(recursive: true);
     await tmp.writeAsString(
@@ -93,6 +99,7 @@ class ProjectEditStore {
               for (final e in segmentScales[k]!.keys) e.name: segmentScales[k]![e]
             }
         },
+        if (tools != null) 'videoTools': tools.toJson(),
         if (segmentStyles.isNotEmpty)
           'segmentStyles': {
             for (final k in segmentStyles.keys) '$k': segmentStyles[k]!.toJson(forTemplate: true)

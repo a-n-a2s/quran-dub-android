@@ -178,7 +178,8 @@ void main() {
           input: req.input.withExternalAudio('/a/recite.mp3'),
           segments: req.segments);
       final p = planForRequest(r2, id: 'x', workDir: '/w', now: DateTime(2026));
-      expect(p.audio.toJson(), {'kind': 'external', 'path': '/a/recite.mp3'});
+      expect(p.audio.toJson(),
+          {'kind': 'external', 'path': '/a/recite.mp3', 'videoGain': 0.0, 'externalGain': 1.0});
     });
 
     test('الأسماء الإنجليزية للأنماط ثابتة (الخطة والتقارير)', () {

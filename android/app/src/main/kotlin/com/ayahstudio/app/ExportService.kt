@@ -19,9 +19,13 @@ import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.ChannelMixingAudioProcessor
+import androidx.media3.common.audio.ChannelMixingMatrix
+import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.RgbAdjustment
 import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.AudioEncoderSettings
 import androidx.media3.transformer.Composition
@@ -36,6 +40,7 @@ import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
 import com.google.common.collect.ImmutableList
 import java.io.File
+import kotlin.math.abs
 import java.util.concurrent.Executors
 
 /**
@@ -191,7 +196,7 @@ class ExportService : Service() {
         } catch (_: Exception) { false }
         ExportNotifications.cancelDone(this)
 
-        if (!File(p.input).exists() || (p.audioKind == "external" && !File(p.audioPath ?: "").exists())) {
+        if (!File(p.input).exists() || ((p.audioKind == "external" || p.audioKind == "mix") && !File(p.audioPath ?: "").exists())) {
             fail("inputMissing", "input=${p.input} audio=${p.audioPath}")
             return
         }
@@ -250,22 +255,40 @@ class ExportService : Service() {
      * لو ضلع فردي بينقص بكسل) + طبقة النص. Media3 بيلف الإطارات حسب دوران
      * الملف قبل الـ effects، فالنص دايماً على الفيديو المستقيم زي المعاينة.
      *
-     * الصوت (يوم 11 بيضيف التوطية/الدمج هون بس):
-     * - original: صوت الفيديو زي ما هو (AAC بينسخ بدون إعادة ترميز).
-     * - external: صوت الفيديو مكتوم، وملف التلاوة مقصوص على مدة الفيديو.
+     * الصوت (يوم 11: هون بس):
+     * - original: صوت الفيديو (كسب 1 = بينسخ بدون إعادة ترميز، وإلا بكسب [ExportPlan.videoGain]).
+     * - external: صوت الفيديو مكتوم، وملف التلاوة (بكسبه) مقصوص على نافذة القص.
+     * - mix: الاثنين مع بعض بخلّاط Media3، كل واحد بكسبه (stereo 48kHz).
      * - none: بدون صوت.
+     * والقص (ClippingConfiguration) والتغميق (RgbAdjustment قبل النص) هون كمان.
      */
     private fun buildComposition(p: ExportPlan, ov: AyahCueOverlay): Composition {
-        val effects = Effects(
-            ImmutableList.of<AudioProcessor>(),
-            ImmutableList.of<Effect>(
-                Presentation.createForWidthAndHeight(p.width, p.height, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP),
-                OverlayEffect(ImmutableList.of<TextureOverlay>(ov)),
-            )
-        )
-        val keepAudio = p.audioKind == "original"
-        val video = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(File(p.input))))
-            .setEffects(effects)
+        val videoFx = ArrayList<Effect>()
+        // يوم 11: تغميق الفيديو **قبل** النص (النص ما بيتغمّق).
+        if (p.darken > 0.001f) {
+            val k = (1f - p.darken).coerceIn(0.2f, 1f)
+            videoFx.add(RgbAdjustment.Builder().setRedScale(k).setGreenScale(k).setBlueScale(k).build())
+        }
+        videoFx.add(Presentation.createForWidthAndHeight(p.width, p.height, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+        videoFx.add(OverlayEffect(ImmutableList.of<TextureOverlay>(ov)))
+
+        val mix = p.audioKind == "mix"
+        val keepAudio = p.audioKind == "original" || mix
+        val videoAudioFx = if (keepAudio && (mix || abs(p.videoGain - 1f) > 0.001f)) {
+            audioChain(p.videoGain, normalize = mix)
+        } else {
+            ImmutableList.of<AudioProcessor>()
+        }
+
+        // يوم 11: القص (الإطارات والصوت). الـ cues محسوبة على خط الناتج.
+        val clip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(p.trimStartMs)
+        if (p.trimEndMs >= 0) clip.setEndPositionMs(p.trimEndMs)
+        val videoItem = MediaItem.Builder()
+            .setUri(Uri.fromFile(File(p.input)))
+            .apply { if (p.isTrimmed) setClippingConfiguration(clip.build()) }
+            .build()
+        val video = EditedMediaItem.Builder(videoItem)
+            .setEffects(Effects(videoAudioFx, ImmutableList.copyOf(videoFx)))
             .setRemoveAudio(!keepAudio)
             .build()
         val videoSeq = if (keepAudio) {
@@ -276,18 +299,50 @@ class ExportService : Service() {
         // فيديو HDR (كاميرات كثير جوالات): بنحوّله لـ SDR بالـ GPU، لأنه H.264
         // العادي SDR، وصور النص SDR، والمشاركة (واتساب...) بتتوقع SDR.
         val hdr = Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL
-        if (p.audioKind != "external") return Composition.Builder(videoSeq).setHdrMode(hdr).build()
+        if (p.audioKind != "external" && !mix) return Composition.Builder(videoSeq).setHdrMode(hdr).build()
 
-        val clip = MediaItem.ClippingConfiguration.Builder()
-        if (p.durationMs > 0) clip.setEndPositionMs(p.durationMs)
+        // ملف التلاوة: نفس نافذة القص (توقيته = توقيت الفيديو، لأنه هو اللي
+        // انحلّل)، ومقصوص على مدة الناتج.
+        val aClip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(p.trimStartMs)
+        val aEnd = when {
+            p.trimEndMs >= 0 -> p.trimEndMs
+            p.durationMs > 0 -> p.trimStartMs + p.durationMs
+            else -> -1L
+        }
+        if (aEnd > 0) aClip.setEndPositionMs(aEnd)
         val audioItem = MediaItem.Builder()
             .setUri(Uri.fromFile(File(p.audioPath!!)))
-            .setClippingConfiguration(clip.build())
+            .setClippingConfiguration(aClip.build())
             .build()
-        val audio = EditedMediaItem.Builder(audioItem).setRemoveVideo(true).build()
+        val extFx = if (mix || abs(p.externalGain - 1f) > 0.001f) {
+            audioChain(p.externalGain, normalize = mix)
+        } else {
+            ImmutableList.of<AudioProcessor>()
+        }
+        val audio = EditedMediaItem.Builder(audioItem)
+            .setRemoveVideo(true)
+            .setEffects(Effects(extFx, ImmutableList.of<Effect>()))
+            .build()
         return Composition.Builder(videoSeq, EditedMediaItemSequence.withAudioFrom(listOf(audio)))
             .setHdrMode(hdr)
             .build()
+    }
+
+    /**
+     * يوم 11: كسب الصوت (ChannelMixingAudioProcessor بمصفوفة مضروبة بالكسب).
+     * للدمج ([normalize]): كل مصدر بيتحوّل لـ stereo و48kHz قبل الخلّاط، عشان
+     * اختلاف الـ sample rate والقنوات بين الفيديو وملف التلاوة ما يفرق.
+     */
+    private fun audioChain(gain: Float, normalize: Boolean): ImmutableList<AudioProcessor> {
+        val mixer = ChannelMixingAudioProcessor()
+        for (inCh in 1..2) {
+            val outCh = if (normalize) 2 else inCh
+            mixer.putChannelMixingMatrix(ChannelMixingMatrix.create(inCh, outCh).scaleBy(gain))
+        }
+        if (!normalize) return ImmutableList.of(mixer)
+        val sonic = SonicAudioProcessor()
+        sonic.setOutputSampleRateHz(48000)
+        return ImmutableList.of(mixer, sonic)
     }
 
     private val pollProgress = object : Runnable {

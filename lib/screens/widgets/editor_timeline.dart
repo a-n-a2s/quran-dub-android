@@ -76,6 +76,11 @@ class EditorTimeline extends StatefulWidget {
   final VoidCallback onHandleEnd;
   final VoidCallback onAdd;
 
+  /// يوم 11 (القص): الجزء برا [trimStart]..[trimEnd] بيتعتّم، وبطرفي الجزء
+  /// المختار خطين ذهبيين على مسار الفيديو. null = بدون قص.
+  final double trimStart;
+  final double? trimEnd;
+
   const EditorTimeline({
     super.key,
     required this.segments,
@@ -92,6 +97,8 @@ class EditorTimeline extends StatefulWidget {
     required this.onDragHandle,
     required this.onHandleEnd,
     required this.onAdd,
+    this.trimStart = 0,
+    this.trimEnd,
   });
 
   @override
@@ -357,6 +364,8 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
                       playhead: widget.playhead,
                       selected: sel,
                       label: _label,
+                      trimStart: widget.trimStart,
+                      trimEnd: widget.trimEnd,
                     ),
                   ),
                 ),
@@ -406,6 +415,8 @@ class _TimelinePainter extends CustomPainter {
   final ValueListenable<double> playhead;
   final int? selected;
   final TextPainter Function(String) label;
+  final double trimStart;
+  final double? trimEnd;
 
   _TimelinePainter({
     required this.segments,
@@ -417,6 +428,8 @@ class _TimelinePainter extends CustomPainter {
     required this.playhead,
     required this.selected,
     required this.label,
+    this.trimStart = 0,
+    this.trimEnd,
   }) : super(repaint: Listenable.merge([view, zoom, playhead]));
 
   static final Paint _fill = Paint();
@@ -435,6 +448,24 @@ class _TimelinePainter extends CustomPainter {
     _videoTrack(canvas, size, x0, xEnd, pps, c, cx);
     _ayahTrack(canvas, size, t0, t1, xOf, x0, xEnd);
     _audioTrack(canvas, size, x0, xEnd, pps, c, cx);
+
+    // يوم 11: القص.
+    final te = trimEnd ?? duration;
+    if (trimStart > 0.005 || te < duration - 0.005) {
+      final top = TimelineMetrics.videoTop - 2, bottom = TimelineMetrics.audioTop + TimelineMetrics.audioH + 2;
+      _fill
+        ..color = const Color(0xA6000000)
+        ..style = PaintingStyle.fill;
+      if (trimStart > 0) canvas.drawRect(Rect.fromLTRB(x0 - 2, top, xOf(trimStart), bottom), _fill);
+      if (te < duration) canvas.drawRect(Rect.fromLTRB(xOf(te), top, xEnd + 2, bottom), _fill);
+      _fill.color = AyahColors.gold;
+      for (final x in [xOf(trimStart), xOf(te)]) {
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                Rect.fromLTWH(x - 2, TimelineMetrics.videoTop, 4, TimelineMetrics.videoH), const Radius.circular(2)),
+            _fill);
+      }
+    }
 
     // السهم: خط أبيض بالنص (أو عند موقع التشغيل لو مختلف وقت سحب مقبض).
     final px = xOf(playhead.value);
@@ -606,6 +637,8 @@ class _TimelinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _TimelinePainter old) =>
       old.segments != segments ||
+      old.trimStart != trimStart ||
+      old.trimEnd != trimEnd ||
       old.selected != selected ||
       old.peaks != peaks ||
       old.thumbs != thumbs ||

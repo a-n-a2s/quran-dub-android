@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import '../overlay/ayah_font.dart' show toArabicIndic;
 import '../pipeline/project_input.dart';
 import '../pipeline/recitation_segment.dart';
+import 'video_tools.dart';
 
 /// سقف جودة التصدير. اليوم = أبعاد المقطع الأصلي بدون سقف. يوم 18 (حدود
 /// الخطط) بيحط [maxShortSide] = 720 / 1080 / 2160 حسب الخطة، بدون أي تعديل
@@ -90,49 +91,91 @@ int estimateOutputBytes(int videoBitrate, double durationSeconds,
     ((videoBitrate + (hasAudio ? audioBitrate : 0)) * durationSeconds / 8 * 1.05)
         .round();
 
-/// مصدر صوت الفيديو الناتج. يوم 11 (أدوات الفيديو) بيضيف التوطية والدمج.
+/// مصدر صوت الفيديو الناتج (يوم 11: كسب لكل مصدر + الدمج).
 sealed class ExportAudio {
   const ExportAudio();
 
-  /// صوت الفيديو الأصلي زي ما هو.
-  const factory ExportAudio.original() = OriginalAudio;
+  /// صوت الفيديو الأصلي، بكسب [gain] (1 = زي ما هو).
+  const factory ExportAudio.original({double gain}) = OriginalAudio;
 
-  /// ملف تلاوة منفصل بدل صوت الفيديو (صوت الفيديو مكتوم، نفس المعاينة).
-  const factory ExportAudio.external(String path) = ExternalAudio;
+  /// ملف تلاوة منفصل بدل صوت الفيديو (صوت الفيديو مكتوم).
+  const factory ExportAudio.external(String path, {double gain}) = ExternalAudio;
 
-  /// بدون صوت (فيديو أصلاً بدون مسار صوت).
+  /// ملف التلاوة **مدموج** مع صوت الفيديو، كل واحد بكسبه.
+  const factory ExportAudio.mix(String path, {required double videoGain, double externalGain}) =
+      MixedAudio;
+
+  /// بدون صوت (فيديو بدون مسار صوت، أو الصوت مكتوم).
   const factory ExportAudio.none() = NoAudio;
 
   String get kind;
   String? get path => null;
 
-  Map<String, Object?> toJson() => {'kind': kind, 'path': path};
+  /// كسب صوت الفيديو (0 = مش داخل).
+  double get videoGain => 0;
 
-  /// حسب إدخال المشروع: لو ملف التلاوة المنفصل مفعّل → هو، وإلا صوت الفيديو
-  /// (لو فيه)، وإلا بدون صوت.
-  static ExportAudio forInput(ProjectInput input) {
-    if (input.useExternalAudio && input.externalAudioPath != null) {
-      return ExportAudio.external(input.externalAudioPath!);
+  /// كسب ملف التلاوة (0 = مش داخل).
+  double get externalGain => 0;
+
+  Map<String, Object?> toJson() => {
+        'kind': kind,
+        'path': path,
+        'videoGain': videoGain,
+        'externalGain': externalGain,
+      };
+
+  /// حسب إدخال المشروع وأدوات الفيديو. بدون [tools]: الافتراضي
+  /// ([VideoTools.defaultsFor]) = سلوك الأيام 8–10 (التلاوة المنفصلة بتستبدل).
+  static ExportAudio forInput(ProjectInput input, [VideoTools? tools]) {
+    final t = tools ?? VideoTools.defaultsFor(input);
+    final ext = input.useExternalAudio && input.externalAudioPath != null;
+    final vg = input.videoInfo.hasAudioTrack ? t.originalGain : 0.0;
+    if (ext) {
+      final eg = t.recitationGain;
+      if (vg > 0 && eg > 0) return ExportAudio.mix(input.externalAudioPath!, videoGain: vg, externalGain: eg);
+      if (eg > 0) return ExportAudio.external(input.externalAudioPath!, gain: eg);
+      return vg > 0 ? ExportAudio.original(gain: vg) : const ExportAudio.none();
     }
-    return input.videoInfo.hasAudioTrack
-        ? const ExportAudio.original()
-        : const ExportAudio.none();
+    return vg > 0 ? ExportAudio.original(gain: vg) : const ExportAudio.none();
   }
 }
 
 class OriginalAudio extends ExportAudio {
-  const OriginalAudio();
+  final double gain;
+  const OriginalAudio({this.gain = 1});
   @override
   String get kind => 'original';
+  @override
+  double get videoGain => gain;
 }
 
 class ExternalAudio extends ExportAudio {
   final String file;
-  const ExternalAudio(this.file);
+  final double gain;
+  const ExternalAudio(this.file, {this.gain = 1});
   @override
   String get kind => 'external';
   @override
   String? get path => file;
+  @override
+  double get externalGain => gain;
+}
+
+class MixedAudio extends ExportAudio {
+  final String file;
+  final double vGain;
+  final double eGain;
+  const MixedAudio(this.file, {required double videoGain, double externalGain = 1})
+      : vGain = videoGain,
+        eGain = externalGain;
+  @override
+  String get kind => 'mix';
+  @override
+  String? get path => file;
+  @override
+  double get videoGain => vGain;
+  @override
+  double get externalGain => eGain;
 }
 
 class NoAudio extends ExportAudio {

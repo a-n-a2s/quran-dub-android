@@ -205,6 +205,14 @@ class ExportPlan {
   /// عنوان الإشعار (مثلاً "ق ٢٧–٣٠").
   final String title;
 
+  /// يوم 11: القص (ثواني من أول الأصل). [trimEndSeconds] null = لآخر المقطع.
+  /// الـ cues والمدة على خط الناتج (بعد القص).
+  final double trimStartSeconds;
+  final double? trimEndSeconds;
+
+  /// تغميق الفيديو تحت النص (0..0.6)، بيتطبّق قبل النص.
+  final double darken;
+
   /// شكل النص (يوم 9): نفس [OverlayStyle.toJson] اللي انرسمت فيه الصور —
   /// للتقرير والفحص بس (الـ Kotlin ما بيقرأه، الصور جاهزة).
   final Map<String, Object?> style;
@@ -224,6 +232,9 @@ class ExportPlan {
     required this.cues,
     required this.title,
     this.style = const {},
+    this.trimStartSeconds = 0,
+    this.trimEndSeconds,
+    this.darken = 0,
   });
 
   bool get hasAudio => audio is! NoAudio;
@@ -251,5 +262,10 @@ class ExportPlan {
         'cues': [for (final c in cues) c.toJson()],
         'title': title,
         'style': style,
+        'trim': {
+          'startMs': (trimStartSeconds * 1000).round(),
+          'endMs': trimEndSeconds == null ? null : (trimEndSeconds! * 1000).round(),
+        },
+        'darken': darken,
       };
 }
