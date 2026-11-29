@@ -1,0 +1,33 @@
+name: تنزيل الترجمات (QuranEnc)
+
+on:
+  workflow_dispatch:
+    inputs:
+      only_keys:
+        description: "مفاتيح محددة مفصولة بفواصل (فارغ = كل ترجمات en/id/ms)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل
+        env:
+          ONLY_KEYS: ${{ github.event.inputs.only_keys }}
+        run: python3 tool/translations/fetch_quranenc.py "$RUNNER_TEMP/out"
+      - name: نشر على فرع translation-data
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/out"
+          git init -q -b translation-data
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          echo "run ${{ github.run_id }}" > RUN.txt
+          git add -A
+          git commit -qm "translation data ${{ github.run_number }}"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" translation-data
