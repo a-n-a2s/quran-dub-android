@@ -249,7 +249,10 @@ class _ContinueCard extends StatelessWidget {
                     style: TextStyle(fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: p.text)),
                 // اسم السورة بالخط العثماني، والأرقام بخط الواجهة (خط المصحف بيرسم
                 // الأرقام كعلامة نهاية آية).
-                Text.rich(
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text.rich(
                   TextSpan(children: [
                     TextSpan(
                         text: s.fullName,
@@ -259,7 +262,8 @@ class _ContinueCard extends StatelessWidget {
                         style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, color: p.textMuted)),
                   ]),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                ),
                 ),
               ],
             ),

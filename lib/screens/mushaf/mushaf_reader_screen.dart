@@ -271,17 +271,19 @@ class _TopBar extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(s.fullName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    FitText(s.fullName,
+                        alignment: Alignment.center,
                         style: TextStyle(fontFamily: kMushafFont, fontSize: 19, height: 1.35, color: p.text)),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(context.tr('mushaf.pageJuz', {'p': page, 'j': juz}),
-                            style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.accentText)),
-                        Icon(Icons.expand_more_rounded, size: 18, color: p.accentText),
-                      ],
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(context.tr('mushaf.pageJuz', {'p': page, 'j': juz}),
+                              style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.accentText)),
+                          Icon(Icons.expand_more_rounded, size: 18, color: p.accentText),
+                        ],
+                      ),
                     ),
                   ],
                 ),

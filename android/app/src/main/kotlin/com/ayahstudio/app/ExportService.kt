@@ -97,25 +97,17 @@ class ExportService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onCreate() {
-        super.onCreate()
-        CrashLog.install(this)
-        CrashLog.trace(this, "service:onCreate")
-    }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
                 val path = intent.getStringExtra(EXTRA_PLAN)
                 reqId = path?.let { File(it).parentFile?.name }
-                CrashLog.trace(this, "service:startForeground sdk=${Build.VERSION.SDK_INT}")
                 val fgError = goForeground(UiText.t("preparing", "جارٍ التجهيز…"), 0, true)
                 if (fgError != null) {
                     Log.e(TAG, "startForeground failed: $fgError")
                     fail("foreground", fgError)
                     return START_NOT_STICKY
                 }
-                CrashLog.trace(this, "service:foreground ok")
                 if (transformer != null) {
                     // تصدير شغّال: الواجهة بتمنع هالحالة، بس للاحتياط.
                     Log.w(TAG, "export already running, ignoring new request")
@@ -160,7 +152,6 @@ class ExportService : Service() {
             try {
                 if (type == -1) startForeground(ExportNotifications.ID_PROGRESS, n)
                 else ServiceCompat.startForeground(this, ExportNotifications.ID_PROGRESS, n, type)
-                CrashLog.trace(this, "service:foreground type=$type")
                 return null
             } catch (e: Throwable) {
                 errors.append("type=$type: $e\n")
@@ -240,7 +231,6 @@ class ExportService : Service() {
             startedAt = SystemClock.elapsedRealtime()
             lastPercent = -1
             status("encoding", 0.0)
-            CrashLog.trace(this, "transformer:start")
             t.start(composition, p.output)
             main.post(pollProgress)
         } catch (e: Throwable) {

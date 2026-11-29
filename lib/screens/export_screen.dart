@@ -56,8 +56,6 @@ class _ExportScreenState extends State<ExportScreen> {
   bool _otherExportRunning = false;
   bool _notificationsOff = false;
   bool _finishedReported = false;
-  final Stopwatch _prepareWatch = Stopwatch();
-  int? _prepareMs;
 
   @override
   void initState() {
@@ -124,14 +122,8 @@ class _ExportScreenState extends State<ExportScreen> {
       _finishedReported = false;
       _plan = null;
       _activeId = null;
-      _prepareMs = null;
     });
-    _prepareWatch
-      ..reset()
-      ..start();
     try {
-      await VideoExporter.trace('START');
-      await VideoExporter.trace('dart:permissions');
       // صلاحيات وقت الحاجة بس: الإشعارات (13+)، والتخزين (7–9 بس).
       final notif = await VideoExporter.requestNotificationPermission();
       await VideoExporter.requestStoragePermission();
@@ -154,8 +146,6 @@ class _ExportScreenState extends State<ExportScreen> {
         return;
       }
 
-      await VideoExporter.trace(
-          'dart:plan ${plan.size.width}x${plan.size.height} cues=${plan.cues.length} band=${plan.band.height}');
       // صور النص: نفس AyahOverlayFrame ونفس الخط الزمني تبع المعاينة.
       final tl = req.timeline;
       final metrics = OverlayMetrics.forSize(plan.size.width, plan.size.height);
@@ -168,7 +158,6 @@ class _ExportScreenState extends State<ExportScreen> {
           }
           return;
         }
-        await VideoExporter.trace('dart:render ${i + 1}/${tl.items.length}');
         final png = await _renderer.renderPng(OverlayRenderJob(
           width: plan.size.width,
           height: plan.size.height,
@@ -185,8 +174,6 @@ class _ExportScreenState extends State<ExportScreen> {
               fraction: (i + 1) / tl.items.length));
         }
       }
-      _prepareMs = _prepareWatch.elapsedMilliseconds;
-      await VideoExporter.trace('dart:rendered all, writing plan');
 
       final json = plan.toJson()
         ..['keepWorkFiles'] = req.keepWorkFiles
@@ -203,9 +190,7 @@ class _ExportScreenState extends State<ExportScreen> {
       _plan = plan;
       _activeId = plan.id;
       setState(() => _status = ExportStatus(id: plan.id, phase: ExportPhase.encoding));
-      await VideoExporter.trace('dart:calling start');
       await VideoExporter.start(planPath);
-      await VideoExporter.trace('dart:start returned');
     } on PlatformException catch (e) {
       _fail(ExportErrorKind.unknown, '${e.code}: ${e.message}');
     } catch (e) {
@@ -235,37 +220,6 @@ class _ExportScreenState extends State<ExportScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('$failMsg ($e)')));
     }
-  }
-
-  String _report() {
-    final s = _status;
-    final p = _plan;
-    final req = widget.request;
-    final b = StringBuffer()
-      ..writeln('تقرير التصدير (آية ستوديو)') // l10n-ignore
-      ..writeln('الحالة: ${s.phase.name}${s.error != null ? ' (${s.error!.name})' : ''}') // l10n-ignore
-      ..writeln('الأصل: ${req.input.videoInfo}') // l10n-ignore
-      ..writeln('الشكل: ${req.style}'); // l10n-ignore
-    if (p != null) {
-      b
-        ..writeln('الناتج المطلوب: ${p.size}، ${(p.videoBitrate / 1e6).toStringAsFixed(1)}Mbps، ' // l10n-ignore
-            '${p.fps.toStringAsFixed(2)}fps، صوت ${p.audio.kind}') // l10n-ignore
-        ..writeln('شريط النص: ${p.band}، صور النص: ${p.cues.length}') // l10n-ignore
-        ..writeln('الملف: ${p.fileName}'); // l10n-ignore
-    }
-    if (_prepareMs != null) b.writeln('تجهيز النص: ${_prepareMs}ms'); // l10n-ignore
-    if (s.phase == ExportPhase.done) {
-      b
-        ..writeln('الناتج الفعلي: ${s.width}×${s.height}، ' // l10n-ignore
-            '${s.fileSizeBytes != null ? formatBytes(s.fileSizeBytes!) : '?'}، ' // l10n-ignore
-            '${((s.averageVideoBitrate ?? 0) / 1e6).toStringAsFixed(1)}Mbps')
-        ..writeln('المدة: ${((s.durationMs ?? 0) / 1000).toStringAsFixed(2)}s، ' // l10n-ignore
-            'وقت التصدير: ${((s.elapsedMs ?? 0) / 1000).toStringAsFixed(1)}s') // l10n-ignore
-        ..writeln('المرمّز: ${s.videoEncoder}') // l10n-ignore
-        ..writeln(s.savedToGallery ? 'في المعرض: ${s.galleryPath}' : 'غير محفوظ في المعرض'); // l10n-ignore
-    }
-    if (s.errorDetail != null) b.writeln('تفاصيل: ${s.errorDetail}'); // l10n-ignore
-    return b.toString();
   }
 
   @override
@@ -493,20 +447,6 @@ class _ExportScreenState extends State<ExportScreen> {
               ],
             ),
           ),
-        if (s.phase != ExportPhase.idle && !s.phase.isRunning) ...[
-          const SizedBox(height: 14),
-          Center(
-            child: TextButton.icon(
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: _report()));
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.tr('export.reportCopied'))));
-              },
-              icon: const Icon(Icons.copy_rounded, size: 18),
-              label: Text(context.tr('export.copyReport')),
-            ),
-          ),
-        ],
       ],
     );
   }

@@ -169,7 +169,6 @@ const Map<String, List<String>> kStrings = {
   ],
 
   // ───────────── الإعدادات ─────────────
-  'settings.dbSummary': ['{s} سورة، {a} آية.', '{s} surahs, {a} verses.', '{s} surah, {a} ayat.', '{s} surah, {a} ayat.'],
   'settings.profile': ['ملفك الشخصي', 'Your profile', 'Profil anda', 'Profil Anda'],
   'settings.profileSub': ['الاسم والعمر', 'Name and age', 'Nama dan umur', 'Nama dan usia'],
   'settings.age': ['العمر: {n} سنة', 'Age: {n} years', 'Umur: {n} tahun', 'Usia: {n} tahun'],
@@ -188,26 +187,23 @@ const Map<String, List<String>> kStrings = {
     'Tulisan Uthmani (Kompleks Raja Fahd melalui Tanzil) • Tafsir al-Muyassar • Terjemahan QuranEnc.com',
     'Rasm Utsmani (Kompleks Raja Fahd melalui Tanzil) • Tafsir al-Muyassar • Terjemahan QuranEnc.com',
   ],
-  'settings.dev': ['أدوات المطوّر', 'Developer tools', 'Alat pembangun', 'Alat pengembang'],
-  'settings.devSub': [
-    'تجربة التعرف على الصوت وفحص قاعدة البيانات',
-    'Speech recognition test and database check',
-    'Ujian pengecaman suara dan semakan pangkalan data',
-    'Uji pengenalan suara dan pemeriksaan basis data',
-  ],
-  'settings.dbError': [
-    'خطأ في قاعدة البيانات: {e}',
-    'Database error: {e}',
-    'Ralat pangkalan data: {e}',
-    'Kesalahan basis data: {e}',
-  ],
-  'settings.dbChecking': [
-    'جارٍ فحص قاعدة البيانات…',
-    'Checking the database…',
-    'Menyemak pangkalan data…',
-    'Memeriksa basis data…',
-  ],
   'settings.version': ['آية ستوديو • نسخة تجريبية', 'Ayah Studio • Beta version', 'Ayah Studio • Versi beta', 'Ayah Studio • Versi beta'],
+
+  // ───────────── عن صانع التطبيق ─────────────
+  'about.title': ['عن صانع التطبيق', 'About the developer', 'Tentang pembangun aplikasi', 'Tentang pembuat aplikasi'],
+  'about.sub': ['تعرّف إليه وتواصل معه', 'Meet him and get in touch', 'Kenali beliau dan hubungi', 'Kenali dan hubungi dia'],
+  'about.name': ['أنس موسى', 'Anas Mousa', 'Anas Mousa', 'Anas Mousa'],
+  'about.role': ['صانع تطبيق آية ستوديو', 'Creator of Ayah Studio', 'Pencipta Ayah Studio', 'Pembuat Ayah Studio'],
+  'about.ageLabel': ['العمر', 'Age', 'Umur', 'Usia'],
+  'about.age': ['{n} سنة', '{n} years', '{n} tahun', '{n} tahun'],
+  'about.universityLabel': ['الجامعة', 'University', 'Universiti', 'Universitas'],
+  'about.university': ['جامعة آل البيت', 'Al al-Bayt University', 'Universiti Al al-Bayt', 'Universitas Al al-Bayt'],
+  'about.majorLabel': ['التخصص', 'Major', 'Pengkhususan', 'Jurusan'],
+  'about.major': ['علم البيانات والذكاء الاصطناعي', 'Data Science and Artificial Intelligence', 'Sains Data dan Kecerdasan Buatan', 'Sains Data dan Kecerdasan Buatan'],
+  'about.contact': ['تواصل معي', 'Get in touch', 'Hubungi saya', 'Hubungi saya'],
+  'about.whatsapp': ['واتساب', 'WhatsApp', 'WhatsApp', 'WhatsApp'],
+  'about.instagram': ['إنستغرام', 'Instagram', 'Instagram', 'Instagram'],
+  'about.openFail': ['تعذّر فتح الرابط', 'Could not open the link', 'Pautan tidak dapat dibuka', 'Tautan tidak dapat dibuka'],
 
   // ───────────── الترحيب والتسجيل ─────────────
   'onb.back': ['رجوع', 'Back', 'Kembali', 'Kembali'],
@@ -397,31 +393,12 @@ const Map<String, List<String>> kStrings = {
     'Anda dapat menyunting apa saja di editor: waktu, ayat, dan gaya.',
   ],
   'analysis.openEditor': ['افتح المحرر', 'Open the editor', 'Buka editor', 'Buka editor'],
-  'analysis.reportCopied': [
-    'نُسخ التقرير. الصقه في المحادثة.',
-    'The report was copied. Paste it in the chat.',
-    'Laporan telah disalin. Tampalkannya dalam perbualan.',
-    'Laporan telah disalin. Tempelkan di percakapan.',
-  ],
-  'analysis.copyReport': [
-    'نسخ تقرير التحليل',
-    'Copy the analysis report',
-    'Salin laporan analisis',
-    'Salin laporan analisis',
-  ],
-  'analysis.segments': [
-    'تفاصيل المقاطع ({n})',
-    'Segment details ({n})',
-    'Butiran segmen ({n})',
-    'Detail segmen ({n})',
-  ],
   'video.portrait': ['عمودي', 'Portrait', 'Potret', 'Potret'],
   'video.landscape': ['أفقي', 'Landscape', 'Landskap', 'Lanskap'],
   'video.square': ['مربع', 'Square', 'Segi empat sama', 'Persegi'],
   'video.seconds': ['{s} ث', '{s} s', '{s} s', '{s} dtk'],
   'video.hasAudio': ['يحتوي على صوت', 'Has audio', 'Ada audio', 'Ada audio'],
   'video.noAudio': ['بدون صوت', 'No audio', 'Tiada audio', 'Tanpa audio'],
-  'analysis.asr': ['التعرف: {t}', 'Recognized: {t}', 'Dikenal pasti: {t}', 'Dikenali: {t}'],
   'stage.model': [
     'تجهيز محرك التعرف',
     'Preparing the recognition engine',
@@ -652,18 +629,6 @@ const Map<String, List<String>> kStrings = {
   'export.open': ['فتح', 'Open', 'Buka', 'Buka'],
   'export.notSaved': ['لم يُحفَظ', 'Not saved', 'Tidak disimpan', 'Tidak tersimpan'],
   'export.saveToGallery': ['حفظ في المعرض', 'Save to gallery', 'Simpan ke galeri', 'Simpan ke galeri'],
-  'export.reportCopied': [
-    'نُسخ تقرير التصدير',
-    'The export report was copied',
-    'Laporan eksport telah disalin',
-    'Laporan ekspor telah disalin',
-  ],
-  'export.copyReport': [
-    'نسخ تقرير التصدير',
-    'Copy the export report',
-    'Salin laporan eksport',
-    'Salin laporan ekspor',
-  ],
 
   // ───────────── إشعارات التصدير (تُمرَّر للـ Kotlin بخطة التصدير) ─────────────
   'notif.channelProgress': ['تقدّم التصدير', 'Export progress', 'Kemajuan eksport', 'Kemajuan ekspor'],
@@ -1468,14 +1433,5 @@ const Map<String, List<String>> kStrings = {
   'pick.ayahN': ['آية {n}', 'Verse {n}', 'Ayat {n}', 'Ayat {n}'],
   'pick.choose': ['اختيار', 'Choose', 'Pilih', 'Pilih'],
   'pick.chooseRef': ['اختيار {r}', 'Choose {r}', 'Pilih {r}', 'Pilih {r}'],
-  'crash.title': [
-    'أُغلق التطبيق فجأةً في المرة السابقة',
-    'The app closed unexpectedly last time',
-    'Aplikasi ditutup secara tiba-tiba kali terakhir',
-    'Aplikasi tertutup tiba-tiba sebelumnya',
-  ],
-  'crash.copied': ['نُسخ التقرير', 'The report was copied', 'Laporan telah disalin', 'Laporan telah disalin'],
-  'crash.copy': ['نسخ التقرير', 'Copy the report', 'Salin laporan', 'Salin laporan'],
-  'crash.hide': ['إخفاء', 'Hide', 'Sembunyikan', 'Sembunyikan'],
   // @@END@@
 };

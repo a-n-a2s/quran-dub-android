@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../asr/file_downloader.dart';
 import '../data/quran_database.dart';
@@ -338,34 +337,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                     icon: Icons.movie_creation_rounded,
                     onPressed: _openEditor,
                   ),
-                  const SizedBox(height: 10),
-                  // يوم 7: تقرير كامل (كل المقاطع حتى المخفية + ناتج التعرف الخام).
-                  TextButton.icon(
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: analysisReport(_input, r)));
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(context.tr('analysis.reportCopied'))));
-                    },
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: Text(context.tr('analysis.copyReport')),
-                  ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Theme(
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-              child: GlassCard(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: ExpansionTile(
-                  iconColor: p.accentText,
-                  collapsedIconColor: p.textMuted,
-                  title: Text(context.tr('analysis.segments', {'n': r.segments.length}),
-                      style: tt.titleSmall),
-                  childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
-                  children: [for (final s in r.segments) _SegmentTile(segment: s)],
-                ),
               ),
             ),
           ],
@@ -439,82 +411,6 @@ class _VideoInfoCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// تقرير نصي للتحليل (للنسخ): معلومات الملف، الآيات، وقت كل مرحلة، كل
-/// المقاطع (حتى المخفية) مع نص التعرف، وناتج التعرف الخام لكل مقطع VAD.
-String analysisReport(ProjectInput input, PipelineResult r) {
-  final v = input.videoInfo;
-  final b = StringBuffer()
-    ..writeln('آية ستوديو – تقرير التحليل') // l10n-ignore
-    ..writeln('الملف: ${input.videoPath.split('/').last} • ' // l10n-ignore
-        '${v.rotatedWidth}×${v.rotatedHeight} • '
-        '${v.durationSeconds.toStringAsFixed(1)}s'
-        '${input.useExternalAudio && input.externalAudioPath != null ? ' • تلاوة منفصلة: ${input.externalAudioPath!.split('/').last}' : ''}') // l10n-ignore
-    ..writeln('الآيات: ${r.ayahRefs.join('، ')}') // l10n-ignore
-    ..writeln('الوقت (ms): ${r.timings.entries.map((e) => '${e.key} ${e.value}').join('، ')}') // l10n-ignore
-    ..writeln()
-    ..writeln('— المقاطع —'); // l10n-ignore
-  for (final s in r.segments) {
-    b.writeln(s.describe());
-    if (s.text.isNotEmpty) b.writeln('  النص: ${s.text}'); // l10n-ignore
-    if (s.asrText.isNotEmpty) b.writeln('  التعرف: ${s.asrText}'); // l10n-ignore
-  }
-  b
-    ..writeln()
-    ..writeln('— ناتج التعرف الخام (${r.transcript.segments.length} مقطع) —'); // l10n-ignore
-  for (final a in r.transcript.segments) {
-    b.writeln('[${a.start.toStringAsFixed(2)}–${a.end.toStringAsFixed(2)}s] ${a.text.trim()}');
-  }
-  return b.toString();
-}
-
-class _SegmentTile extends StatelessWidget {
-  final RecitationSegment segment;
-  const _SegmentTile({required this.segment});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AyahPalette.of(context);
-    final hidden = !segment.isVisible;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        color: p.dark ? const Color(0x12FFFFFF) : const Color(0x0D000000),
-        border: Border.all(
-            color: segment.needsReview
-                ? AyahColors.review.withValues(alpha: 0.7)
-                : p.cardBorder.withValues(alpha: 0.25)),
-      ),
-      child: Opacity(
-        opacity: hidden ? 0.5 : 1,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(segment.describe(), style: Theme.of(context).textTheme.bodySmall),
-            if (!hidden && segment.text.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(segment.text,
-                  style: TextStyle(fontFamily: 'Amiri Quran', fontSize: 19, height: 1.9, color: p.text),
-                  textDirection: TextDirection.rtl),
-            ],
-            if (!hidden && segment.tafsir.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              // التفسير عربي: RTL دائمًا مهما كانت لغة الواجهة.
-              Text(segment.tafsir,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: 'Amiri', fontSize: 14, color: p.textMuted)),
-            ],
-            if (hidden && segment.asrText.isNotEmpty)
-              Text(context.tr('analysis.asr', {'t': segment.asrText}),
-                  style: Theme.of(context).textTheme.bodySmall, textDirection: TextDirection.rtl),
-          ],
-        ),
       ),
     );
   }

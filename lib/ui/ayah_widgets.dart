@@ -154,6 +154,23 @@ class GlassCard extends StatelessWidget {
   }
 }
 
+/// سطر واحد لا يُقص أبدًا: إذا كان أعرض من مكانه (لغة أطول أو خط جهاز كبير)
+/// يصغر الخط حتى يظهر كاملًا.
+class FitText extends StatelessWidget {
+  final String text;
+  final TextStyle? style;
+  final AlignmentGeometry alignment;
+  const FitText(this.text,
+      {super.key, this.style, this.alignment = AlignmentDirectional.centerStart});
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: alignment,
+        child: Text(text, maxLines: 1, softWrap: false, style: style),
+      );
+}
+
 /// زر ذهبي لامع (pill) بتوهّج، زي "تحميل الملف" بالتصميم المقترح.
 class GoldButton extends StatelessWidget {
   final String label;
@@ -185,10 +202,9 @@ class GoldButton extends StatelessWidget {
           const SizedBox(width: 10),
         ],
         Flexible(
-          child: Text(
+          child: FitText(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            alignment: Alignment.center,
             style: TextStyle(
               fontFamily: kUiFont,
               fontSize: fontSize,
@@ -255,7 +271,7 @@ class GoldOutlineButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 20),
-        label: Text(label),
+        label: FitText(label, alignment: Alignment.center),
         style: OutlinedButton.styleFrom(
           foregroundColor: p.accentText,
           side: BorderSide(color: p.cardBorder, width: 1.2),

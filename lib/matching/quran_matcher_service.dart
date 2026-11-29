@@ -21,29 +21,4 @@ class QuranMatcherService {
         '(${m.ayahCount} ayahs, ${m.corpusLength} letters)');
     return m;
   }
-
-  /// فحص ذاتي سريع بيطبع بالكونسول (يوم 3): نصوص "زي ناتج محرك التعرف"
-  /// (إملاء عادي بدون تشكيل) → السورة/الآية + الثقة.
-  Future<List<String>> selfCheck() async {
-    final m = await matcher;
-    const samples = [
-      'قل هو الله أحد',
-      'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم',
-      'الله لا اله الا هو الحي القيوم لا تاخذه سنه ولا نوم',
-    ];
-    final lines = <String>[];
-    for (final s in samples) {
-      final sw = Stopwatch()..start();
-      final r = m.match(s);
-      final where = r?.first == null
-          ? '-'
-          : '${r!.first!.surah}:${r.first!.ayah}'
-              '${r.ayahs.length > 1 ? '→${r.last!.surah}:${r.last!.ayah}' : ''}';
-      final line = '$where (ثقة ${((r?.confidence ?? 0) * 100).round()}%، '
-          '${sw.elapsedMilliseconds}ms)';
-      debugPrint('[QuranMatcher] "$s" → $r');
-      lines.add(line);
-    }
-    return lines;
-  }
 }

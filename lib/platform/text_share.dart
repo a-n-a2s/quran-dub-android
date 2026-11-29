@@ -17,4 +17,13 @@ class TextShare {
       return false;
     }
   }
+
+  /// يفتح رابطًا خارج التطبيق. يرجع false إذا تعذّر.
+  static Future<bool> openUrl(String url) async {
+    try {
+      return await _ch.invokeMethod<bool>('openUrl', {'url': url}) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

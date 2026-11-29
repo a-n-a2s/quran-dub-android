@@ -1657,9 +1657,11 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               segments: [
                 ButtonSegment(
                     value: false,
-                    label: Text(context.tr('ed.thisAyahOnlyNamed', {'name': name}),
-                        maxLines: 1, overflow: TextOverflow.ellipsis)),
-                ButtonSegment(value: true, label: Text(context.tr('ed.allAyahs'))),
+                    label: FitText(context.tr('ed.thisAyahOnlyNamed', {'name': name}),
+                        alignment: Alignment.center)),
+                ButtonSegment(
+                    value: true,
+                    label: FitText(context.tr('ed.allAyahs'), alignment: Alignment.center)),
               ],
               selected: {_applyToAll},
               onSelectionChanged: (v) => setState(() => _applyToAll = v.first),
@@ -2812,9 +2814,8 @@ class _ToolButton extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+            FitText(label,
+                alignment: Alignment.center,
                 style: TextStyle(fontFamily: kUiFont, fontSize: 11.5, color: c)),
           ],
         ),

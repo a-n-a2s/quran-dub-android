@@ -12,12 +12,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/quran_database.dart';
-import '../debug/asr_debug_panel.dart';
-import '../debug/crash_report_banner.dart';
 import '../l10n/strings.dart';
 import '../l10n/surah_names.dart';
-import '../matching/quran_matcher_service.dart';
 import '../pipeline/project_input.dart';
 import '../platform/camera_recorder.dart';
 import '../platform/gallery_picker.dart';
@@ -28,6 +24,7 @@ import '../ui/app_settings.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import '../ui/language_picker.dart';
+import 'about_developer_screen.dart';
 import 'analysis_screen.dart';
 import 'mushaf/mushaf_home_page.dart';
 import 'profile_editor.dart';
@@ -275,7 +272,8 @@ class _BottomBar extends StatelessWidget {
                     size: 26, color: on ? AyahColors.gold : p.textMuted),
               ),
               const SizedBox(height: 3),
-              Text(label,
+              FitText(label,
+                  alignment: Alignment.center,
                   style: TextStyle(
                       fontFamily: kUiFont,
                       fontSize: 11,
@@ -367,21 +365,17 @@ class HomePage extends StatelessWidget {
                       // "أهلًا يا {الاسم}" (يوم 11، من ملف المستخدم المحلي).
                       ValueListenableBuilder<UserProfile?>(
                         valueListenable: AppSettings.profile,
-                        builder: (_, prof, __) => Text(
+                        builder: (_, prof, __) => FitText(
                             prof == null
                                 ? context.tr('app.name')
                                 : context.tr('home.hello', {'name': prof.name}),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                                 fontFamily: kUiFont,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w700,
                                 color: p.text)),
                       ),
-                      Text(context.tr('home.tagline'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      FitText(context.tr('home.tagline'),
                           style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
                     ],
                   ),
@@ -393,12 +387,6 @@ class HomePage extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-            child: Theme(data: ThemeData.light(), child: const CrashReportBanner()),
           ),
         ),
         // ── الصفحة الأولى: الخياران الكبيران ──
@@ -873,18 +861,14 @@ class ProjectCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(names.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                FitText(names.title,
                     style: TextStyle(
                         fontFamily: arabicTitle ? 'Amiri' : kUiFont,
                         fontSize: arabicTitle ? 24 : 20,
                         height: 1.4,
                         fontWeight: FontWeight.w700,
                         color: p.text)),
-                Text('${names.subtitle}  •  ${_dur(context, project.durationSeconds)}  •  ${_ago(context, project.updatedAt)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                FitText('${names.subtitle}  •  ${_dur(context, project.durationSeconds)}  •  ${_ago(context, project.updatedAt)}',
                     style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
                 const SizedBox(height: 10),
                 Directionality(
@@ -969,30 +953,9 @@ class ProjectsPage extends StatelessWidget {
   }
 }
 
-/// الإعدادات: الوضع، عن التطبيق، وأدوات المطوّر (زر تجربة التعرف ويوم 4–5).
-class SettingsPage extends StatefulWidget {
+/// الإعدادات: الملف الشخصي، المظهر واللغة والمصادر، وعن صانع التطبيق.
+class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
-
-  @override
-  State<SettingsPage> createState() => _SettingsPageState();
-}
-
-class _SettingsPageState extends State<SettingsPage> {
-  bool _dev = false;
-  Future<String>? _dbCheck;
-
-  Future<String> _checkDb() async {
-    final db = await QuranDatabase.instance.database;
-    final surahs = await QuranDatabase.instance.allSurahs();
-    final row = await db.rawQuery('SELECT COUNT(*) AS c FROM ayahs');
-    List<String> match;
-    try {
-      match = await QuranMatcherService.instance.selfCheck();
-    } catch (e) {
-      match = [trNow('common.error', {'e': '$e'})];
-    }
-    return '${trNow('settings.dbSummary', {'s': surahs.length, 'a': row.first['c']})}\n${match.join('\n')}';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1067,43 +1030,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         const SizedBox(height: 16),
-        GlassCard(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-          child: Column(
-            children: [
-              tile(Icons.developer_mode_rounded, context.tr('settings.dev'),
-                  context.tr('settings.devSub'),
-                  trailing: Switch(value: _dev, onChanged: (v) => setState(() => _dev = v))),
-            ],
-          ),
-        ),
-        if (_dev) ...[
-          const SizedBox(height: 16),
-          Theme(
-            data: ThemeData.light(useMaterial3: true),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FutureBuilder<String>(
-                      future: _dbCheck ??= _checkDb(),
-                      builder: (_, s) => Text(
-                        s.hasError
-                            ? context.tr('settings.dbError', {'e': '${s.error}'})
-                            : (s.data ?? context.tr('settings.dbChecking')),
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const AsrDebugPanel(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        // عن صانع التطبيق (طلب أنس 2026-11-29).
+        const AboutDeveloperCard(),
         const SizedBox(height: 28),
         Center(child: Opacity(opacity: 0.8, child: const AyahLogo(size: 90))),
         const SizedBox(height: 6),

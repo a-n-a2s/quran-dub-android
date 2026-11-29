@@ -26,6 +26,7 @@ import 'package:quran_dub/overlay/overlay_timeline.dart';
 import 'package:quran_dub/pipeline/recitation_segment.dart';
 import 'package:quran_dub/profile/user_profile.dart';
 import 'package:quran_dub/projects/recent_projects.dart';
+import 'package:quran_dub/screens/about_developer_screen.dart';
 import 'package:quran_dub/screens/home_screen.dart';
 import 'package:quran_dub/screens/mushaf/ayah_actions_sheet.dart';
 import 'package:quran_dub/screens/mushaf/mushaf_home_page.dart';
@@ -606,4 +607,58 @@ void main() {
     expect(find.byKey(const ValueKey('mushaf-tr-text')), findsOneWidget);
     await _shot(t, '18_mushaf_translation');
   });
+
+  // ---------------- عن صانع التطبيق + عدم قص أي نص ----------------
+  /// النصوص المقصوصة على الشاشة الحالية (ما عدا ما يخفيه المستخدم بالتمرير).
+  List<String> clipped(WidgetTester t) {
+    final out = <String>[];
+    for (final p in t.renderObjectList<RenderParagraph>(find.byType(RichText, skipOffstage: false))) {
+      final cutLines = p.didExceedMaxLines;
+      final cutWidth = !p.softWrap && p.getMaxIntrinsicWidth(double.infinity) > p.size.width + 0.5;
+      if (cutLines || cutWidth) out.add(p.text.toPlainText());
+    }
+    return out;
+  }
+
+  for (final lang in AppLang.values) {
+    testWidgets('شاشة ضيقة (${lang.name}): لا نص مقصوص في الرئيسية والإعدادات وصفحة صانع التطبيق',
+        (t) async {
+      t.view.physicalSize = const Size(340 * 2, 720 * 2);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      final dir = await t.runAsync(() => Directory.systemTemp.createTemp('ui_fit'));
+      AppSettings.storeForTest = RecentProjectsStore(dir!);
+      AppSettings.profile.value = UserProfile.create(name: 'عبد الرحمن', age: 27);
+      AppSettings.lang.value = lang;
+      addTearDown(() => AppSettings.lang.value = null);
+
+      await t.pumpWidget(_app(const HomeShell()));
+      await t.runAsync(() async {
+        await precacheImage(const AssetImage('assets/branding/logo_mark.png'), _key.currentContext!);
+      });
+      await _settle(t);
+      expect(clipped(t), isEmpty, reason: 'الرئيسية ${lang.name}');
+      await _shot(t, '19_home_narrow_${lang.name}');
+
+      await t.tap(find.byIcon(Icons.settings_outlined));
+      await _settle(t);
+      expect(clipped(t), isEmpty, reason: 'الإعدادات ${lang.name}');
+      expect(find.byKey(const ValueKey('settings-about')), findsOneWidget);
+      expect(find.byType(Switch), findsNothing); // أدوات المطوّر أُزيلت
+      await _shot(t, '20_settings_${lang.name}');
+
+      await t.pumpWidget(_app(const AboutDeveloperScreen()));
+      await _settle(t);
+      expect(clipped(t), isEmpty, reason: 'صانع التطبيق ${lang.name}');
+      expect(find.text(kDeveloperPhone), findsOneWidget);
+      expect(find.text(kDeveloperInstagram), findsOneWidget);
+      await _shot(t, '21_about_${lang.name}');
+
+      await t.pumpWidget(_app(const OnboardingScreen(animateLanguageButton: false)));
+      await precacheLogo(t);
+      await _settle(t);
+      await t.pump(const Duration(milliseconds: 1500));
+      expect(clipped(t), isEmpty, reason: 'الترحيب ${lang.name}');
+    });
+  }
 }

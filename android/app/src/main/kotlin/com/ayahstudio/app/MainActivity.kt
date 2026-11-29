@@ -60,7 +60,6 @@ class MainActivity : FlutterActivity() {
         configureCameraChannel(flutterEngine)
         configureExportChannel(flutterEngine)
         configureShareChannel(flutterEngine)
-        CrashLog.install(this)
     }
 
     // يوم 11 ("مصحفي"): مشاركة نص الآية بقائمة المشاركة تبع الجوال.
@@ -79,6 +78,16 @@ class MainActivity : FlutterActivity() {
                             result.success(true)
                         } catch (e: Exception) {
                             result.error("NO_APP", e.message ?: e.toString(), null)
+                        }
+                    }
+                    // فتح رابط (واتساب وإنستغرام بصفحة "عن صانع التطبيق").
+                    "openUrl" -> {
+                        val url = call.argument<String>("url") ?: ""
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.success(false)
                         }
                     }
                     else -> result.notImplemented()
@@ -113,12 +122,6 @@ class MainActivity : FlutterActivity() {
                                 result.error("START", e.message ?: e.toString(), null)
                             }
                         }
-                    }
-                    "crashReport" -> result.success(CrashLog.report(this))
-                    "clearCrashReport" -> { CrashLog.clear(this); result.success(null) }
-                    "trace" -> {
-                        CrashLog.trace(this, call.argument<String>("line") ?: "")
-                        result.success(null)
                     }
                     "cancel" -> {
                         ExportService.cancel(this)
