@@ -71,8 +71,11 @@ void main() {
     final re = RegExp(r'''(?:\btr|trNow|\.t)\(\s*'([a-zA-Z][\w.]*)'(?:\s*[,)])''');
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
-      for (final m in re.allMatches(f.readAsStringSync())) {
-        used.add(m.group(1)!);
+      for (final line in f.readAsLinesSync()) {
+        if (line.trimLeft().startsWith('//')) continue;
+        for (final m in re.allMatches(line)) {
+          used.add(m.group(1)!);
+        }
       }
     }
     final missing = used.where((k) => !kStrings.containsKey(k)).toList()..sort();
