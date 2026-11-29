@@ -5,9 +5,11 @@
 // تخطيطات نصية كاملة على الخيط الرئيسي)، فيتقطّع التقليب عند فتح صفحة جديدة، وخاصة
 // نحو الصفحات التالية (لم تُزَر قبل، فلا كاش لها). الآن:
 //  1) الحساب نفسه أخفّ: تقدير تربيعي (الارتفاع ∝ مربّع الحجم) يتقارب بـ 2–3 تخطيطات.
-//  2) كل تخطيط خطوة مستقلة، وتُجدوَل في أوقات الفراغ (`Priority.idle`) فلا تعمل أثناء
-//     أي حركة (تقليب أو انتقال)، ولا تحجب إطارًا.
+//  2) كل تخطيط خطوة مستقلة، تعمل بمؤقّت قصير فقط حين لا توجد حركة (لا سحب ولا حركة
+//     تقليب ولا انتقال)، فلا تحجب إطارًا. (لا نستعمل `scheduleTask(Priority.idle)`:
+//     حين تمنعه حركة جارية يعيد المحاولة فورًا بلا توقف، فيستهلك المعالج طوال الحركة.)
 //  3) القارئ يجهّز الصفحات حول الصفحة الحالية مقدّمًا، فتصل الصفحة الجديدة والحجم جاهز.
+import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
 
@@ -23,11 +25,12 @@ const String kMushafFontFamily = 'KFGQPC Hafs';
 class MushafFit {
   MushafFit._();
 
-  static int dbgLayouts = 0; // TEMP-DIAG
-  static int dbgMicros = 0; // TEMP-DIAG
   static final Map<String, double> _cache = {};
   static final Queue<_Job> _queue = Queue();
-  static bool _running = false;
+  static Timer? _timer;
+
+  /// يضبطه القارئ أثناء السحب/التقليب: لا نحسب شيئًا والإصبع على الشاشة.
+  static bool scrolling = false;
 
   static String key(int page, double w, double h) => '$page:${w.round()}x${h.round()}';
 
@@ -61,26 +64,40 @@ class MushafFit {
     _pump();
   }
 
-  static void _pump() {
-    if (_running || _queue.isEmpty) return;
-    _running = true;
-    SchedulerBinding.instance.scheduleTask<void>(() {
-      _running = false;
-      if (_queue.isEmpty) return;
-      final job = _queue.first;
-      if (!job.step()) {
-        _queue.removeFirst();
-        _cache[key(job.page, job.w, job.h)] = job.result!;
-      }
-      _pump();
-    }, Priority.idle);
+  static void _pump({int delayMs = 16}) {
+    if (_timer != null || _queue.isEmpty) return;
+    _timer = Timer(Duration(milliseconds: delayMs), _tick);
+  }
+
+  static void _tick() {
+    _timer = null;
+    if (_queue.isEmpty) return;
+    final sb = SchedulerBinding.instance;
+    if (scrolling || sb.transientCallbackCount > 0 || sb.schedulerPhase != SchedulerPhase.idle) {
+      // حركة جارية: نؤجّل قليلًا (بدون انتظار مشغول).
+      _pump(delayMs: 120);
+      return;
+    }
+    final job = _queue.first;
+    if (!job.step()) {
+      _queue.removeFirst();
+      _cache[key(job.page, job.w, job.h)] = job.result!;
+    }
+    _pump();
+  }
+
+  /// يوقف التجهيز (عند إغلاق القارئ).
+  static void cancel() {
+    _timer?.cancel();
+    _timer = null;
+    _queue.clear();
   }
 
   @visibleForTesting
   static void clear() {
+    cancel();
     _cache.clear();
-    _queue.clear();
-    _running = false;
+    scrolling = false;
   }
 }
 
@@ -91,34 +108,22 @@ class _Job {
   final double w;
   final double h;
 
-  late final List<MushafBlock> _blocks;
-  late final Map<String, String> _textOf;
+  // كسول: لا شيء يُحسب عند الإنشاء (الإنشاء يحدث أثناء التقليب)، بل في أول خطوة.
+  late final List<MushafBlock> _blocks = index.page(page).blocks(index.surah);
+  late final Map<String, String> _textOf = () {
+    final p = index.page(page);
+    final texts = MushafRepository.instance.preparedTexts(p);
+    return {for (var i = 0; i < p.ayahs.length; i++) p.ayahs[i].ref: texts[i]};
+  }();
   late final Iterator<void> _steps = _run().iterator;
   double? result;
 
-  _Job(this.index, this.page, this.w, this.h) {
-    final p = index.page(page);
-    _blocks = p.blocks(index.surah);
-    final texts = MushafRepository.instance.preparedTexts(p);
-    _textOf = {for (var i = 0; i < p.ayahs.length; i++) p.ayahs[i].ref: texts[i]};
-  }
+  _Job(this.index, this.page, this.w, this.h);
 
   /// true لو بقي عمل.
   bool step() => _steps.moveNext();
 
   double _heightAt(double size) {
-    // ignore: avoid_print
-    if (MushafFit.dbgLayouts < 400) print('DIAG before p=$page size=$size w=$w limit=$h'); // TEMP-DIAG
-    final sw = Stopwatch()..start(); // TEMP-DIAG
-    final r = _heightAt0(size);
-    MushafFit.dbgLayouts++; // TEMP-DIAG
-    MushafFit.dbgMicros += sw.elapsedMicroseconds; // TEMP-DIAG
-    // ignore: avoid_print
-    if (MushafFit.dbgLayouts < 400) print('DIAG layout p=$page size=${size.toStringAsFixed(2)} h=${r.toStringAsFixed(1)} limit=${h.toStringAsFixed(1)} w=${w.toStringAsFixed(1)} us=${sw.elapsedMicroseconds}'); // TEMP-DIAG
-    return r;
-  }
-
-  double _heightAt0(double size) {
     var total = 0.0;
     for (final b in _blocks) {
       switch (b) {

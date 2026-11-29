@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart' show SpringDescription;
 import 'package:flutter/services.dart';
 
 import '../../mushaf/mushaf_data.dart';
@@ -54,6 +53,8 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   @override
   void dispose() {
     _clearHighlight?.cancel();
+    MushafFit.cancel();
+    MushafFit.scrolling = false;
     _repo.flush();
     _pc.dispose();
     _page.dispose();
@@ -150,28 +151,37 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                       if (mounted) _prefetch();
                     });
                   }
-                  return PageView.builder(
-                    controller: _pc,
-                    // الاتجاه العربي: Directionality(rtl) فوق، فالصفحة الجاية من الشمال.
-                    physics: const _MushafPagePhysics(),
-                    itemCount: widget.index.pageCount,
-                    allowImplicitScrolling: true,
-                    onPageChanged: (i) {
-                      _page.value = i + 1;
-                      _repo.visit(i + 1);
-                      _prefetch();
+                  return NotificationListener<ScrollNotification>(
+                    // أثناء السحب والتقليب لا نجهّز شيئًا (كل الإطارات للحركة).
+                    onNotification: (n) {
+                      if (n.depth != 0) return false;
+                      if (n is ScrollStartNotification) MushafFit.scrolling = true;
+                      if (n is ScrollEndNotification) MushafFit.scrolling = false;
+                      return false;
                     },
-                    itemBuilder: (_, i) => Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
-                      child: RepaintBoundary(
-                        child: MushafPageView(
-                          index: widget.index,
-                          pageNumber: i + 1,
-                          selected: _selected != null &&
-                                  widget.index.page(i + 1).contains(_selected!.surah, _selected!.ayah)
-                              ? _selected
-                              : null,
-                          onAyahTap: _onAyah,
+                    child: PageView.builder(
+                      controller: _pc,
+                      // الاتجاه العربي: Directionality(rtl) فوق، فالصفحة الجاية من الشمال.
+                      physics: const _MushafPagePhysics(),
+                      itemCount: widget.index.pageCount,
+                      allowImplicitScrolling: true,
+                      onPageChanged: (i) {
+                        _page.value = i + 1;
+                        _repo.visit(i + 1);
+                        _prefetch();
+                      },
+                      itemBuilder: (_, i) => Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
+                        child: RepaintBoundary(
+                          child: MushafPageView(
+                            index: widget.index,
+                            pageNumber: i + 1,
+                            selected: _selected != null &&
+                                    widget.index.page(i + 1).contains(_selected!.surah, _selected!.ayah)
+                                ? _selected
+                                : null,
+                            onAyahTap: _onAyah,
+                          ),
                         ),
                       ),
                     ),
