@@ -20,8 +20,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: تنزيل
         env:
-          ONLY_KEYS: ${{ github.event.inputs.only_keys }}
-        run: python3 tool/translations/fetch_quranenc.py "$RUNNER_TEMP/out"
+          ONLY_KEYS: ${{ github.event.inputs.only_keys || 'english_saheeh,english_rwwad,indonesian_affairs' }}
+        run: |
+          python3 tool/translations/probe_quranenc.py "$RUNNER_TEMP/out"
+          python3 tool/translations/fetch_quranenc.py "$RUNNER_TEMP/out"
       - name: نشر على فرع translation-data
         run: |
           set -e
