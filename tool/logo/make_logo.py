@@ -1,5 +1,6 @@
 # شعار "آية ستوديو": موجة صوت ذهبية (خطوط طولية بأطوال مختلفة) وفوقها كلمة
-# "آية" بلون عاجي، بخط Aref Ruqaa (OFL). بيطلّع:
+# "آية" بلون عاجي. شكل الكلمة من الشعار الجديد (`tool/logo/word_mask.png`، قناع
+# مستخرج من تصميم أنس). بيطلّع:
 #   - assets/branding/logo_mark.png      (الشعار بخلفية شفافة، للواجهة)
 #   - assets/branding/logo_wave.png      (الموجة لحالها، للأيقونات الصغيرة بالواجهة)
 #   - android mipmap ic_launcher.png      (أيقونة كاملة، كل الكثافات)
@@ -12,7 +13,7 @@ import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-FONT = os.path.join(ROOT, 'tool/logo/fonts/ArefRuqaa-Bold.ttf')
+WORD = os.path.join(ROOT, 'tool/logo/word_mask.png')
 OUT = os.path.join(ROOT, 'tool/logo/out')
 RES = os.path.join(ROOT, 'android/app/src/main/res')
 BRAND = os.path.join(ROOT, 'assets/branding')
@@ -58,20 +59,32 @@ def wave_mask(size, box, bars=BARS, gap_ratio=0.64):
     return m
 
 
+# هندسة الشعار الجديد (نسبة من عرض الموجة): مركز الكلمة فوق مركز الموجة، وارتفاعها.
+# مقاسة من التصميم الأصلي (موجة 1658px، كلمة 620x806px، مركزها 334px فوق مركز الموجة).
+WAVE_H_RATIO = 788 / 1658
+WORD_DY = -334 / 1658
+WORD_H = 806 / 1658
+WORD_DX = 3 / 1658
+
+
+def layout(cx, cy, w):
+    """مربّعات الموجة والكلمة لموجة عرضها [w] ومركزها (cx, cy)."""
+    h = w * WAVE_H_RATIO
+    return dict(
+        wave_box=(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2),
+        text_center=(cx + w * WORD_DX, cy + w * WORD_DY),
+        text_h=w * WORD_H,
+    )
+
+
 def text_mask(size, text, center, height_px):
-    """قناع كلمة [text] بارتفاع حبر تقريبي [height_px]، متمركزة على [center]."""
-    probe = ImageFont.truetype(FONT, 400, layout_engine=ImageFont.Layout.RAQM)
-    bb = probe.getbbox(text, direction='rtl', language='ar', anchor='ls')
-    ink_h = bb[3] - bb[1]
-    fs = int(400 * height_px / ink_h)
-    f = ImageFont.truetype(FONT, fs, layout_engine=ImageFont.Layout.RAQM)
-    bb = f.getbbox(text, direction='rtl', language='ar', anchor='ls')
-    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    """قناع كلمة "آية" (من word_mask.png) بارتفاع [height_px]، متمركزة على [center]."""
+    src = Image.open(WORD).convert('L')
+    sc = height_px / src.height
+    w, h = max(1, round(src.width * sc)), max(1, round(src.height * sc))
+    wm = src.resize((w, h), Image.LANCZOS)
     m = Image.new('L', size, 0)
-    d = ImageDraw.Draw(m)
-    x = center[0] - w / 2 - bb[0]
-    y = center[1] - h / 2 - bb[1]
-    d.text((x, y), text, font=f, fill=255, anchor='ls', direction='rtl', language='ar')
+    m.paste(wm, (round(center[0] - w / 2), round(center[1] - h / 2)))
     return m
 
 
@@ -150,8 +163,8 @@ def compose_icon(S, corner):
     """أيقونة كاملة SxS (خلفية + شعار)."""
     big = 1024
     bg = background((big, big), corner=corner)
-    m = mark((big, big), wave_box=(big * 0.20, big * 0.50, big * 0.80, big * 0.80),
-             text_center=(big * 0.5, big * 0.335), text_h=big * 0.25)
+    w = big * 0.62
+    m = mark((big, big), **layout(big * 0.5, big * 0.5 + 0.1034 * w, w))
     out = Image.alpha_composite(bg, m)
     if corner > 0:
         a = bg.getchannel('A')
@@ -165,8 +178,8 @@ def main():
 
     # 1) الشعار الكامل بخلفية شفافة (للواجهة).
     big = 1200
-    logo = mark((big, big), wave_box=(big * 0.12, big * 0.50, big * 0.88, big * 0.86),
-                text_center=(big * 0.5, big * 0.315), text_h=big * 0.30)
+    w = big * 0.80
+    logo = mark((big, big), **layout(big * 0.5, big * 0.5 + 0.1034 * w, w))
     logo = logo.crop(logo.getbbox())
     pad = int(logo.width * 0.06)
     framed = Image.new('RGBA', (logo.width + 2 * pad, logo.height + 2 * pad), (0, 0, 0, 0))
@@ -190,8 +203,8 @@ def main():
     # 3) adaptive (108dp، المنطقة الآمنة 66dp بالنص).
     adapt = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
     A = 1296
-    fgk = dict(wave_box=(A * 0.21, A * 0.475, A * 0.79, A * 0.695),
-               text_center=(A * 0.5, A * 0.355), text_h=A * 0.17)
+    aw = A * 0.52
+    fgk = layout(A * 0.5, A * 0.5 + 0.1034 * aw, aw)
     fg = mark((A, A), **fgk)
     mono = mark((A, A), mono=True, **fgk)
     bgi = background((A, A))

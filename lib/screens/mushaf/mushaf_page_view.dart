@@ -3,8 +3,9 @@
 // الطرفين بخط مصحف المدينة (KFGQPC)، ورقم الآية بعلامة نهاية الآية زي المصحف.
 // الكبسة على آية: بتتلوّن بحركة ناعمة وبتبلّغ الشاشة (لوحة الخيارات).
 //
-// حجم الخط بيتحسب **مرة وحدة لكل صفحة وحجم** (بحث ثنائي بـ TextPainter) عشان
-// الصفحة كلها تتسع بدون تمرير، وبيتخزّن بكاش، فالتقليب ما بيعيد الحساب.
+// حجم الخط بيتحسب **مرة وحدة لكل صفحة وحجم** عشان الصفحة كلها تتسع بدون تمرير،
+// وبيتخزّن بكاش (`MushafFit`). القارئ بيجهّز الصفحات القادمة مسبقًا بأوقات الفراغ،
+// فالتقليب لصفحة جديدة ما بيحسب شي لحظة الظهور.
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -14,8 +15,9 @@ import '../../mushaf/mushaf_data.dart';
 import '../../mushaf/mushaf_repository.dart';
 import '../../overlay/ayah_font.dart';
 import '../../ui/app_theme.dart';
+import 'mushaf_fit.dart';
 
-const String kMushafFont = 'KFGQPC Hafs';
+const String kMushafFont = kMushafFontFamily;
 
 /// ألوان الورقة حسب الوضع.
 class MushafColors {
@@ -60,7 +62,13 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
 
-  static final Map<String, double> _fitCache = {};
+  /// مقاس منطقة النص داخل الصفحة لصفحة مساحتها [w]×[h] (نفس حسابات `build`)،
+  /// عشان القارئ يجهّز حجم الخط مسبقًا بنفس مفتاح الكاش.
+  static ({double w, double h}) fitBox(double w, double h) {
+    final frame = math.max(10.0, w * 0.035);
+    final head = math.max(26.0, h * 0.045);
+    return (w: w - frame * 2 - w * 0.05, h: h - frame * 2 - head * 2 - h * 0.02);
+  }
 
   @override
   void initState() {
@@ -105,9 +113,9 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
       final w = box.maxWidth, h = box.maxHeight;
       // هوامش الإطار.
       final frame = math.max(10.0, w * 0.035);
-      final innerW = w - frame * 2 - w * 0.05;
       final head = math.max(26.0, h * 0.045);
-      final innerH = h - frame * 2 - head * 2 - h * 0.02;
+      final fit = fitBox(w, h);
+      final innerW = fit.w, innerH = fit.h;
       return Container(
         decoration: BoxDecoration(
           color: c.paper,
@@ -160,8 +168,7 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
     final textOf = <String, String>{
       for (var i = 0; i < page.ayahs.length; i++) page.ayahs[i].ref: texts[i],
     };
-    final key = '${page.number}:${w.round()}x${h.round()}';
-    final size = _fitCache[key] ??= _fitFontSize(blocks, textOf, w, h);
+    final size = MushafFit.sizeFor(widget.index, page.number, w, h);
     final sel = widget.selected;
     final t = Curves.easeOut.transform(_pulse.value);
     final children = <Widget>[];
@@ -219,49 +226,6 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
         background: bg,
       ),
     );
-  }
-
-  /// أكبر حجم خط بيخلّي الصفحة كلها تتسع (بحث ثنائي).
-  static double _fitFontSize(List<MushafBlock> blocks, Map<String, String> textOf, double w, double h) {
-    double heightAt(double size) {
-      var total = 0.0;
-      for (final b in blocks) {
-        switch (b) {
-          case final SurahHeaderBlock hb:
-            total += size * 2.7;
-            if (hb.showBasmala) total += size * 1.95 + size * 0.2;
-          case final AyahRunBlock rb:
-            final tp = TextPainter(
-              text: TextSpan(children: [
-                for (final a in rb.ayahs)
-                  TextSpan(
-                    text: '${textOf[a.ref]} ${AyahFont.kfgqpcHafs.ayahNumberMark(a.ayah)} ',
-                    style: TextStyle(fontFamily: kMushafFont, fontSize: size, height: 1.95),
-                  ),
-              ]),
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.justify,
-            )..layout(maxWidth: w);
-            total += tp.height;
-            tp.dispose();
-        }
-      }
-      return total;
-    }
-
-    // سقف الحجم: ما بنكبّر الصفحات القصيرة (الفاتحة وأول البقرة) أكثر من اللازم.
-    final maxSize = w * 0.068;
-    var lo = 8.0, hi = maxSize;
-    if (heightAt(hi) <= h) return hi;
-    for (var i = 0; i < 9; i++) {
-      final mid = (lo + hi) / 2;
-      if (heightAt(mid) <= h) {
-        lo = mid;
-      } else {
-        hi = mid;
-      }
-    }
-    return lo;
   }
 }
 

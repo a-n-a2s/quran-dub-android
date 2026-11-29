@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart' show SpringDescription;
 import 'package:flutter/services.dart';
 
 import '../../mushaf/mushaf_data.dart';
@@ -12,6 +13,7 @@ import '../../overlay/ayah_font.dart';
 import '../../ui/app_theme.dart';
 import '../../ui/ayah_widgets.dart';
 import 'ayah_actions_sheet.dart';
+import 'mushaf_fit.dart';
 import 'mushaf_page_view.dart';
 
 class MushafReaderScreen extends StatefulWidget {
@@ -33,6 +35,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   late final ValueNotifier<int> _page = ValueNotifier(widget.initialPage.clamp(1, widget.index.pageCount));
   ({int surah, int ayah})? _selected;
   Timer? _clearHighlight;
+  Size? _viewport; // مساحة الصفحات (لتجهيز حجم الخط مسبقًا)
 
   MushafRepository get _repo => MushafRepository.instance;
 
@@ -57,11 +60,20 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     super.dispose();
   }
 
+  /// يجهّز حجم خط الصفحات القريبة بأوقات الفراغ (بدون حجب أي حركة)، فلما يصل
+  /// القارئ لصفحة جديدة يكون الحساب جاهزًا ولا يتقطّع التقليب.
+  void _prefetch() {
+    final v = _viewport;
+    if (v == null) return;
+    final box = MushafPageView.fitBox(v.width, v.height);
+    MushafFit.prefetchAround(widget.index, _page.value, box.w, box.h);
+  }
+
   void _goTo(int page, {bool animate = true}) {
     final p = page.clamp(1, widget.index.pageCount);
     HapticFeedback.selectionClick();
     if (animate && (p - _page.value).abs() <= 2) {
-      _pc.animateToPage(p - 1, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
+      _pc.animateToPage(p - 1, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
     } else {
       _pc.jumpToPage(p - 1);
     }
@@ -129,29 +141,42 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 ),
               ),
               Expanded(
-                child: PageView.builder(
-                  controller: _pc,
-                  // الاتجاه العربي: Directionality(rtl) فوق، فالصفحة الجاية من الشمال.
-                  itemCount: widget.index.pageCount,
-                  allowImplicitScrolling: true,
-                  onPageChanged: (i) {
-                    _page.value = i + 1;
-                    _repo.visit(i + 1);
-                  },
-                  itemBuilder: (_, i) => Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
-                    child: RepaintBoundary(
-                      child: MushafPageView(
-                        index: widget.index,
-                        pageNumber: i + 1,
-                        selected: _selected != null && widget.index.page(i + 1).contains(_selected!.surah, _selected!.ayah)
-                            ? _selected
-                            : null,
-                        onAyahTap: _onAyah,
+                child: LayoutBuilder(builder: (context, box) {
+                  // مساحة الصفحة الواحدة = المساحة ناقص الحشوة (12+12 أفقيًا، 6+14 عموديًا).
+                  final vp = Size(box.maxWidth - 24, box.maxHeight - 20);
+                  if (_viewport != vp) {
+                    _viewport = vp;
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _prefetch();
+                    });
+                  }
+                  return PageView.builder(
+                    controller: _pc,
+                    // الاتجاه العربي: Directionality(rtl) فوق، فالصفحة الجاية من الشمال.
+                    physics: const _MushafPagePhysics(),
+                    itemCount: widget.index.pageCount,
+                    allowImplicitScrolling: true,
+                    onPageChanged: (i) {
+                      _page.value = i + 1;
+                      _repo.visit(i + 1);
+                      _prefetch();
+                    },
+                    itemBuilder: (_, i) => Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
+                      child: RepaintBoundary(
+                        child: MushafPageView(
+                          index: widget.index,
+                          pageNumber: i + 1,
+                          selected: _selected != null &&
+                                  widget.index.page(i + 1).contains(_selected!.surah, _selected!.ayah)
+                              ? _selected
+                              : null,
+                          onAyahTap: _onAyah,
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                }),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -164,6 +189,21 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       ),
     );
   }
+}
+
+/// فيزياء تقليب الصفحات: نابض أنعم وأطول قليلًا من الافتراضي (استقرار بلا ارتجاج)،
+/// وعتبة سرعة أخفّ ليكفي دفعة خفيفة لتقليب الصفحة.
+class _MushafPagePhysics extends PageScrollPhysics {
+  const _MushafPagePhysics({super.parent});
+
+  @override
+  _MushafPagePhysics applyTo(ScrollPhysics? ancestor) => _MushafPagePhysics(parent: buildParent(ancestor));
+
+  @override
+  SpringDescription get spring => SpringDescription.withDampingRatio(mass: 0.6, stiffness: 85, ratio: 1.0);
+
+  @override
+  double get minFlingVelocity => 60;
 }
 
 class _TopBar extends StatelessWidget {

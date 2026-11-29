@@ -1,5 +1,6 @@
 // شاشة الترحيب والتسجيل (يوم 11، طلب أنس: "قبل كل اشي"). بتطلع **أول فتح بس**:
-// ترحيب فخم بهوية التطبيق (الشعار بحركة ناعمة وتوهّج ذهبي على خلفية زمردية)،
+// ترحيب فخم بهوية التطبيق (الشعار متحرك وتفاعلي: أعمدة ذهبية بتتحرك بسلاسة وبتستجيب
+// للمس، بدون إطار دائري، على خلفية زمردية)،
 // بعدين الاسم، بعدين العمر (مسطرة بتنسحب أو كتابة الرقم). البيانات محلية بس
 // (`AppSettings.saveProfile`)، وما بتنبعت لأي مكان.
 import 'dart:math' as math;
@@ -10,6 +11,7 @@ import 'package:flutter/services.dart';
 import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart' show toArabicDigits;
 import '../ui/age_ruler.dart';
+import '../ui/animated_logo.dart';
 import '../ui/app_settings.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
@@ -192,17 +194,13 @@ class _WelcomeStep extends StatefulWidget {
 }
 
 class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixin {
-  // دخول (مرة وحدة) + طفو وتوهّج (متكرر وناعم).
+  // دخول (مرة وحدة). حركة الشعار نفسها جوا `AnimatedAyahLogo`.
   late final AnimationController _intro =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..forward();
-  late final AnimationController _float =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))
-        ..repeat(reverse: true);
 
   @override
   void dispose() {
     _intro.dispose();
-    _float.dispose();
     super.dispose();
   }
 
@@ -224,10 +222,10 @@ class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixi
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
-    final logoIn = _part(0, 0.55);
     return LayoutBuilder(
       builder: (context, box) {
-        final logo = math.min(190.0, box.maxHeight * 0.26);
+        // الشعار أعرض من طوله (الارتفاع نحو 79% من العرض)، فنحسب العرض من ارتفاع المتاح.
+        final logo = math.min(box.maxWidth - 40, math.min(330.0, box.maxHeight * 0.40));
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(26, 0, 26, 24),
           child: ConstrainedBox(
@@ -235,22 +233,7 @@ class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixi
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnimatedBuilder(
-                  animation: Listenable.merge([logoIn, _float]),
-                  builder: (_, __) {
-                    final f = Curves.easeInOut.transform(_float.value);
-                    return Opacity(
-                      opacity: logoIn.value,
-                      child: Transform.translate(
-                        offset: Offset(0, -8 * f),
-                        child: Transform.scale(
-                          scale: 0.7 + 0.3 * logoIn.value,
-                          child: _GlowRing(size: logo * 1.35, glow: 0.35 + 0.35 * f, child: AyahLogo(size: logo)),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                AnimatedAyahLogo(width: logo),
                 const SizedBox(height: 26),
                 _reveal(
                   0.3,
@@ -299,34 +282,6 @@ class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixi
           ),
         );
       },
-    );
-  }
-}
-
-class _GlowRing extends StatelessWidget {
-  final double size;
-  final double glow;
-  final Widget child;
-  const _GlowRing({required this.size, required this.glow, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [
-          AyahColors.emeraldLight.withValues(alpha: 0.55),
-          AyahColors.deep.withValues(alpha: 0.0),
-        ]),
-        border: Border.all(color: AyahColors.gold.withValues(alpha: 0.55), width: 1.4),
-        boxShadow: [
-          BoxShadow(color: AyahColors.gold.withValues(alpha: glow * 0.5), blurRadius: 40, spreadRadius: 2),
-        ],
-      ),
-      child: child,
     );
   }
 }

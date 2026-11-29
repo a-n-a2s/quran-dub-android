@@ -309,6 +309,7 @@ void main() {
   Future<void> precacheLogo(WidgetTester t) => t.runAsync(() async {
         final ctx = _key.currentContext!;
         await precacheImage(const AssetImage('assets/branding/logo_mark.png'), ctx);
+        await precacheImage(const AssetImage('assets/branding/logo_word.png'), ctx);
       });
 
   testWidgets('الترحيب: الشاشة الأولى', (t) async {
