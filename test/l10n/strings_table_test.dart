@@ -2,6 +2,7 @@
 // نفسها بكل الأعمدة، ولا نص عربي ثابت بشاشات الواجهة خارج جدول النصوص.
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_dub/l10n/strings.dart';
 import 'package:quran_dub/l10n/strings_table.dart';

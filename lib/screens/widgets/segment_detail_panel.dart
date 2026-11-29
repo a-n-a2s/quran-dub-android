@@ -297,8 +297,8 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
               minLines: 1,
               maxLines: 3,
               style: const TextStyle(fontSize: 16),
-              decoration: const InputDecoration(
-                  border: OutlineInputBorder(), hintText: context.tr('seg.typeHere')),
+              decoration: InputDecoration(
+                  border: const OutlineInputBorder(), hintText: context.tr('seg.typeHere')),
               onChanged: widget.onUserText,
             ),
           ],
@@ -386,11 +386,11 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
             style: const TextStyle(fontSize: 18, fontFeatures: [FontFeature.tabularFigures()]),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               isDense: true,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
               suffixText: context.tr('ed.secondsSuffix'),
-              contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+              contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
             ),
             onSubmitted: (_) => _submit(isStart),
             onTapOutside: (_) => focus.unfocus(),
