@@ -71,7 +71,7 @@ def main():
             "ayahs": rows,
         }
         raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        with gzip.open(f"{OUT}/{key}.json.gz", "wb", compresslevel=9, mtime=0) as f:
+        with gzip.GzipFile(f"{OUT}/{key}.json.gz", "wb", 9, mtime=0) as f:
             f.write(raw)
         sha = hashlib.sha256(raw).hexdigest()
         report.append(f"| {key} | {lang} | {t.get('version')} | {t.get('last_update')} | {len(rows)} | {empty} | `{sha[:16]}` |")
