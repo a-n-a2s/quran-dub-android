@@ -487,6 +487,8 @@ List<RecitationSegment> _buildGroup(
       needsReview: it.review || mostlyUnheard,
       asrText: it.asr,
       inferred: it.inferred,
+      spanFrom: len > 0 ? it.ks / len : null,
+      spanTo: len > 0 ? it.ke / len : null,
     ));
   }
   return out;

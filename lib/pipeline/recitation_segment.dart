@@ -81,6 +81,12 @@ class RecitationSegment {
   /// بنسبة طولها، ودايماً "بده مراجعة".
   final bool inferred;
 
+  /// موقع الجزء بالآية كنسبة (0..1) من بدايتها لنهايتها، بمفتاح الآية (حروف
+  /// بدون تشكيل). بيستعمله تقسيم الترجمة مع أجزاء الآية (طلب أنس 2026-11-29).
+  /// null = مش معروف (مشاريع قديمة قبل الحقل) → الترجمة كاملة.
+  final double? spanFrom;
+  final double? spanTo;
+
   const RecitationSegment({
     required this.start,
     required this.end,
@@ -100,6 +106,8 @@ class RecitationSegment {
     this.userText,
     this.asrText = '',
     this.inferred = false,
+    this.spanFrom,
+    this.spanTo,
   });
 
   String? get ref => surah == null ? null : '$surah:$ayah';
@@ -137,6 +145,8 @@ class RecitationSegment {
     bool clearUserText = false,
     String? asrText,
     bool? inferred,
+    double? spanFrom,
+    double? spanTo,
   }) =>
       RecitationSegment(
         start: start ?? this.start,
@@ -157,6 +167,8 @@ class RecitationSegment {
         userText: clearUserText ? null : (userText ?? this.userText),
         asrText: asrText ?? this.asrText,
         inferred: inferred ?? this.inferred,
+        spanFrom: spanFrom ?? this.spanFrom,
+        spanTo: spanTo ?? this.spanTo,
       );
 
   String get kindLabel => switch (kind) {
@@ -200,6 +212,8 @@ class RecitationSegment {
         'user_text': userText,
         'asr_text': asrText,
         'inferred': inferred,
+        if (spanFrom != null) 'span_from': spanFrom,
+        if (spanTo != null) 'span_to': spanTo,
       };
 
   /// من [toJson] (يوم 10: تخزين تعديلات المحرر محلياً، `ProjectEditStore`).
@@ -234,6 +248,8 @@ class RecitationSegment {
       userText: j['user_text'] is String ? j['user_text'] as String : null,
       asrText: asStr(j['asr_text']),
       inferred: j['inferred'] == true,
+      spanFrom: (j['span_from'] is num) ? (j['span_from'] as num).toDouble() : null,
+      spanTo: (j['span_to'] is num) ? (j['span_to'] as num).toDouble() : null,
     );
   }
 }

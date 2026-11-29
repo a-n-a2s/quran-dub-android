@@ -10,6 +10,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import '../editor/project_edit_store.dart';
+import '../editor/segment_edits.dart';
 import '../l10n/strings.dart';
 import '../pipeline/project_input.dart';
 import '../pipeline/recitation_segment.dart';
@@ -319,7 +320,7 @@ class RecentProjectsStore {
         for (final s in j['segments'] as List)
           if (RecitationSegment.fromJson(s) case final r?) r
       ];
-      return out.isEmpty ? null : out;
+      return out.isEmpty ? null : fillTranslationSpans(out);
     } catch (_) {
       return null;
     }

@@ -8,9 +8,12 @@
 //  - اسم القارئ: كما كتبه المستخدم، أو اسمه بالحروف اللاتينية (يكتبه هو).
 //
 // النصوص نفسها تأتي من ملفات المصادر ([OverlayTranslationTexts])، ولا يُكتب
-// هنا أي نص ترجمة. التقسيم: ترجمة المعنى **لا تُقسَّم** على أجزاء الآية (تقسيمها
-// على حدود كلمات عربية قد يغيّر المعنى)، فتظهر كاملة تحت كل جزء. وكذلك ترجمة
-// التفسير كاملة.
+// هنا أي نص ترجمة. التقسيم (طلب أنس 2026-11-29): لما الآية تنقسم على أجزاء،
+// ترجمة المعنى **بتنقسم معها** افتراضيًا ([OverlayTranslation.ayahSplit]): كل جزء
+// بياخد قطعة من نص المصدر نفسه بنسبة موقعه بالآية، مقطوعة على حدود جملة أو فاصلة
+// (وما بتنقطع جوّا قوسين). **ولا كلمة بتتغيّر أو بتنحذف**: القطع لو انحطّت ورا
+// بعض = النص كامل ([translationPiece]). والمستخدم بيقدر يرجّعها كاملة تحت كل جزء.
+// ترجمة التفسير بتتبع نمط التفسير العربي (مقسوم/كامل).
 
 /// لغات الترجمة (رموز ISO): الإنجليزية، الإندونيسية، الملايوية.
 const List<String> kTranslationLangs = ['en', 'id', 'ms'];
@@ -43,12 +46,16 @@ class OverlayTranslation {
   /// اسم القارئ بالحروف اللاتينية بدل العربي.
   final bool reciterLatin;
 
+  /// ترجمة الآية المقسومة: قطعة لكل جزء (true، الافتراضي) أو كاملة تحت كل جزء.
+  final bool ayahSplit;
+
   const OverlayTranslation({
     this.ayah,
     this.tafsir,
     this.tafsirMode = TafsirTranslationMode.translationOnly,
     this.surahRef,
     this.reciterLatin = false,
+    this.ayahSplit = true,
   });
 
   static const OverlayTranslation none = OverlayTranslation();
@@ -71,6 +78,7 @@ class OverlayTranslation {
     String? surahRef,
     bool clearSurahRef = false,
     bool? reciterLatin,
+    bool? ayahSplit,
   }) =>
       OverlayTranslation(
         ayah: clearAyah ? null : (ayah ?? this.ayah),
@@ -78,6 +86,7 @@ class OverlayTranslation {
         tafsirMode: tafsirMode ?? this.tafsirMode,
         surahRef: clearSurahRef ? null : (surahRef ?? this.surahRef),
         reciterLatin: reciterLatin ?? this.reciterLatin,
+        ayahSplit: ayahSplit ?? this.ayahSplit,
       );
 
   Map<String, Object?> toJson() => {
@@ -86,6 +95,7 @@ class OverlayTranslation {
         'tafsirMode': tafsirMode.name,
         if (surahRef != null) 'surahRef': surahRef,
         'reciterLatin': reciterLatin,
+        'ayahSplit': ayahSplit,
       };
 
   static OverlayTranslation fromJson(Object? j) {
@@ -98,6 +108,8 @@ class OverlayTranslation {
           .firstWhere((e) => e.name == m, orElse: () => TafsirTranslationMode.translationOnly),
       surahRef: isTranslationLang(j['surahRef']) ? j['surahRef'] as String : null,
       reciterLatin: j['reciterLatin'] == true,
+      // ناقص (مشاريع يوم 12) = مقسومة، زي الافتراضي الجديد.
+      ayahSplit: j['ayahSplit'] != false,
     );
   }
 
@@ -108,10 +120,12 @@ class OverlayTranslation {
       other.tafsir == tafsir &&
       other.tafsirMode == tafsirMode &&
       other.surahRef == surahRef &&
-      other.reciterLatin == reciterLatin;
+      other.reciterLatin == reciterLatin &&
+      other.ayahSplit == ayahSplit;
 
   @override
-  int get hashCode => Object.hash(ayah, tafsir, tafsirMode, surahRef, reciterLatin);
+  int get hashCode =>
+      Object.hash(ayah, tafsir, tafsirMode, surahRef, reciterLatin, ayahSplit);
 
   @override
   String toString() => [
@@ -119,6 +133,7 @@ class OverlayTranslation {
         if (tafsir != null) 'ترجمة التفسير $tafsir (${tafsirMode.name})',
         if (surahRef != null) 'اسم السورة $surahRef',
         if (reciterLatin) 'القارئ لاتيني',
+        if (ayah != null && !ayahSplit) 'ترجمة الآية كاملة تحت كل جزء',
       ].join('، ');
 }
 
@@ -158,6 +173,64 @@ String translationForOverlay(String s) {
   t = t.replaceFirst(RegExp(r'^\s*\d+\s*\.\s*'), '');
   // مسافتان متتاليتان (بعد إخفاء رقم حاشية بين كلمتين) ← مسافة واحدة.
   return t.replaceAll(RegExp(r'[ \t]{2,}'), ' ').trim();
+}
+
+/// حد بنص الترجمة [t] قريب من النسبة [frac] (0..1) من طوله: بعد علامة نهاية
+/// جملة (. ! ? ; :) لو في وحدة قريبة، وإلا بعد فاصلة، وإلا عند مسافة. **ما
+/// بينقطع جوّا قوسين** (`( )` و`[ ]`: إضافات المترجم زي "[i.e., ...]")، ولا
+/// بنص كلمة أبدًا. نفس [frac] = نفس الحد دايمًا، فالأجزاء المتتالية بتتشارك
+/// الحد بدون تكرار ولا نقص.
+int translationBoundary(String t, double frac) {
+  if (frac <= 0 || t.isEmpty) return 0;
+  if (frac >= 1) return t.length;
+  final target = (frac * t.length).round().clamp(0, t.length);
+  // عمق الأقواس عند كل موقع (قبل الحرف).
+  final depth = List<int>.filled(t.length + 1, 0);
+  var d = 0;
+  for (var i = 0; i < t.length; i++) {
+    depth[i] = d;
+    final c = t[i];
+    if (c == '(' || c == '[') d++;
+    if ((c == ')' || c == ']') && d > 0) d--;
+  }
+  depth[t.length] = d;
+  final win = t.length * 0.25 < 30 ? 30 : (t.length * 0.25).round();
+  const classes = ['.!?;:', ',', ' '];
+  for (final cls in classes) {
+    var best = -1;
+    final lo = target - win < 1 ? 1 : target - win;
+    final hi = target + win > t.length - 1 ? t.length - 1 : target + win;
+    for (var i = lo; i <= hi; i++) {
+      if (!cls.contains(t[i])) continue;
+      final pos = cls == ' ' ? i : i + 1;
+      // الحد لازم يكون برا الأقواس، وقبل مسافة (مش بنص "3.5" أو "e.g.,x").
+      if (depth[pos] != 0) continue;
+      if (cls != ' ' && pos < t.length && t[pos] != ' ') continue;
+      if (best < 0 || (pos - target).abs() < (best - target).abs()) best = pos;
+    }
+    if (best > 0 && best < t.length) return best;
+  }
+  // ما في ولا مسافة برا الأقواس قريبة: أقرب مسافة بأي مكان (ولا نقطع كلمة).
+  var best = -1;
+  for (var i = 1; i < t.length - 1; i++) {
+    if (t[i] != ' ') continue;
+    if (best < 0 || (i - target).abs() < (best - target).abs()) best = i;
+  }
+  return best > 0 ? best : (frac < 0.5 ? 0 : t.length);
+}
+
+/// قطعة ترجمة جزء من آية مقسومة: من [from] لـ [to] (نسبة موقع الجزء بالآية).
+/// نص المصدر نفسه بدون تغيير أي حرف — بس مقطوع. null = اعرض الترجمة كاملة
+/// (النطاق مش معروف، أو النص أقصر من إنه ينقسم). نص فاضي = جزء صغير كثير
+/// (كلمة أو كلمتين) معناه داخل بقطعة الجزء اللي جنبه، فما بيظهر تحته شي
+/// (أحسن من تكرار الترجمة كاملة تحته وتحت جيرانه).
+String? translationPiece(String t, double? from, double? to, int partCount) {
+  if (from == null || to == null || partCount <= 1) return null;
+  if (from <= 0 && to >= 1) return null;
+  if (t.length < 24 * partCount) return null;
+  final a = translationBoundary(t, from), b = translationBoundary(t, to);
+  if (a >= b) return '';
+  return t.substring(a, b).trim();
 }
 
 /// نصوص الترجمات المحمّلة (بلا قاعدة بيانات ولا Flutter): لغة ← 6236 نصًّا

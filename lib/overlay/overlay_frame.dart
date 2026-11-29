@@ -230,15 +230,27 @@ class _OverlayContent extends StatelessWidget {
     return (s, a);
   }
 
-  /// ترجمة معنى الآية (سطر تحت الآية). الآية العربية لا تُستبدل أبدًا. لا
-  /// تُقسَّم على أجزاء الآية: تظهر كاملة تحت كل جزء.
+  /// قطعة الترجمة الخاصة بهالجزء لو الآية مقسومة و[split]، وإلا النص كامل.
+  /// null = ما في شي يظهر تحت هالجزء (جزء صغير معناه بقطعة جاره).
+  String? _forPart(String text, bool split) {
+    if (!split || segment.partCount <= 1) return text;
+    final piece =
+        translationPiece(text, segment.spanFrom, segment.spanTo, segment.partCount);
+    if (piece == null) return text;
+    return piece.isEmpty ? null : piece;
+  }
+
+  /// ترجمة معنى الآية (سطر تحت الآية). الآية العربية لا تُستبدل أبدًا. لما
+  /// الآية تنقسم، كل جزء بياخد قطعته من نص المصدر ([OverlayTranslation.ayahSplit]).
   Widget? _ayahTranslation(ElementPlacement p, bool withKeys) {
     final lang = tr.ayah, r = _ref;
     if (lang == null || r == null) return null;
     final raw = translations.ayahText(lang, r.$1, r.$2);
     if (raw == null) return null;
+    final text = _forPart(translationForOverlay(raw), tr.ayahSplit);
+    if (text == null) return null;
     return Text(
-      translationForOverlay(raw),
+      text,
       key: withKeys ? const ValueKey('overlay-translation') : null,
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
@@ -250,9 +262,13 @@ class _OverlayContent extends StatelessWidget {
     final arabic = TafsirDisplay.forDisplay(segment, style.tafsirMode);
     final lang = tr.tafsir, r = _ref;
     final raw = lang == null || r == null ? null : translations.tafsirText(lang, r.$1, r.$2);
-    final translated = raw == null ? null : translationForOverlay(raw);
+    // ترجمة التفسير بتتبع نمط التفسير العربي: مقسوم مع الأجزاء أو كامل.
+    // (قطعة فاضية = هالجزء ما إله قطعة: ما بنرجع للعربي بدلها بنمط "الترجمة فقط".)
+    final translated = raw == null
+        ? null
+        : _forPart(translationForOverlay(raw), style.tafsirMode == TafsirMode.split);
     final showArabic = arabic.isNotEmpty &&
-        (translated == null || tr.tafsirMode == TafsirTranslationMode.both);
+        (raw == null || tr.tafsirMode == TafsirTranslationMode.both);
     if (!showArabic && translated == null) return null;
     final ar = showArabic
         ? Text(

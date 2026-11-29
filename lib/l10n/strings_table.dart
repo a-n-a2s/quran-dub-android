@@ -1154,6 +1154,30 @@ const Map<String, List<String>> kStrings = {
     'Ayat kekal dalam bahasa Arab seperti asal, dan terjemahan maknanya dipaparkan di bawahnya.',
     'Ayat tetap dalam bahasa Arab apa adanya, dan terjemahan maknanya muncul di bawahnya.',
   ],
+  'trn.splitTitle': [
+    'عند تقسيم الآية',
+    'When the verse is split',
+    'Apabila ayat dibahagikan',
+    'Saat ayat dibagi',
+  ],
+  'trn.splitParts': [
+    'تُقسَّم مع الأجزاء',
+    'Split with the parts',
+    'Dibahagikan mengikut bahagian',
+    'Dibagi sesuai bagian',
+  ],
+  'trn.splitFull': [
+    'كاملة تحت كل جزء',
+    'Full under each part',
+    'Penuh di bawah setiap bahagian',
+    'Lengkap di bawah setiap bagian',
+  ],
+  'trn.splitNote': [
+    'يأخذ كل جزء القطعة المقابلة له من نص الترجمة نفسه دون تغيير أي كلمة، ويكون القطع عند نهاية جملة أو فاصلة. قد لا يطابق القطع حدود الكلمات العربية تمامًا. وترجمة التفسير تتبع طريقة عرض التفسير.',
+    'Each part shows its matching piece of the same translation text, without changing any word, cut at the end of a sentence or a comma. The cut may not match the Arabic word boundaries exactly. The tafsir translation follows the tafsir display setting.',
+    'Setiap bahagian memaparkan cebisan yang sepadan daripada teks terjemahan yang sama tanpa mengubah sebarang perkataan, dipotong di hujung ayat atau koma. Potongan mungkin tidak tepat dengan sempadan perkataan Arab. Terjemahan tafsir mengikut tetapan paparan tafsir.',
+    'Setiap bagian menampilkan potongan yang sesuai dari teks terjemahan yang sama tanpa mengubah kata apa pun, dipotong di akhir kalimat atau koma. Potongan mungkin tidak persis sesuai dengan batas kata Arab. Terjemahan tafsir mengikuti pengaturan tampilan tafsir.',
+  ],
   'trn.tafsir': ['ترجمة التفسير', 'Tafsir translation', 'Terjemahan tafsir', 'Terjemahan tafsir'],
   'trn.tafsirOnly': ['الترجمة فقط', 'Translation only', 'Terjemahan sahaja', 'Hanya terjemahan'],
   'trn.tafsirBoth': [

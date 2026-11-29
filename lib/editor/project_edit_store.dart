@@ -10,6 +10,7 @@ import '../overlay/overlay_style.dart';
 import '../overlay/overlay_translation.dart';
 import '../export/video_tools.dart';
 import '../pipeline/recitation_segment.dart';
+import 'segment_edits.dart';
 
 /// تعديلات مشروع محفوظة: المقاطع وأحجام كل مقطع.
 class ProjectEdits {
@@ -63,6 +64,7 @@ class ProjectEditStore {
         if (seg == null) return null; // عنصر تالف: ما نثق بباقي الملف.
         out.add(seg);
       }
+      out.setAll(0, fillTranslationSpans(out));
       final scales = <int, Map<OverlayElement, double>>{};
       final raw = j['segmentScales'];
       if (raw is Map) {

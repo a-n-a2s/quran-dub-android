@@ -2262,6 +2262,30 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               (v) => _setTranslation(v ? t.copyWith(ayah: t.ayah ?? _defaultTrLang) : t.copyWith(clearAyah: true)),
               note: context.tr('trn.ayahNote')),
           if (onA) _langChips(t.ayah, (l) => _setTranslation(t.copyWith(ayah: l))),
+          if (onA) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 26, top: 4, bottom: 2),
+              child: Text(context.tr('trn.splitTitle'), style: const TextStyle(fontSize: 12)),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 18, bottom: 4),
+              child: SegmentedButton<bool>(
+                key: const ValueKey('tr-ayah-split'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: true, label: Text(context.tr('trn.splitParts'))),
+                  ButtonSegment(value: false, label: Text(context.tr('trn.splitFull'))),
+                ],
+                selected: {t.ayahSplit},
+                onSelectionChanged:
+                    _canTranslate ? (s) => _setTranslation(t.copyWith(ayahSplit: s.first)) : null,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 26, bottom: 4),
+              child: _Note(context.tr('trn.splitNote')),
+            ),
+          ],
           if (src != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 26, bottom: 6),

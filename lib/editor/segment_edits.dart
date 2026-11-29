@@ -264,3 +264,31 @@ SegmentEdit splitAyahAtWords(QuranTextSource text, List<RecitationSegment> segs,
   return SegmentEdit(out, mapping,
       focus: from + math.min(index - from, rebuilt.length - 1));
 }
+
+/// مشاريع قبل حقل [RecitationSegment.spanFrom] (يوم 12 وما قبله): بنقدّر موقع
+/// كل جزء بالآية من **عدد كلماته العربية** بمجموعة أجزائه، عشان تقسيم الترجمة
+/// يشتغل عليها كمان. الأجزاء اللي إلها موقع محفوظ ما بتتغيّر.
+List<RecitationSegment> fillTranslationSpans(List<RecitationSegment> segs) {
+  final out = [...segs];
+  var i = 0;
+  while (i < out.length) {
+    final (from, to) = readingGroupAt(out, i);
+    if (to > from &&
+        [for (var k = from; k <= to; k++) out[k]].any((s) => s.spanFrom == null || s.spanTo == null)) {
+      final counts = [
+        for (var k = from; k <= to; k++) RegExp(r'\S+').allMatches(out[k].text).length,
+      ];
+      final total = counts.fold<int>(0, (a, b) => a + b);
+      if (total > 0) {
+        var acc = 0;
+        for (var k = from; k <= to; k++) {
+          final a = acc / total;
+          acc += counts[k - from];
+          out[k] = out[k].copyWith(spanFrom: a, spanTo: k == to ? 1.0 : acc / total);
+        }
+      }
+    }
+    i = to + 1;
+  }
+  return out;
+}
