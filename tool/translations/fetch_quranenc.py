@@ -43,6 +43,11 @@ def main():
         k = t.get("key", "")
         if k.startswith("malay") or (("mokhtasar" in k or "mukhtasar" in k) and k.split("_")[0] in ("english", "indonesian", "malay")):
             keys.append((t.get("language_iso_code", "?"), t))
+    # مفاتيح موجودة بالـ API لكنها غير مدرجة بقائمته (مفحوصة بـ probe_quranenc.py).
+    for pair in [p for p in os.environ.get("EXTRA_KEYS", "").split(",") if p]:
+        k, lang = pair.split(":")
+        keys.append((lang, {"key": k, "title": None, "description": None, "version": None,
+                             "last_update": None, "unlisted": True}))
     for lang in LANGS:
         tl = get(f"{BASE}/translations/list/{lang}")
         json.dump(tl, open(f"{OUT}/lists/translations_{lang}.json", "w"), ensure_ascii=False, indent=1)
@@ -62,7 +67,10 @@ def main():
             continue
         rows, seen, empty = [], set(), 0
         for s in range(1, 115):
-            res = get(f"{BASE}/translation/sura/{key}/{s}")["result"]
+            resp = get(f"{BASE}/translation/sura/{key}/{s}")
+            if s == 1:
+                json.dump({k: v for k, v in resp.items() if k != "result"}, open(f"{OUT}/lists/meta_{key}.json", "w"), ensure_ascii=False)
+            res = resp["result"]
             for r in res:
                 sa = (int(r["sura"]), int(r["aya"]))
                 if sa in seen:
