@@ -640,6 +640,14 @@ void main() {
       expect(clipped(t), isEmpty, reason: 'الرئيسية ${lang.name}');
       await _shot(t, '19_home_narrow_${lang.name}');
 
+      // تبويب "مصحفي" بالشريط السفلي.
+      await loadMushaf(t);
+      await t.tap(find.byIcon(Icons.menu_book_outlined));
+      await _settle(t);
+      await _settle(t);
+      expect(clipped(t), isEmpty, reason: 'مصحفي ${lang.name}');
+      await _shot(t, '22_mushaf_narrow_${lang.name}');
+
       await t.tap(find.byIcon(Icons.settings_outlined));
       await _settle(t);
       expect(clipped(t), isEmpty, reason: 'الإعدادات ${lang.name}');

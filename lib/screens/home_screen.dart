@@ -272,13 +272,16 @@ class _BottomBar extends StatelessWidget {
                     size: 26, color: on ? AyahColors.gold : p.textMuted),
               ),
               const SizedBox(height: 3),
-              FitText(label,
-                  alignment: Alignment.center,
-                  style: TextStyle(
-                      fontFamily: kUiFont,
-                      fontSize: 11,
-                      fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                      color: on ? p.accentText : p.textMuted)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: FitText(label,
+                    alignment: Alignment.center,
+                    style: TextStyle(
+                        fontFamily: kUiFont,
+                        fontSize: 11,
+                        fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                        color: on ? p.accentText : p.textMuted)),
+              ),
             ],
           ),
         ),
@@ -375,15 +378,21 @@ class HomePage extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                                 color: p.text)),
                       ),
-                      FitText(context.tr('home.tagline'),
+                      Text(context.tr('home.tagline'),
                           style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
                     ],
                   ),
                 ),
-                ValueListenableBuilder<bool>(
-                  valueListenable: AppSettings.dark,
-                  builder: (_, dark, __) =>
-                      ThemeModeToggle(dark: dark, onChanged: AppSettings.setDark),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 84,
+                  child: FittedBox(
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: AppSettings.dark,
+                      builder: (_, dark, __) =>
+                          ThemeModeToggle(dark: dark, onChanged: AppSettings.setDark),
+                    ),
+                  ),
                 ),
               ],
             ),

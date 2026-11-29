@@ -7,7 +7,6 @@ import '../data/quran_database.dart';
 import '../editor/waveform.dart';
 import '../pipeline/project_input.dart';
 import '../pipeline/recitation_pipeline.dart';
-import '../pipeline/recitation_segment.dart';
 import '../platform/media_picker.dart';
 import '../projects/recent_projects.dart';
 import '../ui/app_settings.dart';
