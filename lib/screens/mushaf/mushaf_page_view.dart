@@ -53,6 +53,14 @@ class MushafPageView extends StatefulWidget {
     this.onAyahTap,
   });
 
+  /// مقاس منطقة النص داخل الصفحة لصفحة مساحتها [w]×[h] (نفس حسابات `build`)،
+  /// عشان القارئ يجهّز حجم الخط مسبقًا بنفس مفتاح الكاش.
+  static ({double w, double h}) fitBox(double w, double h) {
+    final frame = math.max(10.0, w * 0.035);
+    final head = math.max(26.0, h * 0.045);
+    return (w: w - frame * 2 - w * 0.05, h: h - frame * 2 - head * 2 - h * 0.02);
+  }
+
   @override
   State<MushafPageView> createState() => _MushafPageViewState();
 }
@@ -61,14 +69,6 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
   final Map<String, TapGestureRecognizer> _taps = {};
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
-
-  /// مقاس منطقة النص داخل الصفحة لصفحة مساحتها [w]×[h] (نفس حسابات `build`)،
-  /// عشان القارئ يجهّز حجم الخط مسبقًا بنفس مفتاح الكاش.
-  static ({double w, double h}) fitBox(double w, double h) {
-    final frame = math.max(10.0, w * 0.035);
-    final head = math.max(26.0, h * 0.045);
-    return (w: w - frame * 2 - w * 0.05, h: h - frame * 2 - head * 2 - h * 0.02);
-  }
 
   @override
   void initState() {
@@ -114,7 +114,7 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
       // هوامش الإطار.
       final frame = math.max(10.0, w * 0.035);
       final head = math.max(26.0, h * 0.045);
-      final fit = fitBox(w, h);
+      final fit = MushafPageView.fitBox(w, h);
       final innerW = fit.w, innerH = fit.h;
       return Container(
         decoration: BoxDecoration(
