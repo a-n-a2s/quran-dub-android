@@ -107,11 +107,14 @@ class _Job {
   bool step() => _steps.moveNext();
 
   double _heightAt(double size) {
+    // ignore: avoid_print
+    if (MushafFit.dbgLayouts < 400) print('DIAG before p=$page size=$size w=$w limit=$h'); // TEMP-DIAG
     final sw = Stopwatch()..start(); // TEMP-DIAG
     final r = _heightAt0(size);
     MushafFit.dbgLayouts++; // TEMP-DIAG
     MushafFit.dbgMicros += sw.elapsedMicroseconds; // TEMP-DIAG
-    if (MushafFit.dbgLayouts < 400) debugPrint('DIAG layout p=$page size=${size.toStringAsFixed(2)} h=${r.toStringAsFixed(1)} limit=${h.toStringAsFixed(1)} w=${w.toStringAsFixed(1)} us=${sw.elapsedMicroseconds}'); // TEMP-DIAG
+    // ignore: avoid_print
+    if (MushafFit.dbgLayouts < 400) print('DIAG layout p=$page size=${size.toStringAsFixed(2)} h=${r.toStringAsFixed(1)} limit=${h.toStringAsFixed(1)} w=${w.toStringAsFixed(1)} us=${sw.elapsedMicroseconds}'); // TEMP-DIAG
     return r;
   }
 

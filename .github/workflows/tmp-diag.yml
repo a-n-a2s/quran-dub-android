@@ -13,4 +13,4 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter test test/mushaf/tmp_diag_test.dart
+      - run: timeout 200 flutter test --reporter expanded test/mushaf/tmp_diag_test.dart || true
