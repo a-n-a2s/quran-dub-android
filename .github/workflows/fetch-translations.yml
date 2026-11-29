@@ -1,6 +1,8 @@
 name: تنزيل الترجمات (QuranEnc)
 
 on:
+  push:
+    branches: [ "fetch-translations" ]
   workflow_dispatch:
     inputs:
       only_keys:
