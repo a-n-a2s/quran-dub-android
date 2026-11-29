@@ -31,11 +31,24 @@ def get(url, tries=5):
 def main():
     os.makedirs(f"{OUT}/lists", exist_ok=True)
     keys = []
+    # القائمة الكاملة (كل اللغات): للبحث عن الملايوية والمختصر بأي رمز لغة.
+    full = get(f"{BASE}/translations/list")
+    json.dump(full, open(f"{OUT}/lists/translations_all.json", "w"), ensure_ascii=False, indent=1)
+    try:
+        json.dump(get(f"{BASE}/tafsirs/list"), open(f"{OUT}/lists/tafsirs_all.json", "w"), ensure_ascii=False, indent=1)
+    except Exception as e:  # noqa
+        open(f"{OUT}/lists/tafsirs_all.err", "w").write(str(e))
+    items = full.get("translations", []) if isinstance(full, dict) else full
+    for t in items:
+        k = t.get("key", "")
+        if k.startswith("malay") or (("mokhtasar" in k or "mukhtasar" in k) and k.split("_")[0] in ("english", "indonesian", "malay")):
+            keys.append((t.get("language_iso_code", "?"), t))
     for lang in LANGS:
         tl = get(f"{BASE}/translations/list/{lang}")
         json.dump(tl, open(f"{OUT}/lists/translations_{lang}.json", "w"), ensure_ascii=False, indent=1)
-        for t in tl.get("translations", tl if isinstance(tl, list) else []):
-            keys.append((lang, t))
+        for t in (tl if isinstance(tl, list) else tl.get("translations", [])):
+            if all(t["key"] != k[1]["key"] for k in keys):
+                keys.append((lang, t))
         try:
             fl = get(f"{BASE}/tafsirs/list/{lang}")
             json.dump(fl, open(f"{OUT}/lists/tafsirs_{lang}.json", "w"), ensure_ascii=False, indent=1)
