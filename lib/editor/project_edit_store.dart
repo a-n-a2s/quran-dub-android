@@ -7,6 +7,7 @@ import 'dart:io';
 
 import '../overlay/overlay_layout.dart';
 import '../overlay/overlay_style.dart';
+import '../overlay/overlay_translation.dart';
 import '../export/video_tools.dart';
 import '../pipeline/recitation_segment.dart';
 
@@ -20,7 +21,17 @@ class ProjectEdits {
 
   /// أدوات الفيديو (يوم 11). null = ما انحفظت (الافتراضي للمشروع).
   final VideoTools? tools;
-  const ProjectEdits(this.segments, this.segmentScales, [this.segmentStyles = const {}, this.tools]);
+
+  /// اختيارات الترجمة واسم القارئ (يوم 12): تُحفظ مع المشروع.
+  final OverlayTranslation? translation;
+  final String? reciterName;
+  final String? reciterNameLatin;
+  const ProjectEdits(this.segments, this.segmentScales,
+      [this.segmentStyles = const {},
+      this.tools,
+      this.translation,
+      this.reciterName,
+      this.reciterNameLatin]);
 }
 
 /// تعديلات مشروع واحد: قائمة المقاطع بعد كل التصحيحات اليدوية (تغيير آية،
@@ -75,7 +86,10 @@ class ProjectEditStore {
         });
       }
       final tools = j['videoTools'] == null ? null : VideoTools.fromJson(j['videoTools']);
-      return ProjectEdits(out, scales, styles, tools);
+      final tr = j['translation'] == null ? null : OverlayTranslation.fromJson(j['translation']);
+      final rn = j['reciterName'] is String ? j['reciterName'] as String : null;
+      final rl = j['reciterNameLatin'] is String ? j['reciterNameLatin'] as String : null;
+      return ProjectEdits(out, scales, styles, tools, tr, rn, rl);
     } catch (_) {
       return null;
     }
@@ -85,7 +99,10 @@ class ProjectEditStore {
       {String? base,
       Map<int, Map<OverlayElement, double>> segmentScales = const {},
       Map<int, OverlayStyle> segmentStyles = const {},
-      VideoTools? tools}) async {
+      VideoTools? tools,
+      OverlayTranslation? translation,
+      String? reciterName,
+      String? reciterNameLatin}) async {
     final tmp = File('${file.path}.tmp');
     await file.parent.create(recursive: true);
     await tmp.writeAsString(
@@ -100,6 +117,9 @@ class ProjectEditStore {
             }
         },
         if (tools != null) 'videoTools': tools.toJson(),
+        if (translation != null) 'translation': translation.toJson(),
+        if (reciterName != null && reciterName.isNotEmpty) 'reciterName': reciterName,
+        if (reciterNameLatin != null && reciterNameLatin.isNotEmpty) 'reciterNameLatin': reciterNameLatin,
         if (segmentStyles.isNotEmpty)
           'segmentStyles': {
             for (final k in segmentStyles.keys) '$k': segmentStyles[k]!.toJson(forTemplate: true)

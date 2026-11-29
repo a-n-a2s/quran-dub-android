@@ -22,6 +22,9 @@ class OverlayRenderJob {
   /// أسماء السور لعنصر "اسم السورة ورقم الآية" (رقم → اسم).
   final Map<int, String>? surahNames;
 
+  /// نصوص الترجمات (يوم 12).
+  final OverlayTranslationTexts? translations;
+
   const OverlayRenderJob({
     required this.width,
     required this.height,
@@ -29,6 +32,7 @@ class OverlayRenderJob {
     required this.item,
     required this.style,
     this.surahNames,
+    this.translations,
   });
 }
 
@@ -175,6 +179,7 @@ class OverlayBandView extends StatelessWidget {
                 cue: OverlayCue(job.item, 1.0),
                 style: job.style,
                 surahName: job.surahNames == null ? null : (n) => job.surahNames![n],
+                translations: job.translations,
               ),
             ),
           ),

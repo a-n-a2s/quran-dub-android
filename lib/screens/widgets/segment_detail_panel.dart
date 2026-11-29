@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import '../../editor/timeline_geometry.dart';
 import '../../overlay/overlay_layout.dart';
 import '../../pipeline/recitation_segment.dart';
+import '../../l10n/strings.dart';
+import '../../l10n/overlay_labels.dart';
 
 const Color _gold = Color(0xFFD9B55E);
 const Color _review = Color(0xFFE8892B);
@@ -158,14 +160,14 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
     switch (s.kind) {
       case SegmentKind.fullAyah:
       case SegmentKind.partialAyah:
-        final part = s.partCount > 1 ? ' — جزء ${s.part} من ${s.partCount}' : '';
-        return '${widget.surahName(s.surah ?? 0)} • آية ${s.ayah}$part';
+        final part = s.partCount > 1 ? trNow('seg.partOf', {'a': s.part, 'b': s.partCount}) : '';
+        return trNow('seg.ayahTitle', {'s': widget.surahName(s.surah ?? 0), 'a': s.ayah ?? 0, 'part': part});
       case SegmentKind.basmala:
-        return 'بسملة';
+        return trNow('seg.basmala');
       case SegmentKind.istiadha:
-        return 'استعاذة (لا تُكتَب)';
+        return trNow('seg.istiadhaHidden');
       case SegmentKind.nonQuran:
-        return 'كلام غير قرآني';
+        return trNow('seg.nonQuran');
     }
   }
 
@@ -186,7 +188,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
         children: [
           Row(
             children: [
-              _big(Icons.chevron_right, 'المقطع السابق',
+              _big(Icons.chevron_right, context.tr('seg.prev'),
                   widget.index > 0 ? () => widget.onStep(-1) : null),
               Expanded(
                 child: Text(
@@ -198,15 +200,16 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                       fontSize: 15, fontWeight: FontWeight.bold, color: _gold),
                 ),
               ),
-              _big(Icons.chevron_left, 'المقطع التالي',
+              _big(Icons.chevron_left, context.tr('seg.next'),
                   widget.index + 1 < widget.count ? () => widget.onStep(1) : null),
-              _big(Icons.close, 'إغلاق اللوحة', widget.onClose),
+              _big(Icons.close, context.tr('seg.close'), widget.onClose),
             ],
           ),
           if (s.text.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(s.text,
+                  textDirection: TextDirection.rtl,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -224,10 +227,10 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                   Expanded(
                     child: Text(
                       s.inferred
-                          ? 'لم يلتقط التعرّف هذه الآية، وتوقيتها تقديري. تحقّق منها.'
+                          ? context.tr('seg.inferred')
                           : (s.suggestedRef != null && s.kind == SegmentKind.nonQuran
-                              ? 'يبدو أنها آية (${s.suggestedRef})، لكن ذلك غير مؤكد.'
-                              : 'التطبيق غير متأكد من هذا المقطع.'),
+                              ? context.tr('seg.maybe', {'r': '${s.suggestedRef}'})
+                              : context.tr('seg.unsure')),
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),
@@ -235,20 +238,19 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                     style: FilledButton.styleFrom(
                         minimumSize: const Size(72, 44), backgroundColor: _review),
                     onPressed: widget.onConfirm,
-                    child: const Text('صحيح ✓'),
+                    child: Text(context.tr('ed.correct')),
                   ),
                 ],
               ),
             ),
           const SizedBox(height: 8),
-          _timeRow('البداية', true),
+          _timeRow(context.tr('ed.start'), true),
           const SizedBox(height: 6),
-          _timeRow('النهاية', false),
+          _timeRow(context.tr('ed.end'), false),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              'المدة ${(s.end - s.start).toStringAsFixed(2)} ثانية'
-              ' • ويمكنك أيضًا سحب المقبضين الذهبيين في الأعلى',
+              context.tr('seg.duration', {'s': (s.end - s.start).toStringAsFixed(2)}),
               style: const TextStyle(fontSize: 12, color: Colors.white60),
             ),
           ),
@@ -257,30 +259,26 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _action(Icons.play_arrow, 'شغّل المقطع', widget.onPlay),
+              _action(Icons.play_arrow, context.tr('seg.play'), widget.onPlay),
               if (s.kind != SegmentKind.istiadha)
-                _action(Icons.menu_book, s.isAyah ? 'تغيير الآية' : 'اجعلها آية',
+                _action(Icons.menu_book, s.isAyah ? context.tr('ed.changeAyah') : context.tr('seg.makeAyah'),
                     widget.onChangeAyah),
               if (s.isAyah || s.kind == SegmentKind.basmala)
-                _action(Icons.text_fields, 'ليست آية (نص خاص)', widget.onConvertToNonQuran),
-              _action(Icons.delete_outline, 'حذف المقطع', () async {
+                _action(Icons.text_fields, context.tr('seg.notAyah'), widget.onConvertToNonQuran),
+              _action(Icons.delete_outline, context.tr('seg.delete'), () async {
                 final ok = await showDialog<bool>(
                   context: context,
-                  builder: (ctx) => Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: AlertDialog(
-                      title: const Text('حذف المقطع؟'),
-                      content: const Text(
-                          'سيختفي من الخط الزمني ومن الفيديو، ويمكنك التراجع عن كل التعديلات بزر "العودة إلى التحليل الأصلي".'),
-                      actions: [
-                        TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('إلغاء')),
-                        FilledButton(
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('حذف')),
-                      ],
-                    ),
+                  builder: (ctx) => AlertDialog(
+                    title: Text(ctx.tr('ed.deleteTitle')),
+                    content: Text(ctx.tr('seg.deleteBody')),
+                    actions: [
+                      TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: Text(ctx.tr('common.cancel'))),
+                      FilledButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: Text(ctx.tr('ed.delete'))),
+                    ],
                   ),
                 );
                 if (ok == true) widget.onDelete();
@@ -289,8 +287,8 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
           ),
           if (s.kind == SegmentKind.nonQuran) ...[
             const SizedBox(height: 10),
-            const Text('النص الذي يظهر في هذا الجزء (مقدمة، دعاء…). تركه فارغًا = شاشة خالية.',
-                style: TextStyle(fontSize: 12, color: Colors.white70)),
+            Text(context.tr('seg.userTextHint'),
+                style: const TextStyle(fontSize: 12, color: Colors.white70)),
             const SizedBox(height: 4),
             TextField(
               controller: _userCtl,
@@ -300,7 +298,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
               maxLines: 3,
               style: const TextStyle(fontSize: 16),
               decoration: const InputDecoration(
-                  border: OutlineInputBorder(), hintText: 'اكتب النص هنا'),
+                  border: OutlineInputBorder(), hintText: context.tr('seg.typeHere')),
               onChanged: widget.onUserText,
             ),
           ],
@@ -308,14 +306,14 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Expanded(
-                  child: Text('أحجام هذا المقطع فقط',
-                      style: TextStyle(fontSize: 13, color: Colors.white)),
+                Expanded(
+                  child: Text(context.tr('seg.ownSizes'),
+                      style: const TextStyle(fontSize: 13, color: Colors.white)),
                 ),
                 if (widget.hasOwnScales)
                   TextButton(
                       onPressed: widget.onResetScales,
-                      child: const Text('إعادة إلى الحجم العام')),
+                      child: Text(context.tr('seg.resetSizes'))),
               ],
             ),
             for (final e in widget.scales.keys)
@@ -323,7 +321,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                 children: [
                   SizedBox(
                       width: 92,
-                      child: Text(e.label, style: const TextStyle(fontSize: 12))),
+                      child: Text(context.elementLabel(e), style: const TextStyle(fontSize: 12))),
                   Expanded(
                     child: Slider(
                       value: widget.scales[e]!
@@ -333,13 +331,13 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
                       max: ElementPlacement.maxScale,
                       divisions: 20,
                       activeColor: _gold,
-                      label: '${(widget.scales[e]! * 100).round()}٪',
+                      label: context.tr('common.percent', {'p': (widget.scales[e]! * 100).round()}),
                       onChanged: (v) => widget.onScale(e, v),
                     ),
                   ),
                   SizedBox(
                       width: 44,
-                      child: Text('${(widget.scales[e]! * 100).round()}٪',
+                      child: Text(context.tr('common.percent', {'p': (widget.scales[e]! * 100).round()}),
                           style: const TextStyle(fontSize: 12))),
                 ],
               ),
@@ -391,7 +389,7 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
             decoration: const InputDecoration(
               isDense: true,
               border: OutlineInputBorder(),
-              suffixText: 'ث',
+              suffixText: context.tr('ed.secondsSuffix'),
               contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 6),
             ),
             onSubmitted: (_) => _submit(isStart),
@@ -403,14 +401,14 @@ class _SegmentDetailPanelState extends State<SegmentDetailPanel> {
         const SizedBox(width: 4),
         Tooltip(
           message: isStart
-              ? 'البداية = موقع التشغيل الحالي'
-              : 'النهاية = موقع التشغيل الحالي',
+              ? context.tr('seg.startHere')
+              : context.tr('seg.endHere'),
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
                 minimumSize: const Size(56, 44),
                 padding: const EdgeInsets.symmetric(horizontal: 6)),
             onPressed: () => _toPlayhead(isStart),
-            child: Text(isStart ? 'من هنا' : 'إلى هنا',
+            child: Text(isStart ? context.tr('seg.fromHere') : context.tr('seg.toHere'),
                 style: const TextStyle(fontSize: 12)),
           ),
         ),

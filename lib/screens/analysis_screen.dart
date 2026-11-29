@@ -15,6 +15,7 @@ import '../ui/app_settings.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import 'overlay_editor_screen.dart';
+import '../l10n/strings.dart';
 
 enum _AnalysisState { validating, analyzing, done, error }
 
@@ -33,7 +34,7 @@ class AnalysisScreen extends StatefulWidget {
 class _AnalysisScreenState extends State<AnalysisScreen> {
   late ProjectInput _input;
   _AnalysisState _state = _AnalysisState.validating;
-  String _stageLabel = '';
+  PipelineStage? _stage;
   double? _progress;
   PipelineResult? _result;
   String? _errorMessage;
@@ -54,17 +55,15 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     if (info.tooShort) {
       setState(() {
         _state = _AnalysisState.error;
-        _errorMessage = 'المقطع قصير جداً '
-            '(${info.durationSeconds.toStringAsFixed(1)} ثانية). يجب أن يحتوي على '
-            'تلاوة واضحة.';
+        _errorMessage =
+            context.tr('analysis.tooShort', {'s': info.durationSeconds.toStringAsFixed(1)});
       });
       return;
     }
     if (!info.hasAudioTrack && !_input.useExternalAudio) {
       setState(() {
         _state = _AnalysisState.error;
-        _errorMessage =
-            'لا يوجد صوت في هذا الفيديو. اختر ملف تلاوة منفصلًا ليُركَّب عليه.';
+        _errorMessage = context.tr('analysis.noAudio');
       });
       return;
     }
@@ -74,7 +73,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   Future<void> _run() async {
     setState(() {
       _state = _AnalysisState.analyzing;
-      _stageLabel = '';
+      _stage = null;
       _progress = null;
     });
     try {
@@ -83,7 +82,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         onStage: (stage, progress) {
           if (!mounted) return;
           setState(() {
-            _stageLabel = stage.label;
+            _stage = stage;
             _progress = progress;
           });
         },
@@ -93,8 +92,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       if (!anyAyah) {
         setState(() {
           _state = _AnalysisState.error;
-          _errorMessage = 'لم تُلتقَط تلاوة قرآنية في هذا المقطع. جرّب مقطعًا فيه تلاوة أوضح، '
-              'أو اختر ملف تلاوة منفصلًا.';
+          _errorMessage = context.tr('analysis.noQuran');
         });
         return;
       }
@@ -114,14 +112,12 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
   String _describeError(Object e) {
     if (e is DownloadException) {
-      return 'تعذّر تنزيل محرك التعرّف (~20MB، في أول استخدام فقط). تأكّد من '
-          'اتصالك بالإنترنت وحاول مرة أخرى.\n${e.message}';
+      return context.tr('analysis.downloadError', {'e': e.message});
     }
     if (e is SocketException || e is HttpException) {
-      return 'لا يوجد اتصال بالإنترنت. يحتاج محرك التعرّف إلى التنزيل مرة واحدة فقط (~20MB)، '
-          'ثم يعمل بعدها دون إنترنت تمامًا.';
+      return context.tr('analysis.offline');
     }
-    return 'حدث خطأ: $e';
+    return context.tr('common.errorOccurred', {'e': '$e'});
   }
 
   Future<void> _pickExternalAudio() async {
@@ -165,6 +161,9 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           hasAudioTrack: v.hasAudioTrack,
           updatedAt: DateTime.now(),
           wave: wave,
+          surahs: d.surahs,
+          firstAyah: d.first,
+          lastAyah: d.last,
         ),
         analysis: r.segments,
       );
@@ -192,7 +191,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     final busy = _state == _AnalysisState.analyzing || _state == _AnalysisState.validating;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('تحليل المقطع')),
+      appBar: AppBar(title: Text(context.tr('analysis.title'))),
       body: AyahBackground(
         child: SafeArea(
           child: ListView(
@@ -211,12 +210,12 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_input.hasExternalAudio ? 'ملف تلاوة منفصل' : 'صوت التلاوة',
+                          Text(_input.hasExternalAudio ? context.tr('analysis.externalFile') : context.tr('analysis.recitationAudio'),
                               style: Theme.of(context).textTheme.titleSmall),
                           Text(
                             _input.hasExternalAudio
                                 ? _input.externalAudioPath!.split('/').last
-                                : 'من صوت الفيديو نفسه (أو أضف ملفًا منفصلًا)',
+                                : context.tr('analysis.fromVideo'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodySmall,
@@ -235,7 +234,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                               },
                       ),
                     IconButton(
-                      tooltip: _input.hasExternalAudio ? 'تغيير الملف' : 'إضافة ملف تلاوة',
+                      tooltip: _input.hasExternalAudio ? context.tr('analysis.changeFile') : context.tr('analysis.addFile'),
                       onPressed: busy ? null : _pickExternalAudio,
                       icon: Icon(_input.hasExternalAudio ? Icons.swap_horiz_rounded : Icons.add_rounded),
                     ),
@@ -267,10 +266,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             children: [
               const GoldLoader(size: 96),
               const SizedBox(height: 22),
-              Text(_stageLabel.isEmpty ? 'جارٍ التجهيز…' : _stageLabel,
+              Text(_stage == null ? context.tr('analysis.preparing') : _stage!.label(context.strings),
                   textAlign: TextAlign.center, style: tt.titleMedium),
               const SizedBox(height: 6),
-              Text(pct == null ? 'لحظات…' : '$pct٪',
+              Text(pct == null ? context.tr('analysis.moments') : context.tr('common.percent', {'p': pct}),
                   style: TextStyle(
                       fontFamily: kUiFont, fontSize: 28, fontWeight: FontWeight.w700, color: p.accentText)),
               const SizedBox(height: 14),
@@ -279,7 +278,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                 child: LinearProgressIndicator(value: _progress, minHeight: 8),
               ),
               const SizedBox(height: 16),
-              Text('يجري التعرّف على جهازك نفسه، دون أن يُرسَل الصوت إلى أي خادم.',
+              Text(context.tr('analysis.onDevice'),
                   textAlign: TextAlign.center, style: tt.bodySmall),
             ],
           ),
@@ -292,10 +291,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             children: [
               const Icon(Icons.error_outline_rounded, size: 54, color: AyahColors.danger),
               const SizedBox(height: 12),
-              Text(_errorMessage ?? 'خطأ غير معروف',
+              Text(_errorMessage ?? context.tr('analysis.unknownError'),
                   textAlign: TextAlign.center, style: tt.bodyLarge),
               const SizedBox(height: 18),
-              GoldButton(label: 'حاول مرة أخرى', icon: Icons.refresh_rounded, onPressed: _validateAndRun),
+              GoldButton(label: context.tr('common.retry'), icon: Icons.refresh_rounded, onPressed: _validateAndRun),
             ],
           ),
         );
@@ -318,10 +317,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                     child: const Icon(Icons.check_rounded, size: 38, color: AyahColors.ink),
                   ),
                   const SizedBox(height: 14),
-                  Text('وجدنا ${toArabicDigits('${refs.length}')} آية',
+                  Text(context.tr('analysis.found', {'n': refs.length}),
                       style: tt.headlineSmall),
                   const SizedBox(height: 4),
-                  Text('يمكنك تعديل أي شيء في المحرر: التوقيت، والآية، والشكل.',
+                  Text(context.tr('analysis.editHint'),
                       textAlign: TextAlign.center, style: tt.bodySmall),
                   const SizedBox(height: 16),
                   Wrap(
@@ -335,7 +334,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                   ),
                   const SizedBox(height: 22),
                   GoldButton(
-                    label: 'افتح المحرر',
+                    label: context.tr('analysis.openEditor'),
                     icon: Icons.movie_creation_rounded,
                     onPressed: _openEditor,
                   ),
@@ -346,10 +345,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                       await Clipboard.setData(ClipboardData(text: analysisReport(_input, r)));
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('نُسخ التقرير. الصقه في المحادثة.')));
+                          SnackBar(content: Text(context.tr('analysis.reportCopied'))));
                     },
                     icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('نسخ تقرير التحليل'),
+                    label: Text(context.tr('analysis.copyReport')),
                   ),
                 ],
               ),
@@ -362,7 +361,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                 child: ExpansionTile(
                   iconColor: p.accentText,
                   collapsedIconColor: p.textMuted,
-                  title: Text('تفاصيل المقاطع (${toArabicDigits('${r.segments.length}')})',
+                  title: Text(context.tr('analysis.segments', {'n': r.segments.length}),
                       style: tt.titleSmall),
                   childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
                   children: [for (final s in r.segments) _SegmentTile(segment: s)],
@@ -384,9 +383,9 @@ class _VideoInfoCard extends StatelessWidget {
     final p = AyahPalette.of(context);
     final v = input.videoInfo;
     final orientationLabel = switch (v.orientation) {
-      VideoOrientation.portrait => 'عمودي',
-      VideoOrientation.landscape => 'أفقي',
-      VideoOrientation.square => 'مربع',
+      VideoOrientation.portrait => context.tr('video.portrait'),
+      VideoOrientation.landscape => context.tr('video.landscape'),
+      VideoOrientation.square => context.tr('video.square'),
     };
     Widget chip(IconData i, String t) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -433,10 +432,10 @@ class _VideoInfoCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               chip(Icons.aspect_ratio_rounded, '${v.rotatedWidth}×${v.rotatedHeight} • $orientationLabel'),
-              chip(Icons.timer_outlined, '${v.durationSeconds.toStringAsFixed(1)} ث'),
+              chip(Icons.timer_outlined, context.tr('video.seconds', {'s': v.durationSeconds.toStringAsFixed(1)})),
               if (v.fps > 0) chip(Icons.speed_rounded, '${v.fps.toStringAsFixed(0)}fps'),
               chip(v.hasAudioTrack ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                  v.hasAudioTrack ? 'يحتوي على صوت' : 'بدون صوت'),
+                  v.hasAudioTrack ? context.tr('video.hasAudio') : context.tr('video.noAudio')),
             ],
           ),
         ],
@@ -450,23 +449,23 @@ class _VideoInfoCard extends StatelessWidget {
 String analysisReport(ProjectInput input, PipelineResult r) {
   final v = input.videoInfo;
   final b = StringBuffer()
-    ..writeln('آية ستوديو – تقرير التحليل')
-    ..writeln('الملف: ${input.videoPath.split('/').last} • '
+    ..writeln('آية ستوديو – تقرير التحليل') // l10n-ignore
+    ..writeln('الملف: ${input.videoPath.split('/').last} • ' // l10n-ignore
         '${v.rotatedWidth}×${v.rotatedHeight} • '
         '${v.durationSeconds.toStringAsFixed(1)}s'
-        '${input.useExternalAudio && input.externalAudioPath != null ? ' • تلاوة منفصلة: ${input.externalAudioPath!.split('/').last}' : ''}')
-    ..writeln('الآيات: ${r.ayahRefs.join('، ')}')
-    ..writeln('الوقت (ms): ${r.timings.entries.map((e) => '${e.key} ${e.value}').join('، ')}')
+        '${input.useExternalAudio && input.externalAudioPath != null ? ' • تلاوة منفصلة: ${input.externalAudioPath!.split('/').last}' : ''}') // l10n-ignore
+    ..writeln('الآيات: ${r.ayahRefs.join('، ')}') // l10n-ignore
+    ..writeln('الوقت (ms): ${r.timings.entries.map((e) => '${e.key} ${e.value}').join('، ')}') // l10n-ignore
     ..writeln()
-    ..writeln('— المقاطع —');
+    ..writeln('— المقاطع —'); // l10n-ignore
   for (final s in r.segments) {
     b.writeln(s.describe());
-    if (s.text.isNotEmpty) b.writeln('  النص: ${s.text}');
-    if (s.asrText.isNotEmpty) b.writeln('  التعرف: ${s.asrText}');
+    if (s.text.isNotEmpty) b.writeln('  النص: ${s.text}'); // l10n-ignore
+    if (s.asrText.isNotEmpty) b.writeln('  التعرف: ${s.asrText}'); // l10n-ignore
   }
   b
     ..writeln()
-    ..writeln('— ناتج التعرف الخام (${r.transcript.segments.length} مقطع) —');
+    ..writeln('— ناتج التعرف الخام (${r.transcript.segments.length} مقطع) —'); // l10n-ignore
   for (final a in r.transcript.segments) {
     b.writeln('[${a.start.toStringAsFixed(2)}–${a.end.toStringAsFixed(2)}s] ${a.text.trim()}');
   }
@@ -506,11 +505,13 @@ class _SegmentTile extends StatelessWidget {
             ],
             if (!hidden && segment.tafsir.isNotEmpty) ...[
               const SizedBox(height: 2),
+              // التفسير عربي: RTL دائمًا مهما كانت لغة الواجهة.
               Text(segment.tafsir,
+                  textDirection: TextDirection.rtl,
                   style: TextStyle(fontFamily: 'Amiri', fontSize: 14, color: p.textMuted)),
             ],
             if (hidden && segment.asrText.isNotEmpty)
-              Text('التعرف: ${segment.asrText}',
+              Text(context.tr('analysis.asr', {'t': segment.asrText}),
                   style: Theme.of(context).textTheme.bodySmall, textDirection: TextDirection.rtl),
           ],
         ),

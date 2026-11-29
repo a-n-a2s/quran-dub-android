@@ -109,7 +109,7 @@ class ExportService : Service() {
                 val path = intent.getStringExtra(EXTRA_PLAN)
                 reqId = path?.let { File(it).parentFile?.name }
                 CrashLog.trace(this, "service:startForeground sdk=${Build.VERSION.SDK_INT}")
-                val fgError = goForeground("تجهيز…", 0, true)
+                val fgError = goForeground(UiText.t("preparing", "جارٍ التجهيز…"), 0, true)
                 if (fgError != null) {
                     Log.e(TAG, "startForeground failed: $fgError")
                     fail("foreground", fgError)
@@ -354,11 +354,11 @@ class ExportService : Service() {
                 if (pct != lastPercent) {
                     lastPercent = pct
                     status("encoding", pct / 100.0)
-                    updateNotification("$pct٪", pct, false)
+                    updateNotification(UiText.t("percent", "{t}٪", "$pct"), pct, false)
                 }
             } else if (state == Transformer.PROGRESS_STATE_UNAVAILABLE && lastPercent < 0) {
                 lastPercent = 0
-                updateNotification("جارٍ التصدير…", 0, true)
+                updateNotification(UiText.t("exporting", "جارٍ التصدير…"), 0, true)
             }
             main.postDelayed(this, 500)
         }
@@ -414,7 +414,7 @@ class ExportService : Service() {
             "overlayImagesLoaded" to (overlay?.loadedCount ?: 0),
         )
         status("saving", 0.0, base)
-        updateNotification("الحفظ في المعرض…", 100, true)
+        updateNotification(UiText.t("saving", "الحفظ في المعرض…"), 100, true)
         io.execute {
             var extra: Map<String, Any?> = mapOf("savedToGallery" to false)
             var uri: Uri? = null
@@ -476,13 +476,13 @@ class ExportService : Service() {
     }
 
     private fun errorMessage(kind: String) = when (kind) {
-        "noSpace" -> "المساحة على الجهاز لا تكفي."
-        "encoderUnsupported" -> "الجهاز لا يدعم ترميز فيديو بهذه الأبعاد."
-        "decoderUnsupported" -> "تعذّرت قراءة صيغة الفيديو الأصلي."
-        "inputMissing" -> "ملف الفيديو الأصلي غير موجود."
-        "timeout" -> "أوقف نظام أندرويد التصدير لأنه استغرق وقتًا طويلًا في الخلفية."
-        "foreground" -> "رفض نظام أندرويد تشغيل خدمة التصدير. افتح التطبيق وانسخ تقرير التصدير."
-        else -> "حدث خطأ في التصدير. افتح التطبيق لمعرفة التفاصيل."
+        "noSpace" -> UiText.t("err.noSpace", "المساحة على الجهاز لا تكفي.")
+        "encoderUnsupported" -> UiText.t("err.encoder", "الجهاز لا يدعم ترميز فيديو بهذه الأبعاد.")
+        "decoderUnsupported" -> UiText.t("err.decoder", "تعذّرت قراءة صيغة الفيديو الأصلي.")
+        "inputMissing" -> UiText.t("err.input", "ملف الفيديو الأصلي غير موجود.")
+        "timeout" -> UiText.t("err.timeout", "أوقف نظام أندرويد التصدير لأنه استغرق وقتًا طويلًا في الخلفية.")
+        "foreground" -> UiText.t("err.foreground", "رفض نظام أندرويد تشغيل خدمة التصدير. افتح التطبيق وانسخ تقرير التصدير.")
+        else -> UiText.t("err.unknown", "حدث خطأ في التصدير. افتح التطبيق لمعرفة التفاصيل.")
     }
 
     /** صور النص وملف الخطة (بمجلد التصدير) ما عاد إلهم لزوم. */

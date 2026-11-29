@@ -1,6 +1,7 @@
 // لقطات للواجهة الجديدة (للمراجعة البصرية، مش مقارنة golden): بترسم الشاشات
 // بالخطوط الحقيقية وبتحفظها PNG بـ build/ui_preview (بترتفع كـ artifact بالـ CI).
 // الهدف: نشوف الشكل بدون جهاز. الاختبار بينجح طالما الرسم ما فيه أخطاء.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -8,12 +9,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_dub/l10n/strings.dart';
+import 'package:quran_dub/overlay/overlay_translation.dart';
+import 'package:quran_dub/translations/translation_repository.dart';
+import 'package:quran_dub/ui/language_picker.dart';
 import 'package:quran_dub/editor/waveform.dart';
 import 'package:quran_dub/mushaf/mushaf_bookmarks.dart';
 import 'package:quran_dub/mushaf/mushaf_data.dart';
 import 'package:quran_dub/mushaf/mushaf_repository.dart';
 import 'package:quran_dub/overlay/overlay_frame.dart';
+import 'package:quran_dub/overlay/overlay_layout.dart';
 import 'package:quran_dub/overlay/overlay_style.dart';
 import 'package:quran_dub/overlay/overlay_timeline.dart';
 import 'package:quran_dub/pipeline/recitation_segment.dart';
@@ -76,15 +83,39 @@ Future<void> _settle(WidgetTester t) async {
   }
 }
 
+/// نفس إعداد التطبيق الحقيقي (يوم 12): اللغة من [AppSettings.lang] والاتجاه منها.
 Widget _app(Widget home, {bool dark = true}) => RepaintBoundary(
       key: _key,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAyahTheme(dark: dark),
-        builder: (c, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
-        home: home,
+      child: ValueListenableBuilder<AppLang?>(
+        valueListenable: AppSettings.lang,
+        builder: (_, l, __) {
+          final lang = l ?? AppLang.ar;
+          AppStrings.current = AppStrings(lang);
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildAyahTheme(dark: dark),
+            locale: lang.locale,
+            supportedLocales: [for (final x in AppLang.values) x.locale],
+            localizationsDelegates: const [
+              AppStringsDelegate(),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: home,
+          );
+        },
       ),
     );
+
+/// ملف ترجمة من الأصول مباشرة (بدون rootBundle/compute في الاختبار).
+TranslationData _trData(String key) {
+  final src = TranslationCatalog.all.firstWhere((s) => s.key == key);
+  final j = jsonDecode(utf8.decode(gzip.decode(File(src.asset).readAsBytesSync()))) as Map<String, dynamic>;
+  final fn = <int, String>{};
+  (j['fn'] as Map).forEach((k, v) => fn[int.parse('$k')] = v as String);
+  return TranslationData(src, [for (final t in j['t'] as List) t as String], fn);
+}
 
 RecitationSegment _a(int s, int a, double t0, double t1, String text,
         {bool review = false, int part = 1, int parts = 1}) =>
@@ -385,7 +416,8 @@ void main() {
     AppSettings.profile.value = UserProfile.create(name: 'أنس', age: 27);
     await t.pumpWidget(_app(const HomeShell()));
     await _settle(t);
-    await t.tap(find.text('مصحفي'));
+    // "مصحفي" موجودة كمان كخيار بالرئيسية (يوم 12): الكبسة بالشريط السفلي هي الأخيرة.
+    await t.tap(find.text('مصحفي').last);
     await _settle(t);
     await _settle(t);
     await _shot(t, '08_mushaf_index');
@@ -451,5 +483,121 @@ void main() {
     )));
     await _settle(t);
     await _shot(t, '13_mushaf_ayah_sheet');
+  });
+
+  // ---------------- يوم 12: لغات الواجهة والترجمة ----------------
+  testWidgets('الرئيسية بالإنجليزي (LTR) فيها الخياران والفواصل', (t) async {
+    await phone(t);
+    final dir = await t.runAsync(() => Directory.systemTemp.createTemp('ui_prev_en'));
+    AppSettings.storeForTest = RecentProjectsStore(dir!);
+    AppSettings.profile.value = UserProfile.create(name: 'Anas', age: 27);
+    AppSettings.lang.value = AppLang.en;
+    addTearDown(() => AppSettings.lang.value = null);
+    await t.pumpWidget(_app(const HomeShell()));
+    await t.runAsync(() async {
+      final ctx = _key.currentContext!;
+      await precacheImage(const AssetImage('assets/branding/logo_mark.png'), ctx);
+      await precacheImage(const AssetImage('assets/branding/logo_wave.png'), ctx);
+    });
+    await _settle(t);
+    expect(find.text('Automatic transcription of Quran verses'), findsOneWidget);
+    expect(find.text('Recent Quran projects'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-mushaf-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-divider-2')), findsOneWidget);
+    expect(Directionality.of(t.element(find.text('Home'))), TextDirection.ltr);
+    // "النسخ التلقائي" أكبر قليلًا من "مصحفي".
+    final mushafH = t.getSize(find.byKey(const ValueKey('home-mushaf-card'))).height;
+    final autoH = t.getSize(find.byKey(const ValueKey('home-auto-card'))).height;
+    expect(autoH, greaterThan(mushafH));
+    await _shot(t, '14_home_en_ltr');
+  });
+
+  testWidgets('الترحيب: كبسة Language ← لوحة اللغات ← Bahasa Melayu', (t) async {
+    await phone(t);
+    AppSettings.lang.value = null;
+    addTearDown(() => AppSettings.lang.value = null);
+    await t.pumpWidget(_app(const OnboardingScreen(animateLanguageButton: false)));
+    await precacheLogo(t);
+    await _settle(t);
+    await t.pump(const Duration(milliseconds: 1500));
+    expect(find.byKey(const ValueKey('language-button')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('language-button')));
+    await t.pump(const Duration(milliseconds: 600));
+    await _settle(t);
+    for (final l in AppLang.values) {
+      expect(find.text(l.nativeName), findsWidgets);
+    }
+    await _shot(t, '15_language_sheet');
+    await t.tap(find.byKey(const ValueKey('language-ms')));
+    await t.pump(const Duration(milliseconds: 700));
+    await _settle(t);
+    expect(AppSettings.lang.value, AppLang.ms);
+    expect(find.text('Selamat datang'), findsOneWidget);
+    expect(find.text('Mari mulakan'), findsOneWidget);
+    await _shot(t, '16_onboarding_ms');
+  });
+
+  testWidgets('الترجمة فوق الفيديو: آية + ترجمة + تفسير مترجم + اسم سورة لاتيني', (t) async {
+    await phone(t);
+    final en = _trData('english_saheeh'), tf = _trData('english_mokhtasar');
+    final seg = _a(2, 255, 0, 9, 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ');
+    final timeline = OverlayTimeline.build([seg], videoDuration: 10);
+    final layout = const OverlayStyle().layout
+        .update(OverlayElement.translation, (p) => p.copyWith(enabled: true))
+        .update(OverlayElement.surahRef, (p) => p.copyWith(enabled: true));
+    await t.pumpWidget(_app(Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(
+        child: FittedBox(
+          child: Container(
+            width: 1080,
+            height: 1920,
+            color: const Color(0xFF34506A),
+            child: AyahOverlayFrame(
+              videoWidth: 1080,
+              videoHeight: 1920,
+              cue: timeline.cueAt(2),
+              style: OverlayStyle(
+                shadowStrength: 0.7,
+                layout: layout,
+                translation: const OverlayTranslation(
+                    ayah: 'en', tafsir: 'en', tafsirMode: TafsirTranslationMode.both, surahRef: 'en'),
+              ),
+              translations: OverlayTranslationTexts(
+                ayah: {'en': en.texts},
+                tafsir: {'en': tf.texts},
+                surahNames: const {'en': {2: 'Al-Baqarah'}},
+              ),
+            ),
+          ),
+        ),
+      ),
+    )));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('overlay-translation')), findsOneWidget);
+    expect(find.text('Al-Baqarah • Verse 255'), findsOneWidget);
+    await _shot(t, '17_overlay_translation');
+  });
+
+  testWidgets('مصحفي: لوحة الآية والترجمة مفتوحة (English)', (t) async {
+    await phone(t);
+    final idx = await loadMushaf(t);
+    TranslationRepository.instance.putForTest(_trData('english_saheeh'));
+    TranslationRepository.instance.putForTest(_trData('english_mokhtasar'));
+    AppSettings.mushafTranslationLang.value = 'en';
+    final a = idx.page(42).ayahs.firstWhere((x) => x.ayah == 255);
+    await t.pumpWidget(_app(Scaffold(
+      body: Align(
+        alignment: Alignment.bottomCenter,
+        child: Material(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: AyahActionsPanel(index: idx, ayah: a, openTranslation: true),
+        ),
+      ),
+    )));
+    await _settle(t);
+    await _settle(t);
+    expect(find.byKey(const ValueKey('mushaf-tr-text')), findsOneWidget);
+    await _shot(t, '18_mushaf_translation');
   });
 }

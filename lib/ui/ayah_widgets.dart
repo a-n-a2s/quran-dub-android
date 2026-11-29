@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
+import '../l10n/strings.dart';
 
 /// الشعار (موجة صوت ذهبية + "آية") من `assets/branding/logo_mark.png`.
 class AyahLogo extends StatelessWidget {
@@ -447,7 +448,7 @@ class ThemeModeToggle extends StatelessWidget {
         );
     return Semantics(
       button: true,
-      label: dark ? 'الوضع الليلي' : 'الوضع النهاري',
+      label: trNow(dark ? 'ui.darkMode' : 'ui.lightMode'),
       child: GestureDetector(
         onTap: () {
           HapticFeedback.selectionClick();
@@ -560,5 +561,6 @@ class _LoaderPainter extends CustomPainter {
 Future<T?> showAyahDialog<T>(BuildContext context, WidgetBuilder builder) =>
     showDialog<T>(
       context: context,
-      builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: builder(ctx)),
+      // الاتجاه من لغة الواجهة (يوم 12).
+      builder: builder,
     );

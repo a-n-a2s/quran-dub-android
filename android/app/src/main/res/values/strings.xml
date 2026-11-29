@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- اسم التطبيق تحت الأيقونة حسب لغة الجهاز (يوم 12). -->
+<resources>
+    <string name="app_name">آية ستوديو</string>
+</resources>

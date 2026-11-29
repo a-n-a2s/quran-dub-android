@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../platform/video_exporter.dart';
+import '../l10n/strings.dart';
 
 /// بيعرض تقرير آخر انهيار/خروج غير طبيعي (لو في) مع زر نسخ وإخفاء.
 /// تشخيص بعد بلاغ التصدير (يوم 8)؛ بيضل مفيد لحد التجارب النهائية.
@@ -35,8 +36,8 @@ class _CrashReportBannerState extends State<CrashReportBanner> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('أُغلق التطبيق فجأةً في المرة السابقة',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(context.tr('crash.title'),
+                style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 160),
@@ -53,9 +54,9 @@ class _CrashReportBannerState extends State<CrashReportBanner> {
                   await Clipboard.setData(ClipboardData(text: r));
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('نُسخ التقرير')));
+                      SnackBar(content: Text(context.tr('crash.copied'))));
                 },
-                child: const Text('نسخ التقرير'),
+                child: Text(context.tr('crash.copy')),
               ),
               const SizedBox(width: 8),
               TextButton(
@@ -63,7 +64,7 @@ class _CrashReportBannerState extends State<CrashReportBanner> {
                   await VideoExporter.clearCrashReport();
                   if (mounted) setState(() => _report = null);
                 },
-                child: const Text('إخفاء'),
+                child: Text(context.tr('crash.hide')),
               ),
             ]),
           ],

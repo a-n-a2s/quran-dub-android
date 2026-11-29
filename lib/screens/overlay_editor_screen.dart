@@ -40,6 +40,11 @@ import 'widgets/editor_timeline.dart';
 import 'widgets/trim_bar.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
+import '../l10n/strings.dart';
+import '../l10n/overlay_labels.dart';
+import '../l10n/surah_names.dart';
+import '../overlay/overlay_translation.dart';
+import '../translations/translation_repository.dart';
 
 // المحرر بالتصميم الجديد (طلب أنس 2026-11-28): زي CapCut — المعاينة فوق، تحتها
 // سطر التشغيل (الوقت، تشغيل، تراجع/إعادة)، الخط الزمني بسهم ثابت بالنص، وشريط
@@ -59,20 +64,24 @@ ThemeData _editorTheme() {
 
 /// أدوات المحرر (كل وحدة بتفتح لوحة مكان الخط الزمني).
 enum _Tool {
-  elements('العناصر', Icons.layers_rounded),
-  fonts('الخطوط والأحجام', Icons.text_fields_rounded),
-  colors('الألوان والظل', Icons.palette_rounded),
-  templates('القوالب', Icons.auto_awesome_mosaic_rounded),
-  details('تفاصيل الآية', Icons.tune_rounded),
-  split('تقسيم الآية', Icons.call_split_rounded),
+  elements(Icons.layers_rounded),
+  // يوم 12 (طلب أنس): الخطوط والأحجام أداتان منفصلتان.
+  fonts(Icons.text_fields_rounded),
+  sizes(Icons.format_size_rounded),
+  colors(Icons.palette_rounded),
+  templates(Icons.auto_awesome_mosaic_rounded),
+  details(Icons.tune_rounded),
+  split(Icons.call_split_rounded),
   // يوم 11: أدوات الفيديو.
-  trim('القص', Icons.content_cut_rounded),
-  audio('الصوت', Icons.volume_up_rounded),
-  darken('التغميق', Icons.brightness_6_rounded);
+  trim(Icons.content_cut_rounded),
+  audio(Icons.volume_up_rounded),
+  darken(Icons.brightness_6_rounded);
 
-  final String label;
   final IconData icon;
-  const _Tool(this.label, this.icon);
+  const _Tool(this.icon);
+
+  /// الاسم بلغة الواجهة (مفاتيح `tool.*`).
+  String label(BuildContext c) => c.tr('tool.$name');
 }
 
 /// لقطة للتراجع/الإعادة: المقاطع + الشكل.
@@ -222,6 +231,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   final ValueNotifier<int?> _segIdx = ValueNotifier(null);
 
   final TextEditingController _reciterCtl = TextEditingController();
+  final TextEditingController _reciterLatinCtl = TextEditingController();
 
   double get _wallSeconds => _wall.elapsedMicroseconds / 1e6;
   int get _w => widget.input.videoInfo.rotatedWidth;
@@ -292,7 +302,18 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         setState(() {
           _segments = saved.segments;
           _style = _style.copyWith(
-              segmentScales: saved.segmentScales, segmentStyles: saved.segmentStyles);
+              segmentScales: saved.segmentScales,
+              segmentStyles: saved.segmentStyles,
+              translation: saved.translation,
+              reciterName: saved.reciterName,
+              reciterNameLatin: saved.reciterNameLatin);
+          if (saved.translation?.ayah != null) {
+            _style = _style.copyWith(
+                layout: _style.layout
+                    .update(OverlayElement.translation, (p) => p.copyWith(enabled: true)));
+          }
+          if (saved.reciterName != null) _reciterCtl.text = saved.reciterName!;
+          if (saved.reciterNameLatin != null) _reciterLatinCtl.text = saved.reciterNameLatin!;
           if (saved.tools != null) _tools = saved.tools!;
           _hasEdits = true;
           _rebuildTimeline();
@@ -315,7 +336,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               base: _baseSignature,
               segmentScales: _style.segmentScales,
               segmentStyles: _style.segmentStyles,
-              tools: _tools)
+              tools: _tools,
+              translation: _style.translation,
+              reciterName: _style.reciterName,
+              reciterNameLatin: _style.reciterNameLatin)
           .catchError((_) {});
     }
 
@@ -378,7 +402,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     setState(() {
       _style = _style.copyWith(color: pick);
       _colorNote = pick == OverlayTextColor.black
-          ? 'الخلفية فاتحة، فاخترنا نصًا أسود (يمكنك تغييره).'
+          ? context.tr('ed.lightBg')
           : null;
     });
   }
@@ -400,7 +424,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       setState(() => _ready = true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'تعذّر فتح الفيديو للمعاينة: $e');
+      setState(() => _error = context.tr('ed.previewError', {'e': '$e'}));
     }
   }
 
@@ -585,6 +609,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           style: _style,
           surahNames: _surahNames,
           tools: _tools,
+          translations: _trTexts,
         ),
       ),
     ));
@@ -598,7 +623,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           ?.save(_segments, base: _baseSignature,
               segmentScales: _style.segmentScales,
               segmentStyles: _style.segmentStyles,
-              tools: _tools)
+              tools: _tools,
+              translation: _style.translation,
+              reciterName: _style.reciterName,
+              reciterNameLatin: _style.reciterNameLatin)
           .catchError((_) {});
     }
     _seekTimer?.cancel();
@@ -615,6 +643,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _guides.dispose();
     _segIdx.dispose();
     _reciterCtl.dispose();
+    _reciterLatinCtl.dispose();
     super.dispose();
   }
 
@@ -781,12 +810,12 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        chip('هذه الآية فقط', !_applyToAll, () => setState(() => _applyToAll = false)),
+        chip(context.tr('ed.thisAyahOnly'), !_applyToAll, () => setState(() => _applyToAll = false)),
         const SizedBox(width: 6),
-        chip('كل الآيات', _applyToAll, () => setState(() => _applyToAll = true)),
+        chip(context.tr('ed.allAyahs'), _applyToAll, () => setState(() => _applyToAll = true)),
         if (own && !_applyToAll) ...[
           const SizedBox(width: 6),
-          chip('أعِدها إلى الشكل العام', false, _resetAyahStyle),
+          chip(context.tr('ed.resetToGeneral'), false, _resetAyahStyle),
         ],
       ],
     );
@@ -1006,7 +1035,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         ? (s.surah!, s.ayah!)
         : parseRef(s.suggestedRef);
     final picked = await showAyahPicker(context,
-        initial: initial, title: s.isAyah ? 'تغيير الآية' : 'ما الآية في هذا المقطع؟');
+        initial: initial, title: s.isAyah ? context.tr('ed.changeAyah') : context.tr('ed.whichAyah'));
     if (picked == null || !mounted) return;
     final text = await _text();
     if (!mounted || index >= _segments.length) return;
@@ -1077,29 +1106,25 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         nextFreeRange(ranges,
             afterSeconds: 0, duration: _duration, length: minSegmentSeconds * 2);
     if (free == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('لا يوجد وقت فارغ في الفيديو. صغّر مقطعًا أو احذفه أولًا.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('ed.noFreeTime'))));
       return;
     }
     final kind = await showDialog<String>(
       context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: SimpleDialog(
-          title: Text('إضافة مقطع من ${formatClock(free.$1)} إلى ${formatClock(free.$2)}'),
-          children: [
-            SimpleDialogOption(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-              onPressed: () => Navigator.pop(ctx, 'ayah'),
-              child: const Text('آية', style: TextStyle(fontSize: 16)),
-            ),
-            SimpleDialogOption(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-              onPressed: () => Navigator.pop(ctx, 'text'),
-              child: const Text('نص خاص (مقدمة، دعاء…)', style: TextStyle(fontSize: 16)),
-            ),
-          ],
-        ),
+      builder: (ctx) => SimpleDialog(
+        title: Text(ctx.tr('ed.addSegmentRange', {'a': formatClock(free.$1), 'b': formatClock(free.$2)})),
+        children: [
+          SimpleDialogOption(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            onPressed: () => Navigator.pop(ctx, 'ayah'),
+            child: Text(ctx.tr('ed.kindAyah'), style: const TextStyle(fontSize: 16)),
+          ),
+          SimpleDialogOption(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            onPressed: () => Navigator.pop(ctx, 'text'),
+            child: Text(ctx.tr('ed.kindText'), style: const TextStyle(fontSize: 16)),
+          ),
+        ],
       ),
     );
     if (kind == null || !mounted) return;
@@ -1109,7 +1134,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           orElse: () => const RecitationSegment(start: 0, end: 0, kind: SegmentKind.nonQuran, confidence: 0));
       final picked = await showAyahPicker(context,
           initial: last.surah == null ? null : (last.surah!, (last.ayah ?? 0) + 1),
-          title: 'آية المقطع الجديد');
+          title: context.tr('ed.newSegmentAyah'));
       if (picked == null || !mounted) return;
       final text = await _text();
       seg = buildWholeAyahSegment(
@@ -1128,16 +1153,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   Future<void> _resetEdits() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Text('العودة إلى التحليل الأصلي؟'),
-          content: const Text('ستُحذَف كل تعديلات التوقيت والآيات والنصوص في هذا المشروع.'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('رجوع')),
-          ],
-        ),
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('ed.resetTitle')),
+        content: Text(ctx.tr('ed.resetBody')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('common.cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('ed.back'))),
+        ],
       ),
     );
     if (ok != true || !mounted) return;
@@ -1159,22 +1181,20 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
 
   @override
   Widget build(BuildContext context) {
+    // الاتجاه من لغة الواجهة (يوم 12)؛ الخط الزمني LTR دائمًا، والنص القرآني RTL.
     return Theme(
       data: _editorTheme(),
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light.copyWith(
-              systemNavigationBarColor: _panelBg, statusBarColor: Colors.transparent),
-          child: Scaffold(
-            backgroundColor: _editorBg,
-            body: SafeArea(
-              child: _error != null
-                  ? _errorView()
-                  : !_ready
-                      ? const Center(child: GoldLoader(size: 70))
-                      : _buildBody(),
-            ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(
+            systemNavigationBarColor: _panelBg, statusBarColor: Colors.transparent),
+        child: Scaffold(
+          backgroundColor: _editorBg,
+          body: SafeArea(
+            child: _error != null
+                ? _errorView()
+                : !_ready
+                    ? const Center(child: GoldLoader(size: 70))
+                    : _buildBody(),
           ),
         ),
       ),
@@ -1203,7 +1223,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       child: Row(
         children: [
           IconButton(
-            tooltip: 'رجوع',
+            tooltip: context.tr('ed.back'),
             onPressed: () => Navigator.of(context).maybePop(),
             icon: const Icon(Icons.close_rounded, size: 28, color: Colors.white),
           ),
@@ -1223,7 +1243,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
             child: GoldButton(
-              label: 'تصدير',
+              label: context.tr('ed.export'),
               icon: Icons.file_upload_outlined,
               height: 38,
               fontSize: 15,
@@ -1340,17 +1360,21 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   OverlayCue? _overlayCue;
   OverlayStyle? _overlayStyle;
   Map<int, String>? _overlayNames;
+  OverlayTranslationTexts? _overlayTr;
 
   Widget _overlayFor(OverlayCue? cue) {
+    _ensureTranslations();
     if (_overlayCache != null &&
         identical(cue, _overlayCue) &&
         identical(_style, _overlayStyle) &&
-        identical(_surahNames, _overlayNames)) {
+        identical(_surahNames, _overlayNames) &&
+        identical(_trTexts, _overlayTr)) {
       return _overlayCache!;
     }
     _overlayCue = cue;
     _overlayStyle = _style;
     _overlayNames = _surahNames;
+    _overlayTr = _trTexts;
     return _overlayCache = AyahOverlayFrame(
       videoWidth: _w,
       videoHeight: _h,
@@ -1358,6 +1382,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       style: _style,
       surahName: _surahLookup,
       elementKeys: _keys,
+      translations: _trTexts,
     );
   }
 
@@ -1406,14 +1431,14 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             ),
             const Spacer(),
             IconButton(
-              tooltip: 'تراجع',
+              tooltip: context.tr('ed.undo'),
               onPressed: _undo.isEmpty ? null : _doUndo,
               icon: const Icon(Icons.undo_rounded),
               color: Colors.white,
               disabledColor: Colors.white24,
             ),
             IconButton(
-              tooltip: 'إعادة',
+              tooltip: context.tr('ed.redo'),
               onPressed: _redo.isEmpty ? null : _doRedo,
               icon: const Icon(Icons.redo_rounded),
               color: Colors.white,
@@ -1499,69 +1524,73 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       items.addAll([
         _ToolButton(
           icon: Icons.chevron_right_rounded,
-          label: 'رجوع',
+          label: context.tr('ed.back'),
           onTap: () => _selectSegment(null),
           dim: true,
         ),
-        _ToolButton(icon: Icons.swap_horiz_rounded, label: 'تغيير الآية', onTap: () => _changeAyahFlow(sel)),
+        _ToolButton(icon: Icons.swap_horiz_rounded, label: context.tr('ed.changeAyah'), onTap: () => _changeAyahFlow(sel)),
         if (s.isAyah)
-          _ToolButton(icon: Icons.call_split_rounded, label: 'تقسيم', onTap: _openSplit),
-        _ToolButton(icon: Icons.tune_rounded, label: 'التوقيت', onTap: () => _openTool(_Tool.details)),
+          _ToolButton(icon: Icons.call_split_rounded, label: context.tr('ed.split'), onTap: _openSplit),
+        _ToolButton(icon: Icons.tune_rounded, label: context.tr('ed.timing'), onTap: () => _openTool(_Tool.details)),
         if (s.isVisible) ...[
-          _ToolButton(icon: _Tool.fonts.icon, label: 'خطها وحجمها', onTap: () => _openTool(_Tool.fonts)),
-          _ToolButton(icon: _Tool.colors.icon, label: 'ألوانها', onTap: () => _openTool(_Tool.colors)),
-          _ToolButton(icon: _Tool.elements.icon, label: 'عناصرها', onTap: () => _openTool(_Tool.elements)),
-          _ToolButton(icon: _Tool.templates.icon, label: 'قالب لها', onTap: () => _openTool(_Tool.templates)),
+          // يوم 12 (طلب أنس): "خطها" و"حجمها" كبستان منفصلتان.
+          _ToolButton(icon: _Tool.fonts.icon, label: context.tr('ed.itsFont'), onTap: () => _openTool(_Tool.fonts)),
+          _ToolButton(icon: _Tool.sizes.icon, label: context.tr('ed.itsSize'), onTap: () => _openTool(_Tool.sizes)),
+          _ToolButton(icon: _Tool.colors.icon, label: context.tr('ed.itsColors'), onTap: () => _openTool(_Tool.colors)),
+          _ToolButton(icon: _Tool.elements.icon, label: context.tr('ed.itsElements'), onTap: () => _openTool(_Tool.elements)),
+          _ToolButton(icon: _Tool.templates.icon, label: context.tr('ed.itsTemplate'), onTap: () => _openTool(_Tool.templates)),
           if (_style.segmentStyles.containsKey(sel))
             _ToolButton(
                 icon: Icons.format_color_reset_rounded,
-                label: 'شكل عام',
+                label: context.tr('ed.generalStyle'),
                 dim: true,
                 onTap: _resetAyahStyle),
         ],
-        _ToolButton(icon: Icons.play_circle_outline_rounded, label: 'تشغيلها', onTap: () => _playSegment(sel)),
+        _ToolButton(icon: Icons.play_circle_outline_rounded, label: context.tr('ed.playIt'), onTap: () => _playSegment(sel)),
         if (s.needsReview || s.inferred)
           _ToolButton(
               icon: Icons.check_circle_outline_rounded,
-              label: 'صحيح ✓',
+              label: context.tr('ed.correct'),
               color: AyahColors.review,
               onTap: () => _confirm(sel)),
         if (s.kind == SegmentKind.nonQuran)
-          _ToolButton(icon: Icons.edit_note_rounded, label: 'النص', onTap: () => _openTool(_Tool.details))
+          _ToolButton(icon: Icons.edit_note_rounded, label: context.tr('ed.text'), onTap: () => _openTool(_Tool.details))
         else
           _ToolButton(
-              icon: Icons.text_snippet_outlined, label: 'نص خاص', onTap: () => _convertToNonQuran(sel)),
-        _ToolButton(icon: Icons.skip_previous_rounded, label: 'السابقة', onTap: () => _step(-1)),
-        _ToolButton(icon: Icons.skip_next_rounded, label: 'التالية', onTap: () => _step(1)),
+              icon: Icons.text_snippet_outlined, label: context.tr('ed.customText'), onTap: () => _convertToNonQuran(sel)),
+        _ToolButton(icon: Icons.skip_previous_rounded, label: context.tr('ed.prev'), onTap: () => _step(-1)),
+        _ToolButton(icon: Icons.skip_next_rounded, label: context.tr('ed.next'), onTap: () => _step(1)),
         _ToolButton(
             icon: Icons.delete_outline_rounded,
-            label: 'حذف',
+            label: context.tr('ed.delete'),
             color: AyahColors.danger,
             onTap: () => _confirmDelete(sel)),
       ]);
     } else {
       final review = _reviewCount;
       items.addAll([
-        _ToolButton(icon: Icons.add_box_outlined, label: 'إضافة', onTap: _addSegmentFlow),
-        _ToolButton(icon: _Tool.elements.icon, label: 'العناصر', onTap: () => _openTool(_Tool.elements)),
-        _ToolButton(icon: _Tool.fonts.icon, label: 'الخطوط', onTap: () => _openTool(_Tool.fonts)),
-        _ToolButton(icon: _Tool.colors.icon, label: 'الألوان', onTap: () => _openTool(_Tool.colors)),
-        _ToolButton(icon: _Tool.templates.icon, label: 'القوالب', onTap: () => _openTool(_Tool.templates)),
-        _ToolButton(icon: _Tool.trim.icon, label: 'القص', onTap: () => _openTool(_Tool.trim)),
-        _ToolButton(icon: _Tool.audio.icon, label: 'الصوت', onTap: () => _openTool(_Tool.audio)),
-        _ToolButton(icon: _Tool.darken.icon, label: 'التغميق', onTap: () => _openTool(_Tool.darken)),
+        _ToolButton(icon: Icons.add_box_outlined, label: context.tr('ed.add'), onTap: _addSegmentFlow),
+        _ToolButton(icon: _Tool.elements.icon, label: context.tr('tool.elements'), onTap: () => _openTool(_Tool.elements)),
+        // يوم 12 (طلب أنس): "الخطوط" و"الأحجام" أداتان منفصلتان.
+        _ToolButton(icon: _Tool.fonts.icon, label: context.tr('tool.fonts'), onTap: () => _openTool(_Tool.fonts)),
+        _ToolButton(icon: _Tool.sizes.icon, label: context.tr('tool.sizes'), onTap: () => _openTool(_Tool.sizes)),
+        _ToolButton(icon: _Tool.colors.icon, label: context.tr('ed.colors'), onTap: () => _openTool(_Tool.colors)),
+        _ToolButton(icon: _Tool.templates.icon, label: context.tr('tool.templates'), onTap: () => _openTool(_Tool.templates)),
+        _ToolButton(icon: _Tool.trim.icon, label: context.tr('tool.trim'), onTap: () => _openTool(_Tool.trim)),
+        _ToolButton(icon: _Tool.audio.icon, label: context.tr('tool.audio'), onTap: () => _openTool(_Tool.audio)),
+        _ToolButton(icon: _Tool.darken.icon, label: context.tr('tool.darken'), onTap: () => _openTool(_Tool.darken)),
         if (review > 0)
           _ToolButton(
             icon: Icons.priority_high_rounded,
-            label: 'مراجعة',
+            label: context.tr('ed.review'),
             badge: review,
             color: AyahColors.review,
             onTap: () => _selectSegment(nextNeedingReview(_segments, after: -1), seek: true),
           ),
-        _ToolButton(icon: Icons.zoom_in_rounded, label: 'تكبير', onTap: () => _timelineKey.currentState?.zoomBy(1.6)),
-        _ToolButton(icon: Icons.zoom_out_rounded, label: 'تصغير', onTap: () => _timelineKey.currentState?.zoomBy(1 / 1.6)),
+        _ToolButton(icon: Icons.zoom_in_rounded, label: context.tr('ed.zoomIn'), onTap: () => _timelineKey.currentState?.zoomBy(1.6)),
+        _ToolButton(icon: Icons.zoom_out_rounded, label: context.tr('ed.zoomOut'), onTap: () => _timelineKey.currentState?.zoomBy(1 / 1.6)),
         if (_hasEdits)
-          _ToolButton(icon: Icons.restore_rounded, label: 'الأصل', onTap: _resetEdits, dim: true),
+          _ToolButton(icon: Icons.restore_rounded, label: context.tr('ed.original'), onTap: _resetEdits, dim: true),
       ]);
     }
     return Container(
@@ -1588,14 +1617,14 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     final ok = await showAyahDialog<bool>(
       context,
       (ctx) => AlertDialog(
-        title: const Text('حذف المقطع؟'),
-        content: const Text('يمكنك استعادته بزر التراجع.'),
+        title: Text(ctx.tr('ed.deleteTitle')),
+        content: Text(ctx.tr('ed.deleteBody')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('common.cancel'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AyahColors.danger, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(ctx.tr('ed.delete')),
           ),
         ],
       ),
@@ -1615,8 +1644,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     final sel = _selectedSegment!;
     final s = _segments[sel];
     final name = s.isAyah
-        ? '${_surahLookup(s.surah ?? 0) ?? 'سورة ${s.surah}'} • ${s.ayah ?? ''}'
-        : 'هذا المقطع';
+        ? '${_surahLookup(s.surah ?? 0) ?? context.tr('project.surahN', {'n': '${s.surah}'})} • ${s.ayah ?? ''}'
+        : context.tr('ed.thisSegment');
     final own = _style.segmentStyles.containsKey(sel);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -1628,8 +1657,9 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               segments: [
                 ButtonSegment(
                     value: false,
-                    label: Text('هذه الآية فقط ($name)', maxLines: 1, overflow: TextOverflow.ellipsis)),
-                const ButtonSegment(value: true, label: Text('كل الآيات')),
+                    label: Text(context.tr('ed.thisAyahOnlyNamed', {'name': name}),
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ButtonSegment(value: true, label: Text(context.tr('ed.allAyahs'))),
               ],
               selected: {_applyToAll},
               onSelectionChanged: (v) => setState(() => _applyToAll = v.first),
@@ -1637,7 +1667,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           ),
           if (own && !_applyToAll)
             IconButton(
-              tooltip: 'أعِدها إلى الشكل العام',
+              tooltip: context.tr('ed.resetToGeneral'),
               onPressed: _resetAyahStyle,
               icon: const Icon(Icons.format_color_reset_rounded, color: _gold),
             ),
@@ -1685,7 +1715,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   Widget _splitPanel() {
     final sel = _selectedSegment;
     if (sel == null || sel >= _segments.length || !_segments[sel].isAyah) {
-      return const _Note('اختر آية من الخط الزمني أولًا.');
+      return _Note(context.tr('ed.pickAyahFirst'));
     }
     final words = _splitWords;
     if (words.isEmpty) return const Center(child: GoldLoader());
@@ -1709,7 +1739,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           children: [
             Expanded(
               child: GoldOutlineButton(
-                label: 'الآية كاملة',
+                label: context.tr('ed.wholeAyah'),
                 icon: Icons.notes_rounded,
                 height: 44,
                 onPressed: cuts.isEmpty ? null : () => _applyCuts(const []),
@@ -1722,14 +1752,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
                 color: _gold.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: Text(parts == 1 ? 'سطر واحد' : '$parts أسطر',
+              child: Text(parts == 1 ? context.tr('ed.oneLine') : context.tr('ed.nLines', {'n': parts}),
                   style: const TextStyle(fontFamily: kUiFont, color: _gold, fontWeight: FontWeight.w700)),
             ),
           ],
         ),
         const SizedBox(height: 10),
-        const _Note('اضغط على الفاصل بين كلمتين لبدء سطر جديد من عنده (وضغطة أخرى تُزيله). '
-            'يصبح كل سطر مقطعًا مستقلًا على الخط الزمني، وتضبط وقته بالمقبضين.'),
+        _Note(context.tr('ed.splitHint')),
         const SizedBox(height: 6),
         Wrap(
           textDirection: TextDirection.rtl,
@@ -1773,7 +1802,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           ],
         ),
         const SizedBox(height: 14),
-        const Text('تقسيم سريع', style: TextStyle(fontFamily: kUiFont, color: Colors.white70)),
+        Text(context.tr('ed.quickSplit'), style: const TextStyle(fontFamily: kUiFont, color: Colors.white70)),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -1781,7 +1810,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           children: [
             for (final n in [2, 3, 4, 5, 6])
               if (n < words.length)
-                ActionChip(label: Text('كل $n كلمات'), onPressed: () => every(n)),
+                ActionChip(label: Text(context.tr('ed.everyN', {'n': n})), onPressed: () => every(n)),
           ],
         ),
       ],
@@ -1797,6 +1826,11 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         body = _elementsTab();
       case _Tool.fonts:
         body = _fontsTab();
+      case _Tool.sizes:
+        body = ValueListenableBuilder<int?>(
+          valueListenable: _segIdx,
+          builder: (_, __, ___) => _sizesSection(),
+        );
       case _Tool.colors:
         body = _colorsTab();
       case _Tool.templates:
@@ -1812,13 +1846,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       case _Tool.details:
         final sel = _selectedSegment;
         body = sel == null || sel >= _segments.length
-            ? const _Note('اختر آية من الخط الزمني أولًا.')
+            ? _Note(context.tr('ed.pickAyahFirst'))
             : SegmentDetailPanel(
                 segment: _segments[sel],
                 index: sel,
                 count: _segments.length,
                 playhead: _time,
-                surahName: (n) => _surahLookup(n) ?? 'سورة $n',
+                surahName: (n) => _surahLookup(n) ?? context.tr('project.surahN', {'n': '$n'}),
                 scales: _can ? _segmentScalesFor(sel) : const {},
                 hasOwnScales: _style.segmentScales.containsKey(sel),
                 onBounds: (a, b) => _onBounds(sel, a, b),
@@ -1852,12 +1886,12 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
                 Icon(t.icon, color: _gold, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(t.label,
+                  child: Text(t.label(context),
                       style: const TextStyle(
                           fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
                 IconButton(
-                  tooltip: 'تم',
+                  tooltip: context.tr('ed.done'),
                   onPressed: _closeTool,
                   icon: Container(
                     width: 34,
@@ -1878,9 +1912,9 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               !_isVideoTool(t))
             _scopeBar(),
           if (!_can && t != _Tool.templates && t != _Tool.details && t != _Tool.split && !_isVideoTool(t))
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: _Note('التخصيص (العناصر والخطوط والألوان) متاح في الخطط المدفوعة، وفي الخطة المجانية: القوالب الجاهزة.'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _Note(context.tr('ed.paidNote')),
             ),
           Flexible(
             child: SingleChildScrollView(
@@ -1932,7 +1966,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         controller: c,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textAlign: TextAlign.center,
-        decoration: InputDecoration(labelText: label, suffixText: 'ث', isDense: true),
+        decoration: InputDecoration(labelText: label, suffixText: context.tr('ed.secondsSuffix'), isDense: true),
         onSubmitted: (txt) {
           final v = parseSecondsInput(txt);
           if (v != null) onSubmit(v);
@@ -1947,8 +1981,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Note('اسحب المقبضين الذهبيين لتحديد بداية المقطع ونهايته. القص ليس حذفًا: '
-            'تبقى تعديلاتك على الآيات، والآيات خارج نطاق القص لا تظهر في الفيديو.'),
+        _Note(context.tr('ed.trimHint')),
         const SizedBox(height: 10),
         TrimBar(
           duration: d,
@@ -1969,8 +2002,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           spacing: 10,
           runSpacing: 10,
           children: [
-            _secondsField('البداية', s, (v) => _setTools(_tools.copyWith(trimStart: v))),
-            _secondsField('النهاية', e, (v) => _setTools(v >= d ? _tools.copyWith(clearTrimEnd: true) : _tools.copyWith(trimEnd: v))),
+            _secondsField(context.tr('ed.start'), s, (v) => _setTools(_tools.copyWith(trimStart: v))),
+            _secondsField(context.tr('ed.end'), e, (v) => _setTools(v >= d ? _tools.copyWith(clearTrimEnd: true) : _tools.copyWith(trimEnd: v))),
           ],
         ),
         const SizedBox(height: 8),
@@ -1981,21 +2014,21 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             TextButton.icon(
               onPressed: () => _setTools(_tools.copyWith(trimStart: _time.value)),
               icon: const Icon(Icons.first_page_rounded),
-              label: const Text('البداية من هنا'),
+              label: Text(context.tr('ed.startHere')),
             ),
             TextButton.icon(
               onPressed: () => _setTools(_tools.copyWith(trimEnd: _time.value)),
               icon: const Icon(Icons.last_page_rounded),
-              label: const Text('النهاية إلى هنا'),
+              label: Text(context.tr('ed.endHere')),
             ),
             TextButton.icon(
               onPressed: () => _setTools(_tools.copyWith(trimStart: 0, clearTrimEnd: true)),
               icon: const Icon(Icons.restore_rounded),
-              label: const Text('بدون قص'),
+              label: Text(context.tr('ed.noTrim')),
             ),
           ],
         ),
-        Text('مدة الفيديو الناتج: ${_clockText(e - s)}',
+        Text(context.tr('ed.outputDuration', {'t': _clockText(e - s)}),
             textAlign: TextAlign.center, style: const TextStyle(fontFamily: kUiFont, color: Colors.white70)),
       ],
     );
@@ -2011,11 +2044,11 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             Icon(icon, color: _gold),
             const SizedBox(width: 8),
             Expanded(child: Text(label, style: const TextStyle(fontFamily: kUiFont, color: Colors.white))),
-            Text(muted ? 'مكتوم' : '${(value * 100).round()}٪',
+            Text(muted ? context.tr('ed.muted') : context.tr('common.percent', {'p': (value * 100).round()}),
                 style: const TextStyle(fontFamily: kUiFont, color: Colors.white70)),
             if (onMute != null)
               IconButton(
-                tooltip: muted ? 'إلغاء الكتم' : 'كتم',
+                tooltip: muted ? context.tr('ed.unmute') : context.tr('ed.mute'),
                 onPressed: onMute,
                 icon: Icon(muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
                     color: muted ? AyahColors.danger : Colors.white),
@@ -2034,10 +2067,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!_videoHasAudio)
-          const _Note('الفيديو لا يحتوي على صوت أصلًا.')
+          _Note(context.tr('ed.videoNoAudio'))
         else
           _volumeRow(
-            'صوت المقطع الأصلي',
+            context.tr('ed.originalAudio'),
             Icons.movie_outlined,
             t.originalVolume,
             t.originalMuted,
@@ -2047,14 +2080,14 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         if (_hasExternal) ...[
           const SizedBox(height: 8),
           _volumeRow(
-            'ملف التلاوة',
+            context.tr('ed.recitationFile'),
             Icons.record_voice_over_outlined,
             t.recitationVolume,
             false,
             (v) => _setTools(t.copyWith(recitationVolume: v), save: false),
             note: t.originalGain > 0 && _videoHasAudio
-                ? 'التلاوة مدموجة مع صوت المقطع بالنسبة التي اخترتها.'
-                : 'صوت المقطع مكتوم، فتُسمَع التلاوة وحدها. ارفع صوت المقطع لدمجهما.',
+                ? context.tr('ed.mixedNote')
+                : context.tr('ed.mutedNote'),
           ),
         ],
       ],
@@ -2066,7 +2099,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Note('تغميق خفيف للفيديو كله تحت النص، لتظهر الآيات بوضوح أكبر، أما النص نفسه فلا يُغمَّق.'),
+        _Note(context.tr('ed.darkenHint')),
         Row(
           children: [
             const Icon(Icons.brightness_6_rounded, color: _gold),
@@ -2080,7 +2113,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             ),
             SizedBox(
               width: 48,
-              child: Text('${(t.darken * 100).round()}٪',
+              child: Text(context.tr('common.percent', {'p': (t.darken * 100).round()}),
                   style: const TextStyle(fontFamily: kUiFont, color: Colors.white70)),
             ),
           ],
@@ -2091,7 +2124,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           children: [
             for (final v in const [0.0, 0.15, 0.3, 0.45])
               ChoiceChip(
-                label: Text(v == 0 ? 'بدون' : '${(v * 100).round()}٪'),
+                label: Text(v == 0 ? context.tr('ed.none') : context.tr('common.percent', {'p': (v * 100).round()})),
                 selected: (t.darken - v).abs() < 0.01,
                 onSelected: (_) => _setTools(t.copyWith(darken: v)),
               ),
@@ -2105,48 +2138,50 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
 
   Widget _elementsTab() {
     final layout = _es.layout;
+    Widget elementSwitch(OverlayElement e) => SwitchListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          value: layout.isEnabled(e),
+          onChanged: _can && e.available
+              ? (v) => _setPlacement(e, (p) => p.copyWith(enabled: v))
+              : null,
+          title: Text(context.elementLabel(e)),
+          subtitle: layout[e].isDetached ? Text(context.tr('ed.customPos')) : null,
+          secondary: layout[e].isDetached && layout.isEnabled(e)
+              ? IconButton(
+                  tooltip: context.tr('ed.resetPos'),
+                  icon: const Icon(Icons.restart_alt, color: _gold),
+                  onPressed: _can
+                      ? () => _setPlacement(e, (p) => p.copyWith(clearAnchor: true))
+                      : null,
+                )
+              : null,
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Note('اسحب أي عنصر بإصبعك على الفيديو إلى مكان آخر (توقّف عند نص ظاهر). '
-            'الموضع نسبي، فيظهر التصميم نفسه في الأوضاع العمودي والأفقي والمربّع.'),
-        for (final e in OverlayElement.values) ...[
-          SwitchListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            value: layout.isEnabled(e),
-            onChanged: _can && e.available
-                ? (v) => _setPlacement(e, (p) => p.copyWith(enabled: v))
-                : null,
-            title: Text(e.label),
-            subtitle: e.available
-                ? (layout[e].isDetached ? const Text('في موضع مخصّص') : null)
-                : const Text('ستُفعَّل الترجمة لاحقًا (لم يُحدَّد المصدر والنص بعد)'),
-            secondary: layout[e].isDetached && layout.isEnabled(e)
-                ? IconButton(
-                    tooltip: 'إعادة إلى الموضع الافتراضي',
-                    icon: const Icon(Icons.restart_alt, color: _gold),
-                    onPressed: _can
-                        ? () => _setPlacement(e, (p) => p.copyWith(clearAnchor: true))
-                        : null,
-                  )
-                : null,
-          ),
-          if (e == OverlayElement.reciter && layout.isEnabled(e))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: TextField(
-                controller: _reciterCtl,
-                enabled: _can,
-                textDirection: TextDirection.rtl,
-                decoration: const InputDecoration(
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                    labelText: 'اسم القارئ (تكتبه أنت)'),
-                onChanged: (v) => setState(() => _style = _style.copyWith(reciterName: v)),
+        _Note(context.tr('ed.dragHint')),
+        if (!_canTranslate) _Note(context.tr('trn.paid')),
+        // كل عنصر، وتحته مباشرة خيار ترجمته ولغتها (طلب أنس، يوم 12).
+        for (final e in OverlayElement.values)
+          if (e != OverlayElement.translation) ...[
+            elementSwitch(e),
+            if (e == OverlayElement.reciter && layout.isEnabled(e))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: TextField(
+                  controller: _reciterCtl,
+                  enabled: _can,
+                  textDirection: TextDirection.rtl,
+                  decoration: InputDecoration(
+                      isDense: true,
+                      border: const OutlineInputBorder(),
+                      labelText: context.tr('ed.reciterField')),
+                  onChanged: (v) => setState(() => _style = _style.copyWith(reciterName: v)),
+                ),
               ),
-            ),
-        ],
+            if (layout.isEnabled(e)) _translationRow(e),
+          ],
         if (layout.detached.isNotEmpty)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -2159,11 +2194,183 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
                       })))
                   : null,
               icon: const Icon(Icons.restart_alt),
-              label: const Text('إعادة كل العناصر إلى مواضعها'),
+              label: Text(context.tr('ed.resetAllPos')),
             ),
           ),
       ],
     );
+  }
+
+  // ------------------------- الترجمة لكل عنصر (يوم 12) -------------------------
+
+  bool get _canTranslate => _can && widget.capabilities.canTranslate;
+
+  /// اللغة المقترحة أول ما يفعّل المستخدم ترجمة: لغة الواجهة لو لاتينية.
+  String get _defaultTrLang {
+    final l = context.appLang;
+    return l == AppLang.ar ? 'en' : l.code;
+  }
+
+  void _setTranslation(OverlayTranslation t) {
+    final layout = t.ayah != null
+        ? _es.layout.update(OverlayElement.translation, (p) => p.copyWith(enabled: true))
+        : _es.layout.update(OverlayElement.translation, (p) => p.copyWith(enabled: false));
+    _setStyle(_es.copyWith(translation: t, layout: layout));
+    _saveEdits();
+  }
+
+  /// أزرار اللغات (بأسمائها بلغاتها). [disabled]: لغات بلا مصدر موثوق.
+  Widget _langChips(String? selected, ValueChanged<String> onPick, {Set<String> disabled = const {}}) {
+    const names = {'en': 'English', 'id': 'Bahasa Indonesia', 'ms': 'Bahasa Melayu'};
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 8, bottom: 6),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final l in kTranslationLangs)
+            ChoiceChip(
+              key: ValueKey('tr-lang-$l'),
+              label: Text(names[l]!, textDirection: TextDirection.ltr),
+              selected: selected == l,
+              onSelected: _canTranslate && !disabled.contains(l) ? (_) => onPick(l) : null,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// خيار الترجمة تحت العنصر [e] مباشرة: تشغيل + اختيار اللغة.
+  Widget _translationRow(OverlayElement e) {
+    final t = _es.translation;
+    Widget sw(String key, bool on, ValueChanged<bool> f, {String? note}) => SwitchListTile(
+          key: ValueKey('tr-switch-${e.name}'),
+          dense: true,
+          contentPadding: const EdgeInsetsDirectional.only(start: 18),
+          secondary: const Icon(Icons.translate_rounded, color: _gold, size: 20),
+          value: on,
+          onChanged: _canTranslate ? f : null,
+          title: Text(context.tr(key), style: const TextStyle(fontSize: 13)),
+          subtitle: note == null ? null : Text(note, style: const TextStyle(fontSize: 11)),
+        );
+    switch (e) {
+      case OverlayElement.ayah:
+        final onA = t.ayah != null && _es.layout.isEnabled(OverlayElement.translation);
+        final src = onA ? TranslationCatalog.ayahFor(t.ayah!) : null;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          sw('trn.ayah', onA,
+              (v) => _setTranslation(v ? t.copyWith(ayah: t.ayah ?? _defaultTrLang) : t.copyWith(clearAyah: true)),
+              note: context.tr('trn.ayahNote')),
+          if (onA) _langChips(t.ayah, (l) => _setTranslation(t.copyWith(ayah: l))),
+          if (src != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 26, bottom: 6),
+              child: _Note(context.tr('trn.source', {'s': src.credit})),
+            ),
+        ]);
+      case OverlayElement.tafsir:
+        final onT = t.tafsir != null;
+        final noSource = {for (final l in kTranslationLangs) if (TranslationCatalog.tafsirFor(l) == null) l};
+        String pickDefault() {
+          final d = _defaultTrLang;
+          return noSource.contains(d) ? 'en' : d;
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          sw('trn.tafsir', onT,
+              (v) => _setTranslation(v ? t.copyWith(tafsir: t.tafsir ?? pickDefault()) : t.copyWith(clearTafsir: true))),
+          if (onT) ...[
+            _langChips(t.tafsir, (l) => _setTranslation(t.copyWith(tafsir: l)), disabled: noSource),
+            if (noSource.isNotEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 26),
+                child: _Note('Bahasa Melayu: ${context.tr('trn.noTafsir')}'),
+              ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 18, bottom: 6),
+              child: SegmentedButton<TafsirTranslationMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                      value: TafsirTranslationMode.translationOnly, label: Text(context.tr('trn.tafsirOnly'))),
+                  ButtonSegment(value: TafsirTranslationMode.both, label: Text(context.tr('trn.tafsirBoth'))),
+                ],
+                selected: {t.tafsirMode},
+                onSelectionChanged:
+                    _canTranslate ? (s) => _setTranslation(t.copyWith(tafsirMode: s.first)) : null,
+              ),
+            ),
+          ],
+        ]);
+      case OverlayElement.surahRef:
+        final onS = t.surahRef != null;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          sw('trn.surahRef', onS,
+              (v) => _setTranslation(
+                  v ? t.copyWith(surahRef: t.surahRef ?? _defaultTrLang) : t.copyWith(clearSurahRef: true))),
+          if (onS) _langChips(t.surahRef, (l) => _setTranslation(t.copyWith(surahRef: l))),
+        ]);
+      case OverlayElement.reciter:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          sw('trn.reciter', t.reciterLatin, (v) => _setTranslation(t.copyWith(reciterLatin: v))),
+          if (t.reciterLatin)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 18, bottom: 6),
+              child: TextField(
+                controller: _reciterLatinCtl,
+                enabled: _canTranslate,
+                textDirection: TextDirection.ltr,
+                decoration: InputDecoration(
+                    isDense: true,
+                    border: const OutlineInputBorder(),
+                    labelText: context.tr('trn.reciterField')),
+                onChanged: (v) {
+                  setState(() => _style = _style.copyWith(reciterNameLatin: v));
+                  _saveEdits();
+                },
+              ),
+            ),
+        ]);
+      case OverlayElement.translation:
+        return const SizedBox.shrink();
+    }
+  }
+
+  /// نصوص الترجمة المحمّلة للمعاينة والتصدير (حسب اختيارات كل الآيات).
+  OverlayTranslationTexts _trTexts = OverlayTranslationTexts.empty;
+  String _trLoadedKey = '';
+
+  Set<String> get _neededTr => {
+        ..._style.translation.languages,
+        for (final s in _style.segmentStyles.values) ...s.translation.languages,
+      };
+
+  /// تحميل نصوص اللغات المطلوبة (مرة لكل تغيير بالمجموعة).
+  void _ensureTranslations() {
+    final need = _neededTr.toList()..sort();
+    final key = need.join(',');
+    if (key == _trLoadedKey) return;
+    _trLoadedKey = key;
+    () async {
+      try {
+        await SurahNames.instance.ensureLoaded();
+        TranslationRepository.instance.surahNames = {
+          for (final l in kTranslationLangs) l: SurahNames.instance.latinNames(l),
+        };
+        final ayah = <String, List<String>>{};
+        final tafsir = <String, List<String>>{};
+        for (final l in need) {
+          final a = await TranslationRepository.instance.ayah(l);
+          if (a != null) ayah[l] = a.texts;
+          final f = await TranslationRepository.instance.tafsir(l);
+          if (f != null) tafsir[l] = f.texts;
+        }
+        if (!mounted || key != _trLoadedKey) return;
+        setState(() => _trTexts = OverlayTranslationTexts(
+            ayah: ayah, tafsir: tafsir, surahNames: TranslationRepository.instance.surahNames));
+      } catch (_) {
+        // بدون ترجمة: يظهر العربي فقط.
+      }
+    }();
   }
 
   // ---------------------------- تبويب الخطوط ----------------------------
@@ -2173,46 +2380,44 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('خط الآية'),
+        Text(context.tr('ed.ayahFont')),
         SegmentedButton<AyahFont>(
           showSelectedIcon: false,
           segments: [
-            for (final f in AyahFont.values) ButtonSegment(value: f, label: Text(f.label)),
+            for (final f in AyahFont.values) ButtonSegment(value: f, label: Text(context.ayahFontLabel(f))),
           ],
           selected: {_es.font},
           onSelectionChanged: _can ? (s) => _setStyle(_es.copyWith(font: s.first)) : null,
         ),
         const SizedBox(height: 8),
-        const Text('خط التفسير والعناصر النصية'),
+        Text(context.tr('ed.tafsirFont')),
         SegmentedButton<TafsirFont>(
           showSelectedIcon: false,
           segments: [
-            for (final f in TafsirFont.values) ButtonSegment(value: f, label: Text(f.label)),
+            for (final f in TafsirFont.values) ButtonSegment(value: f, label: Text(context.tafsirFontLabel(f))),
           ],
           selected: {_es.tafsirFont},
           onSelectionChanged:
               _can ? (s) => _setStyle(_es.copyWith(tafsirFont: s.first)) : null,
         ),
         const SizedBox(height: 8),
-        const Text('عرض التفسير للآية المقسومة'),
+        Text(context.tr('ed.tafsirSplitMode')),
         SegmentedButton<TafsirMode>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: TafsirMode.split, label: Text('مقسوم')),
-            ButtonSegment(value: TafsirMode.fullUnderEachPart, label: Text('كاملًا تحت كل جزء')),
+          segments: [
+            ButtonSegment(value: TafsirMode.split, label: Text(context.tr('ed.tafsirSplit'))),
+            ButtonSegment(value: TafsirMode.fullUnderEachPart, label: Text(context.tr('ed.tafsirFull'))),
           ],
           selected: {_es.tafsirMode},
           onSelectionChanged:
               _can ? (s) => _setStyle(_es.copyWith(tafsirMode: s.first)) : null,
         ),
-        const SizedBox(height: 8),
-        ValueListenableBuilder<int?>(
-          valueListenable: _segIdx,
-          builder: (_, __, ___) => _sizesSection(),
-        ),
       ],
     );
   }
+
+  // ---------------------------- تبويب الأحجام ----------------------------
+  // (يوم 12، طلب أنس: الأحجام أداة لحالها، منفصلة عن الخطوط.)
 
   /// قسم الأحجام: زرين: (1) المقاطع: كل المقاطع مع بعض / المقطع الظاهر لحاله،
   /// (2) العناصر: كل العناصر مع بعض / العنصر لحاله.
@@ -2223,27 +2428,27 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         ? null
         : _timeline.items.where((i) => i.index == idx).firstOrNull?.segment;
     final curName = cur == null
-        ? 'لا يوجد نص ظاهر الآن'
-        : '${_surahLookup(cur.surah ?? 0) ?? 'سورة ${cur.surah}'} • ${cur.ayah ?? ''}'
-            '${cur.partCount > 1 ? ' (جزء ${cur.part}/${cur.partCount})' : ''}';
+        ? context.tr('ed.noVisible')
+        : '${_surahLookup(cur.surah ?? 0) ?? context.tr('project.surahN', {'n': '${cur.surah}'})} • ${cur.ayah ?? ''}'
+            '${cur.partCount > 1 ? context.tr('ed.partOf', {'a': '${cur.part}', 'b': '${cur.partCount}'}) : ''}';
     final hasOverride = seg != null && _style.segmentScales.containsKey(seg);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            const Expanded(child: Text('الأحجام')),
+            Expanded(child: Text(context.tr('tool.sizes'))),
             if (_scopeSeg == null)
             FilterChip(
               avatar: Icon(_perSegment ? Icons.looks_one_outlined : Icons.layers, size: 18),
-              label: Text(_perSegment ? 'كل مقطع على حدة' : 'كل المقاطع معًا'),
+              label: Text(_perSegment ? context.tr('ed.perSegment') : context.tr('ed.allSegments')),
               selected: _perSegment,
               onSelected: _can ? (v) => setState(() => _perSegment = v) : null,
             ),
             const SizedBox(width: 6),
             FilterChip(
               avatar: Icon(_linkSizes ? Icons.link : Icons.link_off, size: 18),
-              label: Text(_linkSizes ? 'كل العناصر معًا' : 'كل عنصر على حدة'),
+              label: Text(_linkSizes ? context.tr('ed.allElements') : context.tr('ed.eachElement')),
               selected: _linkSizes,
               onSelected: _can ? (v) => setState(() => _linkSizes = v) : null,
             ),
@@ -2253,42 +2458,40 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           Row(
             children: [
               Expanded(
-                child: Text('المقطع الظاهر: $curName',
+                child: Text(context.tr('ed.visibleSegment', {'name': curName}),
                     style: const TextStyle(fontSize: 12, color: _gold)),
               ),
               if (hasOverride)
                 TextButton(
                   onPressed: () => _resetSegment(seg),
-                  child: const Text('أعِده إلى الحجم العام'),
+                  child: Text(context.tr('ed.resetSize')),
                 ),
             ],
           ),
-        _Note(_scopeSeg != null
-            ? 'الحجم هنا لهذه الآية فقط. أتريد تطبيقه على الكل؟ اختر "كل الآيات" في الأعلى.'
+        _Note(context.tr(_scopeSeg != null
+            ? 'ed.sizeThisAyah'
             : _perSegment
-            ? 'يتغيّر الحجم هنا للمقطع الظاهر فقط (شغّل الفيديو أو حرّكه إلى مقطع آخر '
-                'لتغيير حجمه)، وتبقى المقاطع الأخرى بحجمها.'
-            : 'يُطبَّق الحجم هنا على كل المقاطع (كل الآيات، وكل التفاسير...) معًا.'),
-        const _Note('اضغط على عنصر في الفيديو لتحديده، ثم اسحب من أي مكان لتحريكه '
-            'أو استخدم إصبعين لتكبيره وتصغيره.'),
+                ? 'ed.sizePerSegment'
+                : 'ed.sizeAll')),
+        _Note(context.tr('ed.selectHint')),
         for (final e in OverlayElement.values)
           if (_es.layout.isEnabled(e) && e.available)
             Row(
               children: [
-                SizedBox(width: 92, child: Text(e.label, style: const TextStyle(fontSize: 12))),
+                SizedBox(width: 92, child: Text(context.elementLabel(e), style: const TextStyle(fontSize: 12))),
                 Expanded(
                   child: Slider(
                     value: _scaleOf(e, seg),
                     min: ElementPlacement.minScale,
                     max: ElementPlacement.maxScale,
                     divisions: 20,
-                    label: '${(_scaleOf(e, seg) * 100).round()}٪',
+                    label: context.tr('common.percent', {'p': (_scaleOf(e, seg) * 100).round()}),
                     onChanged: _can && !_noSegment ? (v) => _scaleTo(e, v) : null,
                   ),
                 ),
                 SizedBox(
                     width: 40,
-                    child: Text('${(_scaleOf(e, seg) * 100).round()}٪',
+                    child: Text(context.tr('common.percent', {'p': (_scaleOf(e, seg) * 100).round()}),
                         style: const TextStyle(fontSize: 12))),
               ],
             ),
@@ -2301,7 +2504,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   Widget _colorsTab() {
     final bg = _es.background;
     final shadowOn = _es.shadowStrength > 0;
-    final opposite = _es.color == OverlayTextColor.white ? 'أسود' : 'أبيض';
+    final opposite = context.tr(_es.color == OverlayTextColor.white ? 'color.black' : 'color.white');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2315,7 +2518,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
                 icon: Icon(Icons.circle, color: c.text, shadows: const [
                   Shadow(color: Colors.grey, blurRadius: 2),
                 ]),
-                label: Text('نص ${c.label}'),
+                label: Text(context.tr('ed.textColor', {'c': context.colorLabel(c)})),
               ),
           ],
           selected: {_es.color},
@@ -2331,7 +2534,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         ),
         if (_colorNote != null) _Note(_colorNote!),
         const SizedBox(height: 4),
-        const _Note('الألوان المتاحة حاليًا: الأبيض أو الأسود، ويكون الظل والخلفية بلون معاكس للنص.'),
+        _Note(context.tr('ed.colorsNote')),
         SwitchListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
@@ -2339,16 +2542,16 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           onChanged: _can
               ? (v) => _setStyle(_es.copyWith(shadowStrength: v ? _lastShadow : 0))
               : null,
-          title: Text('ظل $opposite للنص'),
+          title: Text(context.tr('ed.shadowFor', {'c': opposite})),
         ),
         Row(
           children: [
-            const SizedBox(width: 74, child: Text('شدة الظل', style: TextStyle(fontSize: 12))),
+            SizedBox(width: 74, child: Text(context.tr('ed.shadowStrength'), style: const TextStyle(fontSize: 12))),
             Expanded(
               child: Slider(
                 value: _es.shadowStrength,
                 divisions: 20,
-                label: '${(_es.shadowStrength * 100).round()}٪',
+                label: context.tr('common.percent', {'p': (_es.shadowStrength * 100).round()}),
                 onChanged: _can
                     ? (v) {
                         if (v > 0) _lastShadow = v;
@@ -2359,19 +2562,18 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             ),
             SizedBox(
                 width: 44,
-                child: Text('${(_es.shadowStrength * 100).round()}٪',
+                child: Text(context.tr('common.percent', {'p': (_es.shadowStrength * 100).round()}),
                     style: const TextStyle(fontSize: 12))),
           ],
         ),
-        const _Note('0٪ = بلا ظل. ملاحظة: الظل بلون معاكس للنص، فالظل الأبيض '
-            'لا يظهر فوق خلفية بيضاء (ولا الأسود فوق خلفية سوداء).'),
+        _Note(context.tr('ed.shadowNote')),
         const SizedBox(height: 4),
-        const Text('خلفية شفافة خلف النص'),
+        Text(context.tr('ed.bgTitle')),
         SegmentedButton<OverlayBackgroundMode>(
           showSelectedIcon: false,
           segments: [
             for (final m in OverlayBackgroundMode.values)
-              ButtonSegment(value: m, label: Text(m.label)),
+              ButtonSegment(value: m, label: Text(context.backgroundLabel(m))),
           ],
           selected: {bg.mode},
           onSelectionChanged:
@@ -2380,13 +2582,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         if (bg.mode != OverlayBackgroundMode.none)
           Row(
             children: [
-              const SizedBox(width: 74, child: Text('الشفافية', style: TextStyle(fontSize: 12))),
+              SizedBox(width: 74, child: Text(context.tr('ed.opacity'), style: const TextStyle(fontSize: 12))),
               Expanded(
                 child: Slider(
                   value: bg.opacity,
                   max: OverlayBackground.maxOpacity,
                   divisions: 18,
-                  label: '${(bg.opacity * 100).round()}٪',
+                  label: context.tr('common.percent', {'p': (bg.opacity * 100).round()}),
                   onChanged: _can
                       ? (v) => _setStyle(_es.copyWith(background: bg.copyWith(opacity: v)))
                       : null,
@@ -2394,7 +2596,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               ),
               SizedBox(
                   width: 44,
-                  child: Text('${(bg.opacity * 100).round()}٪',
+                  child: Text(context.tr('common.percent', {'p': (bg.opacity * 100).round()}),
                       style: const TextStyle(fontSize: 12))),
             ],
           ),
@@ -2408,14 +2610,14 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('قوالب جاهزة'),
+        Text(context.tr('ed.readyTemplates')),
         Wrap(
           spacing: 8,
           runSpacing: 4,
           children: [
             for (final t in builtInTemplates)
               ActionChip(
-                label: Text(t.name),
+                label: Text(context.templateName(t)),
                 onPressed: () => _apply(t),
               ),
           ],
@@ -2423,18 +2625,18 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         const SizedBox(height: 10),
         Row(
           children: [
-            const Expanded(child: Text('قوالبي')),
+            Expanded(child: Text(context.tr('ed.myTemplates'))),
             TextButton.icon(
               onPressed: _can ? _saveCurrent : null,
               icon: const Icon(Icons.add),
-              label: const Text('حفظ الشكل الحالي'),
+              label: Text(context.tr('ed.saveCurrent')),
             ),
           ],
         ),
         if (!_can)
-          const _Note('حفظ القوالب متاح في الخطط المدفوعة.')
+          _Note(context.tr('ed.paidTemplates'))
         else if (_templates.userTemplates.isEmpty)
-          const _Note('ليست لديك قوالب محفوظة بعد.'),
+          _Note(context.tr('ed.noTemplates')),
         for (final t in _templates.userTemplates)
           ListTile(
             dense: true,
@@ -2444,17 +2646,17 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             trailing: Wrap(
               children: [
                 IconButton(
-                  tooltip: 'تحديث بالشكل الحالي',
+                  tooltip: context.tr('ed.updateTemplate'),
                   icon: const Icon(Icons.save_as, size: 20),
                   onPressed: _can ? () => _updateTemplate(t) : null,
                 ),
                 IconButton(
-                  tooltip: 'تعديل الاسم',
+                  tooltip: context.tr('ed.rename'),
                   icon: const Icon(Icons.edit, size: 20),
                   onPressed: _can ? () => _renameTemplate(t) : null,
                 ),
                 IconButton(
-                  tooltip: 'حذف',
+                  tooltip: context.tr('ed.delete'),
                   icon: const Icon(Icons.delete_outline, size: 20),
                   onPressed: _can ? () => _deleteTemplate(t) : null,
                 ),
@@ -2488,22 +2690,18 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     final c = TextEditingController(text: initial);
     final r = await showDialog<String>(
       context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: Text(title),
-          content: TextField(
-            controller: c,
-            autofocus: true,
-            textDirection: TextDirection.rtl,
-            decoration: const InputDecoration(hintText: 'اسم القالب'),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-            FilledButton(
-                onPressed: () => Navigator.pop(ctx, c.text), child: const Text('حفظ')),
-          ],
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          decoration: InputDecoration(hintText: ctx.tr('ed.templateName')),
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('common.cancel'))),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, c.text), child: Text(ctx.tr('common.save'))),
+        ],
       ),
     );
     c.dispose();
@@ -2511,7 +2709,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   }
 
   Future<void> _saveCurrent() async {
-    final name = await _askName('حفظ كقالب');
+    final name = await _askName(context.tr('ed.saveAsTemplate'));
     if (name == null || !mounted) return;
     await _templates.add(name, _es);
     if (mounted) setState(() {});
@@ -2522,11 +2720,11 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('حُدِّث القالب "${t.name}"')));
+        .showSnackBar(SnackBar(content: Text(context.tr('ed.templateUpdated', {'name': t.name}))));
   }
 
   Future<void> _renameTemplate(OverlayTemplate t) async {
-    final name = await _askName('تعديل الاسم', initial: t.name);
+    final name = await _askName(context.tr('ed.rename'), initial: t.name);
     if (name == null || !mounted) return;
     await _templates.rename(t.id, name);
     if (mounted) setState(() {});

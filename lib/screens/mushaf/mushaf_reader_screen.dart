@@ -14,6 +14,7 @@ import '../../ui/ayah_widgets.dart';
 import 'ayah_actions_sheet.dart';
 import 'mushaf_fit.dart';
 import 'mushaf_page_view.dart';
+import '../../l10n/strings.dart';
 
 class MushafReaderScreen extends StatefulWidget {
   final MushafIndex index;
@@ -93,11 +94,11 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final here = _page.value;
     if (b.savedPage == here) {
       await _repo.clearSaved();
-      _toast('أُزيلت العلامة');
+      _toast(context.tr('mushaf.markRemoved'));
     } else {
       await _repo.savePage(here);
       HapticFeedback.mediumImpact();
-      _toast('حُفظ موضعك: صفحة ${toArabicIndic(here)}');
+      if (mounted) _toast(context.tr('mushaf.saved', {'p': here}));
     }
   }
 
@@ -112,6 +113,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      // المصحف يبقى من اليمين لليسار دائمًا (مثل المصحف المطبوع).
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: MushafJumpPanel(index: widget.index, current: _page.value),
@@ -123,7 +125,10 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
-    return Scaffold(
+    // القارئ يبقى RTL في كل لغات الواجهة: التقليب والأسهم مثل المصحف المطبوع.
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       body: AyahBackground(
         pattern: false,
         child: SafeArea(
@@ -190,12 +195,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text('اضغط على أي آية لترى تفسيرها وخياراتها',
+                child: Text(context.tr('mushaf.tapHint'),
                     style: TextStyle(fontFamily: kUiFont, fontSize: 11.5, color: p.textMuted)),
               ),
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -249,13 +255,13 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'العودة إلى الفهرس',
+            tooltip: context.tr('mushaf.backToIndex'),
             onPressed: onClose,
             icon: Icon(Icons.close_rounded, color: p.text),
           ),
           // السهم لليمين = الصفحة اللي قبل، والشمال = الجاية (زي تقليب المصحف).
           // (أيقونات chevron بتنقلب لحالها بالواجهة العربية.)
-          arrow(Icons.chevron_left_rounded, 'الصفحة السابقة', onPrev),
+          arrow(Icons.chevron_left_rounded, context.tr('mushaf.prevPage'), onPrev),
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
@@ -272,7 +278,7 @@ class _TopBar extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('صفحة ${toArabicIndic(page)} • الجزء ${toArabicIndic(juz)}',
+                        Text(context.tr('mushaf.pageJuz', {'p': page, 'j': juz}),
                             style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.accentText)),
                         Icon(Icons.expand_more_rounded, size: 18, color: p.accentText),
                       ],
@@ -282,13 +288,13 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-          arrow(Icons.chevron_right_rounded, 'الصفحة التالية', onNext),
+          arrow(Icons.chevron_right_rounded, context.tr('mushaf.nextPage'), onNext),
           ValueListenableBuilder(
             valueListenable: MushafRepository.instance.bookmarks,
             builder: (_, b, __) {
               final saved = b.savedPage == page;
               return IconButton(
-                tooltip: saved ? 'إزالة العلامة' : 'احفظ موضعي',
+                tooltip: saved ? context.tr('mushaf.unmark') : context.tr('mushaf.saveHere'),
                 onPressed: onSave,
                 icon: Icon(saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
                     color: saved ? AyahColors.gold : p.text),
@@ -339,10 +345,10 @@ class _MushafJumpPanelState extends State<MushafJumpPanel> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 0, label: Text('صفحة')),
-                ButtonSegment(value: 1, label: Text('سورة')),
-                ButtonSegment(value: 2, label: Text('جزء')),
+              segments: [
+                ButtonSegment(value: 0, label: Text(context.tr('mushaf.page'))),
+                ButtonSegment(value: 1, label: Text(context.tr('mushaf.tabSurah'))),
+                ButtonSegment(value: 2, label: Text(context.tr('mushaf.tabJuz'))),
               ],
               selected: {_tab},
               onSelectionChanged: (s) => setState(() => _tab = s.first),
@@ -356,12 +362,12 @@ class _MushafJumpPanelState extends State<MushafJumpPanel> {
                   child: Column(
                     children: [
                       const SizedBox(height: 18),
-                      Text(toArabicIndic(page),
+                      Text(context.strings.digits('$page'),
                           style: TextStyle(
                               fontFamily: kUiFont, fontSize: 54, fontWeight: FontWeight.w700, color: AyahColors.gold)),
                       Text(widget.index.surahAtPage(page).fullName,
                           style: TextStyle(fontFamily: kMushafFont, fontSize: 22, color: p.text, height: 1.4)),
-                      Text('الجزء ${toArabicIndic(widget.index.page(page).juz)}',
+                      Text(context.tr('mushaf.juz', {'n': widget.index.page(page).juz}),
                           style: TextStyle(fontFamily: kUiFont, fontSize: 13, color: p.textMuted)),
                       const SizedBox(height: 16),
                       Directionality(
@@ -379,7 +385,7 @@ class _MushafJumpPanelState extends State<MushafJumpPanel> {
                       ),
                       const Spacer(),
                       GoldButton(
-                        label: 'اذهب إلى صفحة ${toArabicIndic(page)}',
+                        label: context.tr('mushaf.goToPage', {'p': page}),
                         icon: Icons.menu_book_rounded,
                         onPressed: () => Navigator.pop(context, page),
                       ),
@@ -393,10 +399,10 @@ class _MushafJumpPanelState extends State<MushafJumpPanel> {
                   itemBuilder: (_, i) {
                     final s = widget.index.surahs[i];
                     return ListTile(
-                      leading: Text(toArabicIndic(s.number),
+                      leading: Text(context.strings.digits('${s.number}'),
                           style: TextStyle(fontFamily: kUiFont, fontSize: 14, color: p.accentText)),
                       title: Text(s.name, style: TextStyle(fontFamily: kMushafFont, fontSize: 20, color: p.text)),
-                      trailing: Text('ص ${toArabicIndic(s.startPage)}',
+                      trailing: Text(context.tr('mushaf.pShort', {'p': s.startPage}),
                           style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
                       onTap: () => Navigator.pop(context, s.startPage),
                     );
@@ -420,7 +426,7 @@ class _MushafJumpPanelState extends State<MushafJumpPanel> {
                           gradient: cur ? AyahColors.goldGradient : null,
                           border: Border.all(color: AyahColors.gold.withValues(alpha: 0.5)),
                         ),
-                        child: Text(toArabicIndic(j),
+                        child: Text(context.strings.digits('$j'),
                             style: TextStyle(
                                 fontFamily: kUiFont,
                                 fontSize: 18,

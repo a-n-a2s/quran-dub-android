@@ -15,10 +15,15 @@ import 'overlay_style.dart';
 /// تخصيص (عناصر/خطوط/ألوان/سحب) وبدون حفظ قوالب.
 class EditorCapabilities {
   final bool canCustomize;
-  const EditorCapabilities({this.canCustomize = true});
+
+  /// الترجمة فوق الفيديو (المواصفات القسم 7: بالخطط المدفوعة فقط). يوم 12
+  /// جهّز العلم فقط؛ ربطه بالخطة الفعلية يوم 18.
+  final bool canTranslate;
+  const EditorCapabilities({this.canCustomize = true, this.canTranslate = true});
 
   /// الخطة المجانية (المواصفات القسم 7).
-  static const EditorCapabilities free = EditorCapabilities(canCustomize: false);
+  static const EditorCapabilities free =
+      EditorCapabilities(canCustomize: false, canTranslate: false);
   static const EditorCapabilities full = EditorCapabilities();
 }
 

@@ -2,10 +2,12 @@
 // الأخيرة. ملف JSON صغير بمجلد التطبيق (بدون مكتبة خارجية).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../l10n/app_lang.dart';
 import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart';
 
@@ -14,6 +16,27 @@ class AppSettings {
 
   /// الوضع الليلي (الافتراضي) أو النهاري.
   static final ValueNotifier<bool> dark = ValueNotifier<bool>(true);
+
+  /// لغة الواجهة (يوم 12). null = لم يختر المستخدم بعد → لغة الجهاز لو كانت
+  /// وحدة من الأربع، وإلا العربية ([effectiveLang]).
+  static final ValueNotifier<AppLang?> lang = ValueNotifier<AppLang?>(null);
+
+  /// اللغة الفعلية الآن.
+  static AppLang get effectiveLang =>
+      lang.value ?? AppLang.fromDevice(PlatformDispatcher.instance.locales);
+
+  /// آخر لغة ترجمة اختارها المستخدم بـ"مصحفي" (يوم 12): en/id/ms.
+  static final ValueNotifier<String> mushafTranslationLang = ValueNotifier<String>('');
+
+  static Future<void> setMushafTranslationLang(String l) async {
+    mushafTranslationLang.value = l;
+    await _persist();
+  }
+
+  static Future<void> setLang(AppLang l) async {
+    lang.value = l;
+    await _persist();
+  }
 
   /// بيتغيّر كل ما تغيّرت قائمة المشاريع (الرئيسية والمشاريع بيسمعوه).
   static final ValueNotifier<int> projectsRevision = ValueNotifier<int>(0);
@@ -56,6 +79,8 @@ class AppSettings {
       if (!await f.exists()) return;
       final j = jsonDecode(await f.readAsString());
       if (j is Map && j['dark'] is bool) dark.value = j['dark'] as bool;
+      if (j is Map) lang.value = AppLang.fromCode(j['lang'] as String?);
+      if (j is Map && j['mushafTr'] is String) mushafTranslationLang.value = j['mushafTr'] as String;
     } catch (_) {
       // ملف تالف: الافتراضي.
     }
@@ -63,9 +88,19 @@ class AppSettings {
 
   static Future<void> setDark(bool v) async {
     dark.value = v;
+    await _persist();
+  }
+
+  static Future<void> _persist() async {
     try {
       final f = await _file();
-      await f.writeAsString(jsonEncode({'dark': v}), flush: true);
+      await f.writeAsString(
+          jsonEncode({
+            'dark': dark.value,
+            if (lang.value != null) 'lang': lang.value!.code,
+            if (mushafTranslationLang.value.isNotEmpty) 'mushafTr': mushafTranslationLang.value,
+          }),
+          flush: true);
     } catch (_) {}
   }
 

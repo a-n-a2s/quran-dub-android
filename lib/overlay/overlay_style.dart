@@ -1,6 +1,7 @@
 import 'ayah_font.dart';
 import 'overlay_colors.dart';
 import 'overlay_layout.dart';
+import 'overlay_translation.dart';
 import '../pipeline/recitation_segment.dart';
 
 /// خط التفسير والعناصر النصية الثانية (اسم السورة، القارئ، الترجمة).
@@ -120,6 +121,13 @@ class OverlayStyle {
   /// التفسير الأساسي بيضلوا من العام لو ما تغيّروا. بتخص المشروع مش القالب.
   final Map<int, OverlayStyle> segmentStyles;
 
+  /// الترجمة لكل عنصر (يوم 12): لغة الآية، التفسير، اسم السورة، والقارئ.
+  final OverlayTranslation translation;
+
+  /// اسم القارئ بالحروف اللاتينية (يكتبه المستخدم؛ يظهر لما
+  /// [OverlayTranslation.reciterLatin]). بيخص المشروع مش القالب.
+  final String reciterNameLatin;
+
   const OverlayStyle({
     this.tafsirMode = TafsirMode.split,
     this.font = AyahFont.defaultFont,
@@ -131,6 +139,8 @@ class OverlayStyle {
     this.reciterName = '',
     this.segmentScales = const {},
     this.segmentStyles = const {},
+    this.translation = OverlayTranslation.none,
+    this.reciterNameLatin = '',
   });
 
   /// القيمة الافتراضية لما المستخدم يشغّل الظل: بتبيّن بوضوح (مش أضعف من
@@ -147,7 +157,7 @@ class OverlayStyle {
     if (own == null && (o == null || o.isEmpty)) return this;
     var base = own == null
         ? this
-        : own.copyWith(reciterName: reciterName);
+        : own.copyWith(reciterName: reciterName, reciterNameLatin: reciterNameLatin);
     if (o != null && o.isNotEmpty) {
       var l = base.layout;
       o.forEach((e, v) => l = l.update(e, (p) => p.copyWith(scale: v)));
@@ -172,6 +182,7 @@ class OverlayStyle {
       color: from.color != to.color ? to.color : null,
       shadowStrength: (from.shadowStrength - to.shadowStrength).abs() > 1e-9 ? to.shadowStrength : null,
       background: from.background != to.background ? to.background : null,
+      translation: from.translation != to.translation ? to.translation : null,
       layout: l,
     );
   }
@@ -197,6 +208,8 @@ class OverlayStyle {
     String? reciterName,
     Map<int, Map<OverlayElement, double>>? segmentScales,
     Map<int, OverlayStyle>? segmentStyles,
+    OverlayTranslation? translation,
+    String? reciterNameLatin,
   }) =>
       OverlayStyle(
         tafsirMode: tafsirMode ?? this.tafsirMode,
@@ -210,6 +223,8 @@ class OverlayStyle {
         reciterName: reciterName ?? this.reciterName,
         segmentScales: segmentScales ?? this.segmentScales,
         segmentStyles: segmentStyles ?? this.segmentStyles,
+        translation: translation ?? this.translation,
+        reciterNameLatin: reciterNameLatin ?? this.reciterNameLatin,
       );
 
   /// JSON للخطة (plan.json) وللقوالب. [forTemplate]: بدون اسم القارئ (بيخص
@@ -222,7 +237,9 @@ class OverlayStyle {
         'shadowStrength': (shadowStrength * 1e4).round() / 1e4,
         'background': background.toJson(),
         'layout': layout.toJson(),
+        if (translation.any) 'translation': translation.toJson(),
         if (!forTemplate) 'reciterName': reciterName,
+        if (!forTemplate && reciterNameLatin.isNotEmpty) 'reciterNameLatin': reciterNameLatin,
         if (!forTemplate)
           'segmentScales': {
             for (final k in segmentScales.keys.toList()..sort())
@@ -291,6 +308,8 @@ class OverlayStyle {
       layout: OverlayLayout.fromJson(j['layout']),
       reciterName: rn is String ? rn : '',
       segmentScales: segScales,
+      translation: OverlayTranslation.fromJson(j['translation']),
+      reciterNameLatin: j['reciterNameLatin'] is String ? j['reciterNameLatin'] as String : '',
     );
   }
 
@@ -305,13 +324,15 @@ class OverlayStyle {
       other.background == background &&
       other.layout == layout &&
       other.reciterName == reciterName &&
+      other.translation == translation &&
+      other.reciterNameLatin == reciterNameLatin &&
       _sameSegScales(other.segmentScales, segmentScales) &&
       _sameSegStyles(other.segmentStyles, segmentStyles);
 
   @override
   int get hashCode => Object.hash(tafsirMode, font, tafsirFont, color,
       shadowStrength.toStringAsFixed(6), background, layout, reciterName,
-      segmentScales.length, segmentStyles.length);
+      segmentScales.length, segmentStyles.length, translation, reciterNameLatin);
 
   @override
   String toString() {
@@ -324,6 +345,7 @@ class OverlayStyle {
         'خلفية ${background.mode.label} ${(background.opacity * 100).round()}٪',
       'عناصر: ${layout.toString()}',
       if (reciterName.isNotEmpty) 'القارئ: $reciterName',
+      if (translation.any) 'الترجمة: $translation',
     ];
     return parts.join('، ');
   }

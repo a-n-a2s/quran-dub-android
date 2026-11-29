@@ -16,6 +16,7 @@ import '../overlay/overlay_metrics.dart';
 import '../platform/video_exporter.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
+import '../l10n/strings.dart';
 
 /// شاشة التصدير (يوم 8، بسيطة، مش التصميم النهائي): ملخص → تجهيز النص (صور
 /// بـ AyahOverlayFrame) → تصدير بالخلفية (إشعار) → نجاح (مشاركة/فتح/حفظ) أو
@@ -149,7 +150,7 @@ class _ExportScreenState extends State<ExportScreen> {
       final needed = plan.estimatedBytes * 2 + 50 * 1024 * 1024;
       if (free >= 0 && free < needed) {
         _fail(ExportErrorKind.noSpace,
-            'المتاح ${formatBytes(free)}، والمطلوب ~${formatBytes(needed)}');
+            'المتاح ${formatBytes(free)}، والمطلوب ~${formatBytes(needed)}'); // l10n-ignore
         return;
       }
 
@@ -175,6 +176,7 @@ class _ExportScreenState extends State<ExportScreen> {
           item: tl.items[i],
           style: req.style,
           surahNames: req.surahNames,
+          translations: req.translations,
         ));
         await File(plan.cues[i].png).writeAsBytes(png, flush: false);
         if (mounted) {
@@ -240,29 +242,29 @@ class _ExportScreenState extends State<ExportScreen> {
     final p = _plan;
     final req = widget.request;
     final b = StringBuffer()
-      ..writeln('تقرير التصدير (آية ستوديو)')
-      ..writeln('الحالة: ${s.phase.name}${s.error != null ? ' (${s.error!.name})' : ''}')
-      ..writeln('الأصل: ${req.input.videoInfo}')
-      ..writeln('الشكل: ${req.style}');
+      ..writeln('تقرير التصدير (آية ستوديو)') // l10n-ignore
+      ..writeln('الحالة: ${s.phase.name}${s.error != null ? ' (${s.error!.name})' : ''}') // l10n-ignore
+      ..writeln('الأصل: ${req.input.videoInfo}') // l10n-ignore
+      ..writeln('الشكل: ${req.style}'); // l10n-ignore
     if (p != null) {
       b
-        ..writeln('الناتج المطلوب: ${p.size}، ${(p.videoBitrate / 1e6).toStringAsFixed(1)}Mbps، '
-            '${p.fps.toStringAsFixed(2)}fps، صوت ${p.audio.kind}')
-        ..writeln('شريط النص: ${p.band}، صور النص: ${p.cues.length}')
-        ..writeln('الملف: ${p.fileName}');
+        ..writeln('الناتج المطلوب: ${p.size}، ${(p.videoBitrate / 1e6).toStringAsFixed(1)}Mbps، ' // l10n-ignore
+            '${p.fps.toStringAsFixed(2)}fps، صوت ${p.audio.kind}') // l10n-ignore
+        ..writeln('شريط النص: ${p.band}، صور النص: ${p.cues.length}') // l10n-ignore
+        ..writeln('الملف: ${p.fileName}'); // l10n-ignore
     }
-    if (_prepareMs != null) b.writeln('تجهيز النص: ${_prepareMs}ms');
+    if (_prepareMs != null) b.writeln('تجهيز النص: ${_prepareMs}ms'); // l10n-ignore
     if (s.phase == ExportPhase.done) {
       b
-        ..writeln('الناتج الفعلي: ${s.width}×${s.height}، '
-            '${s.fileSizeBytes != null ? formatBytes(s.fileSizeBytes!) : '?'}، '
+        ..writeln('الناتج الفعلي: ${s.width}×${s.height}، ' // l10n-ignore
+            '${s.fileSizeBytes != null ? formatBytes(s.fileSizeBytes!) : '?'}، ' // l10n-ignore
             '${((s.averageVideoBitrate ?? 0) / 1e6).toStringAsFixed(1)}Mbps')
-        ..writeln('المدة: ${((s.durationMs ?? 0) / 1000).toStringAsFixed(2)}s، '
-            'وقت التصدير: ${((s.elapsedMs ?? 0) / 1000).toStringAsFixed(1)}s')
-        ..writeln('المرمّز: ${s.videoEncoder}')
-        ..writeln(s.savedToGallery ? 'في المعرض: ${s.galleryPath}' : 'غير محفوظ في المعرض');
+        ..writeln('المدة: ${((s.durationMs ?? 0) / 1000).toStringAsFixed(2)}s، ' // l10n-ignore
+            'وقت التصدير: ${((s.elapsedMs ?? 0) / 1000).toStringAsFixed(1)}s') // l10n-ignore
+        ..writeln('المرمّز: ${s.videoEncoder}') // l10n-ignore
+        ..writeln(s.savedToGallery ? 'في المعرض: ${s.galleryPath}' : 'غير محفوظ في المعرض'); // l10n-ignore
     }
-    if (s.errorDetail != null) b.writeln('تفاصيل: ${s.errorDetail}');
+    if (s.errorDetail != null) b.writeln('تفاصيل: ${s.errorDetail}'); // l10n-ignore
     return b.toString();
   }
 
@@ -270,7 +272,7 @@ class _ExportScreenState extends State<ExportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('تصدير الفيديو')),
+      appBar: AppBar(title: Text(context.tr('export.title'))),
       body: AyahBackground(
         child: Stack(
           children: [
@@ -318,27 +320,30 @@ class _ExportScreenState extends State<ExportScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('ملخص الفيديو', style: tt.titleMedium),
+              Text(context.tr('export.summary'), style: tt.titleMedium),
               const SizedBox(height: 6),
               _infoRow(Icons.aspect_ratio_rounded,
                   '${size.width}×${size.height}'
-                  '${size.width != info.rotatedWidth || size.height != info.rotatedHeight ? ' (الأصل ${info.rotatedWidth}×${info.rotatedHeight})' : ''}'
-                  ' • ${(req.outputDuration ?? info.durationSeconds).toStringAsFixed(1)} ثانية'
-                  '${req.effectiveTools.isTrimmed(info.durationSeconds) ? ' (بعد القص)' : ''}'),
+                  '${size.width != info.rotatedWidth || size.height != info.rotatedHeight ? context.tr('export.original', {'w': '${info.rotatedWidth}', 'h': '${info.rotatedHeight}'}) : ''}'
+                  '${context.tr('export.seconds', {'s': (req.outputDuration ?? info.durationSeconds).toStringAsFixed(1)})}'
+                  '${req.effectiveTools.isTrimmed(info.durationSeconds) ? context.tr('export.afterTrim') : ''}'),
               _infoRow(
                   Icons.graphic_eq_rounded,
                   switch (audio) {
-                    ExternalAudio() => 'الصوت: ملف التلاوة المنفصل',
-                    MixedAudio() => 'الصوت: التلاوة مدموجة مع صوت الفيديو',
-                    NoAudio() => info.hasAudioTrack ? 'الصوت مكتوم' : 'الفيديو بدون صوت',
-                    OriginalAudio(:final gain) =>
-                      gain < 0.999 ? 'الصوت: صوت الفيديو (${(gain * 100).round()}٪)' : 'الصوت: صوت الفيديو الأصلي',
+                    ExternalAudio() => context.tr('export.audioExternal'),
+                    MixedAudio() => context.tr('export.audioMixed'),
+                    NoAudio() =>
+                      info.hasAudioTrack ? context.tr('export.audioMuted') : context.tr('export.noAudio'),
+                    OriginalAudio(:final gain) => gain < 0.999
+                        ? context.tr('export.audioVideoGain', {'p': (gain * 100).round()})
+                        : context.tr('export.audioOriginal'),
                   }),
               if (req.effectiveTools.darken > 0.001)
-                _infoRow(Icons.brightness_6_rounded, 'تغميق ${(req.effectiveTools.darken * 100).round()}٪'),
+                _infoRow(Icons.brightness_6_rounded,
+                    context.tr('export.darken', {'p': (req.effectiveTools.darken * 100).round()})),
               _infoRow(Icons.text_fields_rounded,
-                  'النص: ${req.style.color == OverlayTextColor.white ? 'أبيض' : 'أسود'}'
-                  '${req.style.shadowStrength > 0 ? ' • ظل ${(req.style.shadowStrength * 100).round()}٪' : ''}'),
+                  '${context.tr('export.textColor', {'c': context.tr(req.style.color == OverlayTextColor.white ? 'color.white' : 'color.black')})}'
+                  '${req.style.shadowStrength > 0 ? context.tr('export.shadow', {'p': (req.style.shadowStrength * 100).round()}) : ''}'),
             ],
           ),
         ),
@@ -346,7 +351,7 @@ class _ExportScreenState extends State<ExportScreen> {
         if (_otherExportRunning && !s.phase.isRunning)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text('يوجد تصدير آخر قيد التنفيذ الآن. انتظر حتى ينتهي.',
+            child: Text(context.tr('export.other'),
                 style: TextStyle(fontFamily: kUiFont, color: AyahColors.review)),
           ),
         if (idleLike)
@@ -366,19 +371,19 @@ class _ExportScreenState extends State<ExportScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  s.phase == ExportPhase.idle ? 'جاهز للتصدير' : s.label,
+                  s.phase == ExportPhase.idle ? context.tr('export.ready') : s.label,
                   textAlign: TextAlign.center,
                   style: tt.titleMedium?.copyWith(
                       color: s.phase == ExportPhase.failed ? AyahColors.danger : null),
                 ),
                 const SizedBox(height: 6),
-                Text('ستُدمَج الآيات والتفسير في الفيديو بالشكل نفسه الذي رأيته في المحرر.',
+                Text(context.tr('export.burnHint'),
                     textAlign: TextAlign.center, style: tt.bodySmall),
                 const SizedBox(height: 18),
                 GoldButton(
                   onPressed: _otherExportRunning ? null : _start,
                   icon: Icons.file_download_rounded,
-                  label: s.phase == ExportPhase.idle ? 'ابدأ التصدير' : 'حاول مرة أخرى',
+                  label: s.phase == ExportPhase.idle ? context.tr('export.start') : context.tr('common.retry'),
                 ),
               ],
             ),
@@ -403,7 +408,7 @@ class _ExportScreenState extends State<ExportScreen> {
                           backgroundColor: p.dark ? Colors.white10 : Colors.black12,
                         ),
                       ),
-                      Text('${(s.progress * 100).toStringAsFixed(0)}٪',
+                      Text(context.tr('common.percent', {'p': (s.progress * 100).round()}),
                           style: TextStyle(
                               fontFamily: kUiFont,
                               fontSize: 34,
@@ -417,9 +422,9 @@ class _ExportScreenState extends State<ExportScreen> {
                 const SizedBox(height: 8),
                 Text(
                   s.phase == ExportPhase.preparing
-                      ? 'ابقَ في التطبيق حتى يجهز النص (بضع ثوانٍ)، ثم يمكنك الخروج وسيكتمل التصدير في الخلفية.'
-                      : 'يمكنك الخروج من التطبيق: سيكتمل التصدير في الخلفية'
-                          '${_notificationsOff ? ' (الإشعارات معطّلة، فارجع إلى التطبيق لترى النتيجة).' : '، وسيصلك إشعار عند انتهائه.'}',
+                      ? context.tr('export.stayHint')
+                      : context.tr('export.leaveHint') +
+                          context.tr(_notificationsOff ? 'export.notifOff' : 'export.notifOn'),
                   textAlign: TextAlign.center,
                   style: tt.bodySmall,
                 ),
@@ -427,7 +432,7 @@ class _ExportScreenState extends State<ExportScreen> {
                 GoldOutlineButton(
                   onPressed: _cancelRequested ? null : _cancel,
                   icon: Icons.close_rounded,
-                  label: 'إلغاء',
+                  label: context.tr('common.cancel'),
                 ),
               ],
             ),
@@ -449,25 +454,25 @@ class _ExportScreenState extends State<ExportScreen> {
                 const SizedBox(height: 6),
                 Text(
                     '${s.width}×${s.height} • ${s.fileSizeBytes != null ? formatBytes(s.fileSizeBytes!) : ''}'
-                    ' • اكتمل في ${((s.elapsedMs ?? 0) / 1000).toStringAsFixed(0)} ثانية',
+                    '${context.tr('export.finishedIn', {'s': ((s.elapsedMs ?? 0) / 1000).round()})}',
                     textAlign: TextAlign.center,
                     style: tt.bodySmall),
-                Text(s.savedToGallery ? 'محفوظ في المعرض ✓' : 'لم يُحفَظ في المعرض بعد.',
+                Text(s.savedToGallery ? context.tr('export.inGallery') : context.tr('export.notInGallery'),
                     style: tt.bodySmall?.copyWith(color: p.accentText)),
                 const SizedBox(height: 18),
                 GoldButton(
-                  onPressed: () => _call(VideoExporter.share, 'تعذّر فتح المشاركة'),
+                  onPressed: () => _call(VideoExporter.share, context.tr('export.shareFail')),
                   icon: Icons.share_rounded,
-                  label: 'مشاركة',
+                  label: context.tr('export.share'),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: GoldOutlineButton(
-                        onPressed: () => _call(VideoExporter.open, 'لا يوجد تطبيق يفتح الفيديو'),
+                        onPressed: () => _call(VideoExporter.open, context.tr('export.noOpener')),
                         icon: Icons.play_circle_outline_rounded,
-                        label: 'فتح',
+                        label: context.tr('export.open'),
                       ),
                     ),
                     if (!s.savedToGallery) ...[
@@ -477,9 +482,9 @@ class _ExportScreenState extends State<ExportScreen> {
                           onPressed: () => _call(() async {
                             await VideoExporter.requestStoragePermission();
                             await VideoExporter.saveToGallery();
-                          }, 'لم يُحفَظ'),
+                          }, context.tr('export.notSaved')),
                           icon: Icons.save_alt_rounded,
-                          label: 'حفظ في المعرض',
+                          label: context.tr('export.saveToGallery'),
                         ),
                       ),
                     ],
@@ -495,10 +500,10 @@ class _ExportScreenState extends State<ExportScreen> {
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: _report()));
                 ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('نُسخ تقرير التصدير')));
+                    SnackBar(content: Text(context.tr('export.reportCopied'))));
               },
               icon: const Icon(Icons.copy_rounded, size: 18),
-              label: const Text('نسخ تقرير التصدير'),
+              label: Text(context.tr('export.copyReport')),
             ),
           ),
         ],

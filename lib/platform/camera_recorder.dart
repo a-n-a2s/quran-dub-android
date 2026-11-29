@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import '../l10n/strings.dart';
 
 class RecordedVideo {
   final String path;
@@ -17,14 +18,13 @@ class CameraPermissionStatus {
 class CameraPermissionDeniedException implements Exception {
   const CameraPermissionDeniedException();
   @override
-  String toString() =>
-      'يلزم منح صلاحية الكاميرا والميكروفون لتصوير مقطع من داخل التطبيق.';
+  String toString() => trNow('camera.permission');
 }
 
 class NoCameraAppException implements Exception {
   const NoCameraAppException();
   @override
-  String toString() => 'لا يوجد تطبيق كاميرا على الجهاز.';
+  String toString() => trNow('camera.none');
 }
 
 /// تصوير فيديو (مع صوت) من جوا التطبيق (يوم 6، المواصفات القسم 2): intent

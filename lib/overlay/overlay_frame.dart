@@ -7,9 +7,16 @@ import 'overlay_layout.dart';
 import 'overlay_metrics.dart';
 import 'overlay_style.dart';
 import 'overlay_timeline.dart';
+import 'overlay_translation.dart';
 import 'tafsir_display.dart';
 
 export 'overlay_colors.dart';
+export 'overlay_translation.dart' show OverlayTranslationTexts;
+
+/// خط الترجمات اللاتينية فوق الفيديو (يوم 12): Amiri (SIL OFL)، يغطي كل حروف
+/// الترجمات المضمّنة ومنها حروف النقحرة (ā ḥ ṣ ʿ…)، ويتناسق مع خط التفسير.
+const String translationFontFamily = 'Amiri';
+const double _translationLineHeight = 1.45;
 
 /// عائلة خط التفسير ورقم الآية الافتراضية (Amiri، SIL OFL). (يوم 9: الخط صار
 /// اختيار المستخدم، [TafsirFont].)
@@ -75,6 +82,9 @@ class AyahOverlayFrame extends StatelessWidget {
   /// مفاتيح بالتصدير.
   final Map<OverlayElement, GlobalKey>? elementKeys;
 
+  /// نصوص الترجمات المحمّلة (يوم 12). null/فارغة = لا ترجمة تظهر.
+  final OverlayTranslationTexts? translations;
+
   const AyahOverlayFrame({
     super.key,
     required this.videoWidth,
@@ -83,6 +93,7 @@ class AyahOverlayFrame extends StatelessWidget {
     this.style = const OverlayStyle(),
     this.surahName,
     this.elementKeys,
+    this.translations,
   });
 
   @override
@@ -111,6 +122,7 @@ class AyahOverlayFrame extends StatelessWidget {
                       style: style.forSegment(c.item.index),
                       surahName: surahName,
                       elementKeys: elementKeys,
+                      translations: translations ?? OverlayTranslationTexts.empty,
                     ),
                   ),
                 ),
@@ -128,6 +140,7 @@ class _OverlayContent extends StatelessWidget {
   final OverlayStyle style;
   final SurahNameLookup? surahName;
   final Map<OverlayElement, GlobalKey>? elementKeys;
+  final OverlayTranslationTexts translations;
 
   const _OverlayContent({
     required this.segment,
@@ -135,7 +148,10 @@ class _OverlayContent extends StatelessWidget {
     required this.style,
     required this.surahName,
     required this.elementKeys,
+    required this.translations,
   });
+
+  OverlayTranslation get tr => style.translation;
 
   OverlayMetrics get m => metrics;
   OverlayTextColor get color => style.color;
@@ -157,8 +173,7 @@ class _OverlayContent extends StatelessWidget {
       case OverlayElement.reciter:
         w = _reciter(p, withKeys);
       case OverlayElement.translation:
-        // العنصر والإعداد بس (يوم 9)؛ المصدر والنص يوم 12.
-        w = null;
+        w = _ayahTranslation(p, withKeys);
     }
     if (w == null) return null;
     w = _backdrop(w, p.scale);
@@ -199,43 +214,104 @@ class _OverlayContent extends StatelessWidget {
         decoration: TextDecoration.none,
       );
 
-  Widget? _tafsir(ElementPlacement p, bool withKeys) {
-    final t = TafsirDisplay.forDisplay(segment, style.tafsirMode);
-    if (t.isEmpty) return null;
+  /// نص لاتيني (ترجمة) LTR داخل الإطار العربي، بخط [translationFontFamily].
+  TextStyle _latin(double size, double scale) => TextStyle(
+        fontFamily: translationFontFamily,
+        fontSize: size * scale,
+        height: _translationLineHeight,
+        color: color.text,
+        shadows: _shadows,
+        decoration: TextDecoration.none,
+      );
+
+  (int, int)? get _ref {
+    final s = segment.surah, a = segment.ayah;
+    if (!segment.isAyah || s == null || a == null || a < 1) return null;
+    return (s, a);
+  }
+
+  /// ترجمة معنى الآية (سطر تحت الآية). الآية العربية لا تُستبدل أبدًا. لا
+  /// تُقسَّم على أجزاء الآية: تظهر كاملة تحت كل جزء.
+  Widget? _ayahTranslation(ElementPlacement p, bool withKeys) {
+    final lang = tr.ayah, r = _ref;
+    if (lang == null || r == null) return null;
+    final raw = translations.ayahText(lang, r.$1, r.$2);
+    if (raw == null) return null;
     return Text(
-      t,
-      key: withKeys ? const ValueKey('overlay-tafsir') : null,
+      translationForOverlay(raw),
+      key: withKeys ? const ValueKey('overlay-translation') : null,
       textAlign: TextAlign.center,
-      textDirection: TextDirection.rtl,
-      style: _plain(m.tafsirFontSize, p.scale),
+      textDirection: TextDirection.ltr,
+      style: _latin(m.unit * OverlayMetrics.translationSizeRatio, p.scale),
+    );
+  }
+
+  Widget? _tafsir(ElementPlacement p, bool withKeys) {
+    final arabic = TafsirDisplay.forDisplay(segment, style.tafsirMode);
+    final lang = tr.tafsir, r = _ref;
+    final raw = lang == null || r == null ? null : translations.tafsirText(lang, r.$1, r.$2);
+    final translated = raw == null ? null : translationForOverlay(raw);
+    final showArabic = arabic.isNotEmpty &&
+        (translated == null || tr.tafsirMode == TafsirTranslationMode.both);
+    if (!showArabic && translated == null) return null;
+    final ar = showArabic
+        ? Text(
+            arabic,
+            key: withKeys && translated == null ? const ValueKey('overlay-tafsir') : null,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: _plain(m.tafsirFontSize, p.scale),
+          )
+        : null;
+    if (translated == null) return ar;
+    final en = Text(
+      translated,
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      style: _latin(m.tafsirFontSize * 0.92, p.scale),
+    );
+    return Column(
+      key: withKeys ? const ValueKey('overlay-tafsir') : null,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (ar != null) ...[ar, SizedBox(height: m.gap * 0.6 * p.scale)],
+        en,
+      ],
     );
   }
 
   Widget? _surahRef(ElementPlacement p, bool withKeys) {
-    final t = surahRefText(segment, surahName);
+    final lang = tr.surahRef, r = _ref;
+    final latin = lang == null || r == null ? null : translations.surahRefText(lang, r.$1, r.$2);
+    final t = latin ?? surahRefText(segment, surahName);
     if (t == null) return null;
     return Text(
       t,
       key: withKeys ? const ValueKey('overlay-surah-ref') : null,
       textAlign: TextAlign.center,
-      textDirection: TextDirection.rtl,
+      textDirection: latin == null ? TextDirection.rtl : TextDirection.ltr,
       maxLines: OverlayMetrics.singleLineElementMaxLines,
       overflow: TextOverflow.ellipsis,
-      style: _plain(m.unit * OverlayMetrics.surahRefSizeRatio, p.scale),
+      style: latin == null
+          ? _plain(m.unit * OverlayMetrics.surahRefSizeRatio, p.scale)
+          : _latin(m.unit * OverlayMetrics.surahRefSizeRatio, p.scale),
     );
   }
 
   Widget? _reciter(ElementPlacement p, bool withKeys) {
-    final t = style.reciterName.trim();
+    final latin = tr.reciterLatin ? style.reciterNameLatin.trim() : '';
+    final t = latin.isNotEmpty ? latin : style.reciterName.trim();
     if (t.isEmpty) return null;
     return Text(
       t,
       key: withKeys ? const ValueKey('overlay-reciter') : null,
       textAlign: TextAlign.center,
-      textDirection: TextDirection.rtl,
+      textDirection: latin.isNotEmpty ? TextDirection.ltr : TextDirection.rtl,
       maxLines: OverlayMetrics.singleLineElementMaxLines,
       overflow: TextOverflow.ellipsis,
-      style: _plain(m.unit * OverlayMetrics.reciterSizeRatio, p.scale),
+      style: latin.isNotEmpty
+          ? _latin(m.unit * OverlayMetrics.reciterSizeRatio, p.scale)
+          : _plain(m.unit * OverlayMetrics.reciterSizeRatio, p.scale),
     );
   }
 

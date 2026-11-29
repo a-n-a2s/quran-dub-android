@@ -11,19 +11,21 @@ import '../matching/quran_matcher_service.dart';
 import 'quran_text_source.dart';
 import 'recitation_segment.dart';
 import 'segment_builder.dart';
+import '../l10n/strings.dart';
 
 /// مراحل خط الأنابيب (لشاشة التقدّم).
 enum PipelineStage { preparingModel, preparingQuran, decodingAudio, recognizing, matching, done }
 
 extension PipelineStageLabel on PipelineStage {
-  String get label => switch (this) {
-        PipelineStage.preparingModel => 'تجهيز محرك التعرف',
-        PipelineStage.preparingQuran => 'تجهيز نص القرآن والتفسير',
-        PipelineStage.decodingAudio => 'استخراج الصوت',
-        PipelineStage.recognizing => 'التعرف على التلاوة',
-        PipelineStage.matching => 'مطابقة الآيات والتوقيت',
-        PipelineStage.done => 'اكتمل',
-      };
+  /// اسم المرحلة بلغة الواجهة (يوم 12).
+  String label([AppStrings? s]) => (s ?? AppStrings.current).t(switch (this) {
+        PipelineStage.preparingModel => 'stage.model',
+        PipelineStage.preparingQuran => 'stage.quran',
+        PipelineStage.decodingAudio => 'stage.decode',
+        PipelineStage.recognizing => 'stage.recognize',
+        PipelineStage.matching => 'stage.match',
+        PipelineStage.done => 'stage.done',
+      });
 }
 
 class PipelineResult {

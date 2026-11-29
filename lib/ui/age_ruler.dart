@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
+import '../l10n/strings.dart';
 
 /// مسطرة أرقام أفقية. الأرقام بتكبر لليمين دايماً (حتى بالواجهة العربية، زي
 /// المسطرة الحقيقية).
@@ -109,7 +110,7 @@ class _AgeRulerPickerState extends State<AgeRulerPicker> {
       ),
     );
     return Semantics(
-      label: 'العمر',
+      label: context.tr('onb.ageLabel'),
       value: '${_current.value}',
       child: SizedBox(
         height: widget.height,

@@ -25,6 +25,7 @@ import '../../editor/waveform.dart';
 import '../../pipeline/recitation_segment.dart';
 import '../../ui/app_theme.dart';
 import 'segment_timeline_view.dart' show segmentBlockLabel, segmentBlockStyle;
+import '../../l10n/strings.dart';
 
 /// مقاسات المسارات (بكسلات منطقية).
 class TimelineMetrics {
@@ -564,7 +565,7 @@ class _TimelinePainter extends CustomPainter {
     _fill.color = const Color(0x0FFFFFFF);
     canvas.drawRRect(RRect.fromLTRBR(x0, top, xEnd, top + h, const Radius.circular(8)), _fill);
     if (segments.isEmpty) {
-      final tp = label('اضغط + لإضافة آية');
+      final tp = label(trNow('seg.addHint'));
       tp.paint(canvas, Offset(size.width / 2 - tp.width / 2, top + (h - tp.height) / 2));
     }
     RRect? selRect;

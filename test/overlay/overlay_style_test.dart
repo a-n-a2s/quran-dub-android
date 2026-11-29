@@ -84,9 +84,8 @@ void main() {
       expect(partial.isEnabled(OverlayElement.tafsir), isTrue);
     });
 
-    test('الترجمة معطّلة (يوم 12)، والباقي متاح', () {
-      expect(OverlayElement.translation.available, isFalse);
-      for (final e in OverlayElement.values.where((e) => e != OverlayElement.translation)) {
+    test('كل العناصر متاحة (الترجمة صار لها مصدر يوم 12)', () {
+      for (final e in OverlayElement.values) {
         expect(e.available, isTrue);
       }
       expect(OverlayElement.values.length, 5);

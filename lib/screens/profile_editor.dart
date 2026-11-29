@@ -8,17 +8,15 @@ import '../ui/app_settings.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import 'onboarding_screen.dart';
+import '../l10n/strings.dart';
 
 Future<void> showProfileEditor(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (ctx) => Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: const ProfileEditorPanel(),
-      ),
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+      child: const ProfileEditorPanel(),
     ),
   );
 }
@@ -67,11 +65,11 @@ class _ProfileEditorPanelState extends State<ProfileEditorPanel> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('ملفك الشخصي',
+            Text(context.tr('settings.profile'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: kUiFont, fontSize: 22, fontWeight: FontWeight.w700, color: p.text)),
             const SizedBox(height: 4),
-            Text('يبقى على جهازك فقط',
+            Text(context.tr('profile.local'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, color: p.textMuted)),
             const SizedBox(height: 18),
@@ -85,7 +83,7 @@ class _ProfileEditorPanelState extends State<ProfileEditorPanel> {
             const SizedBox(height: 14),
             AgeInput(age: _age, onChanged: (v) => setState(() => _age = v)),
             const SizedBox(height: 18),
-            GoldButton(label: 'حفظ', icon: Icons.check_rounded, onPressed: _save),
+            GoldButton(label: context.tr('common.save'), icon: Icons.check_rounded, onPressed: _save),
           ],
         ),
       ),

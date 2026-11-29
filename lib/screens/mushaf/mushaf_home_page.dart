@@ -12,6 +12,8 @@ import '../../ui/app_theme.dart';
 import '../../ui/ayah_widgets.dart';
 import 'mushaf_page_view.dart' show kMushafFont;
 import 'mushaf_reader_screen.dart';
+import '../../l10n/strings.dart';
+import '../../l10n/surah_names.dart';
 
 class MushafHomePage extends StatefulWidget {
   /// للاختبارات (اللقطات): نص بحث مبدئي.
@@ -73,10 +75,10 @@ class _MushafHomePageState extends State<MushafHomePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('مصحفي',
+                          Text(context.tr('nav.mushaf'),
                               style: TextStyle(
                                   fontFamily: kUiFont, fontSize: 28, fontWeight: FontWeight.w700, color: p.text)),
-                          Text('المصحف كاملًا بالرسم العثماني مع التفسير الميسر، دون إنترنت',
+                          Text(context.tr('mushaf.subtitle'),
                               style: TextStyle(fontFamily: kUiFont, fontSize: 13, color: p.textMuted)),
                         ],
                       ),
@@ -98,19 +100,19 @@ class _MushafHomePageState extends State<MushafHomePage> {
                   onChanged: (v) => setState(() => _q = v),
                   style: TextStyle(fontFamily: kUiFont, fontSize: 16, color: p.text),
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن الآية',
+                    hintText: context.tr('mushaf.search'),
                     prefixIcon: Icon(Icons.search_rounded, color: p.accentText),
                     suffixIcon: _q.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'مسح',
+                            tooltip: context.tr('mushaf.clear'),
                             onPressed: () => setState(() {
                               _search.clear();
                               _q = '';
                             }),
                             icon: Icon(Icons.close_rounded, color: p.textMuted),
                           ),
-                    helperText: _q.isEmpty ? 'بنص الآية، أو اسم السورة، أو مثلًا ٢:٢٥٥' : null,
+                    helperText: _q.isEmpty ? context.tr('mushaf.searchHelp') : null,
                   ),
                 ),
               ),
@@ -140,9 +142,9 @@ class _MushafHomePageState extends State<MushafHomePage> {
                   ),
                 ),
               ),
-              const SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, 10),
-                sliver: SliverToBoxAdapter(child: SectionTitle('السور')),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+                sliver: SliverToBoxAdapter(child: SectionTitle(context.tr('mushaf.surahs'))),
               ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -186,8 +188,8 @@ class _MushafHomePageState extends State<MushafHomePage> {
         sliver: SliverToBoxAdapter(
           child: Text(
             count == 0
-                ? 'لا توجد نتائج. جرّب كلمة من الآية، أو اسم السورة، أو رقمها مثل ٢:٢٥٥'
-                : '${toArabicIndic(count)}${ayahs.length >= 50 ? '+' : ''} نتيجة',
+                ? context.tr('mushaf.noResults')
+                : context.tr('mushaf.results', {'n': '${context.strings.digits('$count')}${ayahs.length >= 50 ? '+' : ''}'}),
             style: TextStyle(fontFamily: kUiFont, fontSize: 13, color: p.textMuted),
           ),
         ),
@@ -243,7 +245,7 @@ class _ContinueCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('تابع القراءة: صفحة ${toArabicIndic(page)}',
+                Text(context.tr('mushaf.continue', {'p': page}),
                     style: TextStyle(fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: p.text)),
                 // اسم السورة بالخط العثماني، والأرقام بخط الواجهة (خط المصحف بيرسم
                 // الأرقام كعلامة نهاية آية).
@@ -253,7 +255,7 @@ class _ContinueCard extends StatelessWidget {
                         text: s.fullName,
                         style: TextStyle(fontFamily: kMushafFont, fontSize: 15, height: 1.5, color: p.accentText)),
                     TextSpan(
-                        text: '  •  الجزء ${toArabicIndic(index.page(page).juz)}',
+                        text: '  •  ${context.tr('mushaf.juz', {'n': index.page(page).juz})}',
                         style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, color: p.textMuted)),
                   ]),
                   maxLines: 1,
@@ -294,15 +296,17 @@ class SurahTile extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(fontFamily: kMushafFont, fontSize: 23, height: 1.45, color: p.text)),
                 Text(
-                    '${surah.meccan ? 'مكية' : 'مدنية'} • ${toArabicIndic(surah.ayahCount)} ${surah.ayahCount <= 10 && surah.ayahCount >= 3 ? 'آيات' : 'آية'}',
+                    '${context.tr(surah.meccan ? 'mushaf.meccan' : 'mushaf.medinan')} • '
+                    '${context.tr(surah.ayahCount <= 10 && surah.ayahCount >= 3 ? 'mushaf.ayatFew' : 'mushaf.ayatMany', {'n': surah.ayahCount})}'
+                    '${context.appLang == AppLang.ar ? '' : ' • ${SurahNames.instance.latin(surah.number) ?? ''}'}',
                     style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
               ],
             ),
           ),
           Column(
             children: [
-              Text('صفحة', style: TextStyle(fontFamily: kUiFont, fontSize: 10.5, color: p.textMuted)),
-              Text(toArabicIndic(surah.startPage),
+              Text(context.tr('mushaf.page'), style: TextStyle(fontFamily: kUiFont, fontSize: 10.5, color: p.textMuted)),
+              Text(context.strings.digits('${surah.startPage}'),
                   style: TextStyle(fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: p.accentText)),
             ],
           ),
@@ -326,7 +330,7 @@ class _StarNumber extends StatelessWidget {
       child: CustomPaint(
         painter: _StarPainter(),
         child: Center(
-          child: Text(toArabicIndic(n),
+          child: Text(context.strings.digits('$n'),
               style: TextStyle(fontFamily: kUiFont, fontSize: n > 99 ? 12.5 : 14, fontWeight: FontWeight.w700, color: p.text)),
         ),
       ),
@@ -390,12 +394,12 @@ class SearchResultTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${s.name} • الآية ${toArabicIndic(ayah.ayah)} • صفحة ${toArabicIndic(ayah.page)}',
+                  context.tr('mushaf.resultLine', {'s': s.name, 'a': ayah.ayah, 'p': ayah.page}),
                   style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, color: p.accentText),
                 ),
               ),
               GoldButton(
-                label: 'اذهب',
+                label: context.tr('mushaf.go'),
                 icon: Icons.menu_book_rounded,
                 height: 36,
                 fontSize: 13.5,

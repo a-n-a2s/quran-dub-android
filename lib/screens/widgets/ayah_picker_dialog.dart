@@ -8,19 +8,18 @@ import 'package:flutter/material.dart';
 import '../../data/models/ayah.dart';
 import '../../data/models/surah.dart';
 import '../../data/quran_database.dart';
+import '../../l10n/strings.dart';
+import '../../l10n/surah_names.dart';
 
 const Color _gold = Color(0xFFD9B55E);
 
 /// بيرجّع (سورة، آية) أو null لو المستخدم لغى. [initial] = اقتراح (مثلاً من
 /// `RecitationSegment.suggestedRef` أو الآية الحالية).
 Future<(int, int)?> showAyahPicker(BuildContext context,
-    {(int, int)? initial, String title = 'اختيار الآية'}) {
+    {(int, int)? initial, String? title}) {
   return showDialog<(int, int)>(
     context: context,
-    builder: (_) => Directionality(
-      textDirection: TextDirection.rtl,
-      child: _AyahPickerDialog(initial: initial, title: title),
-    ),
+    builder: (ctx) => _AyahPickerDialog(initial: initial, title: title ?? ctx.tr('pick.title')),
   );
 }
 
@@ -77,7 +76,7 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
       });
       _loadPreview();
     } catch (e) {
-      if (mounted) setState(() => _error = 'تعذّرت قراءة السور: $e');
+      if (mounted) setState(() => _error = context.tr('pick.loadError', {'e': '$e'}));
     }
   }
 
@@ -130,9 +129,9 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
 
   String _surahName(int n) {
     for (final s in _surahs) {
-      if (s.number == n) return s.nameArabic;
+      if (s.number == n) return SurahNames.instance.displayName(s, AppStrings.current.lang);
     }
-    return 'سورة $n';
+    return trNow('project.surahN', {'n': '$n'});
   }
 
   @override
@@ -155,10 +154,10 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
                 autofocus: false,
                 textDirection: TextDirection.rtl,
                 style: const TextStyle(fontSize: 16),
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                  hintText: 'ابحث بنص الآية، أو اكتب 50:27',
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  hintText: context.tr('pick.search'),
+                  prefixIcon: const Icon(Icons.search),
                 ),
                 onChanged: _onSearch,
               ),
@@ -176,8 +175,8 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
                       Navigator.of(context).pop((a.surahNumber, a.ayahNumber)),
                 ),
               const Divider(height: 24),
-              const Text('أو اختر السورة والآية:',
-                  style: TextStyle(fontSize: 13, color: Colors.white70)),
+              Text(context.tr('pick.orChoose'),
+                  style: const TextStyle(fontSize: 13, color: Colors.white70)),
               const SizedBox(height: 6),
               Row(
                 children: [
@@ -189,7 +188,8 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
                       items: [
                         for (final x in _surahs)
                           DropdownMenuItem(
-                              value: x, child: Text('${x.number}. ${x.nameArabic}')),
+                              value: x,
+                              child: Text('${x.number}. ${SurahNames.instance.displayName(x, context.appLang)}')),
                       ],
                       onChanged: (x) {
                         if (x == null) return;
@@ -212,7 +212,7 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
                             _loadPreview();
                           },
                   ),
-                  Text('آية $_ayah', style: const TextStyle(fontSize: 15)),
+                  Text(context.tr('pick.ayahN', {'n': '$_ayah'}), style: const TextStyle(fontSize: 15)),
                   IconButton(
                     constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                     icon: const Icon(Icons.add),
@@ -251,10 +251,10 @@ class _AyahPickerDialogState extends State<_AyahPickerDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.of(context).pop(), child: const Text('إلغاء')),
+            onPressed: () => Navigator.of(context).pop(), child: Text(context.tr('common.cancel'))),
         FilledButton(
           onPressed: s == null ? null : () => Navigator.of(context).pop((s.number, _ayah)),
-          child: Text(s == null ? 'اختيار' : 'اختيار ${s.number}:$_ayah'),
+          child: Text(s == null ? context.tr('pick.choose') : context.tr('pick.chooseRef', {'r': '${s.number}:$_ayah'})),
         ),
       ],
     );

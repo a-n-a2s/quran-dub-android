@@ -3,6 +3,7 @@
 import '../overlay/overlay_metrics.dart';
 import '../overlay/overlay_style.dart';
 import '../overlay/overlay_timeline.dart';
+import '../overlay/overlay_translation.dart';
 import '../pipeline/project_input.dart';
 import '../pipeline/recitation_segment.dart';
 import 'export_plan.dart';
@@ -27,6 +28,9 @@ class ExportRequest {
   /// أدوات الفيديو (يوم 11): القص والصوت والتغميق. null = الافتراضي للمشروع.
   final VideoTools? tools;
 
+  /// نصوص الترجمات المحمّلة (يوم 12): نفس اللي بالمعاينة.
+  final OverlayTranslationTexts? translations;
+
   const ExportRequest({
     required this.input,
     required this.segments,
@@ -35,6 +39,7 @@ class ExportRequest {
     this.surahNames,
     this.keepWorkFiles = false,
     this.tools,
+    this.translations,
   });
 
   VideoTools get effectiveTools {

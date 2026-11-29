@@ -1,4 +1,5 @@
 // حالة التصدير وتقدّمه ورسائل الخطأ (يوم 8). جزء صافي بدون Flutter.
+import '../l10n/strings.dart';
 
 /// مراحل التصدير بالترتيب.
 enum ExportPhase {
@@ -57,22 +58,18 @@ enum ExportErrorKind {
   static ExportErrorKind parse(String? s) => ExportErrorKind.values
       .firstWhere((k) => k.name == s, orElse: () => ExportErrorKind.unknown);
 
-  String get message => switch (this) {
-        noSpace =>
-          'المساحة على الجهاز لا تكفي للفيديو. أفرِغ بعض المساحة وحاول مرة أخرى.',
-        encoderUnsupported =>
-          'الجهاز لا يدعم ترميز فيديو بهذه الأبعاد أو الجودة (H.264). جرّب مقطعًا أصغر.',
-        decoderUnsupported =>
-          'تعذّرت قراءة صيغة الفيديو الأصلي على هذا الجهاز.',
-        inputMissing => 'ملف الفيديو الأصلي (أو ملف التلاوة) غير موجود. اختره من جديد.',
-        overlay => 'حدث خطأ أثناء رسم النص على الفيديو.',
-        io => 'حدث خطأ في قراءة الملف أو كتابته.',
-        timeout =>
-          'أوقف نظام أندرويد التصدير لأنه استغرق وقتًا طويلًا في الخلفية. افتح التطبيق وحاول مرة أخرى.',
-        foreground =>
-          'رفض نظام أندرويد تشغيل خدمة التصدير في الخلفية على هذا الجهاز. انسخ تقرير التصدير وأرسله.',
-        unknown => 'حدث خطأ في التصدير.',
-      };
+  /// رسالة للمستخدم بلغة الواجهة (يوم 12).
+  String get message => trNow(switch (this) {
+        noSpace => 'exportErr.noSpace',
+        encoderUnsupported => 'exportErr.encoder',
+        decoderUnsupported => 'exportErr.decoder',
+        inputMissing => 'exportErr.input',
+        overlay => 'exportErr.overlay',
+        io => 'exportErr.io',
+        timeout => 'exportErr.timeout',
+        foreground => 'exportErr.foreground',
+        unknown => 'exportErr.unknown',
+      });
 }
 
 /// حالة التصدير زي ما بتجي من الـ Kotlin (`ExportHub.kt`).
@@ -167,13 +164,13 @@ class ExportStatus {
 
   /// سطر للمستخدم.
   String get label => switch (phase) {
-        ExportPhase.idle => 'جاهز للتصدير',
-        ExportPhase.preparing => 'تجهيز النص…',
-        ExportPhase.encoding => 'تصدير الفيديو…',
-        ExportPhase.saving => 'الحفظ في المعرض…',
-        ExportPhase.done => 'اكتمل التصدير ✅',
+        ExportPhase.idle => trNow('export.ready'),
+        ExportPhase.preparing => trNow('export.preparing'),
+        ExportPhase.encoding => trNow('export.encoding'),
+        ExportPhase.saving => trNow('export.saving'),
+        ExportPhase.done => trNow('export.done'),
         ExportPhase.failed => (error ?? ExportErrorKind.unknown).message,
-        ExportPhase.cancelled => 'أُلغي التصدير.',
+        ExportPhase.cancelled => trNow('export.cancelled'),
       };
 }
 

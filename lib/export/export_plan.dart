@@ -14,6 +14,7 @@ import '../overlay/overlay_layout.dart';
 import '../overlay/overlay_metrics.dart';
 import '../overlay/overlay_timeline.dart';
 import 'export_settings.dart';
+import '../l10n/strings.dart';
 
 /// الشريط الأفقي من الفيديو اللي فيه النص (بعرض الفيديو كامل). بنرسم وبنحرق
 /// هالشريط بس بدل الإطار كامل (ذاكرة أقل بكتير، خصوصاً 4K).
@@ -267,5 +268,25 @@ class ExportPlan {
           'endMs': trimEndSeconds == null ? null : (trimEndSeconds! * 1000).round(),
         },
         'darken': darken,
+        // نصوص الإشعارات بلغة الواجهة (يوم 12)؛ الـ Kotlin يرجع للعربية لو غابت.
+        'ui': exportNotificationStrings(),
       };
+}
+
+/// نصوص إشعارات التصدير بلغة الواجهة الحالية (مفاتيح `notif.*` بدون البادئة).
+Map<String, String> exportNotificationStrings([AppStrings? s]) {
+  final st = s ?? AppStrings.current;
+  const keys = [
+    'channelProgress', 'channelProgressDesc', 'channelDone', 'channelDoneDesc', 'exportVideo',
+    'exportTitle', 'preparing', 'exporting', 'ready', 'savedGallery', 'tapToOpen', 'failed',
+    'failedTitle', 'shareVideo', 'err.noSpace', 'err.encoder', 'err.decoder', 'err.input',
+    'err.timeout', 'err.foreground', 'err.unknown',
+  ];
+  return {
+    for (final k in keys) k: st.t('notif.$k'),
+    'cancel': st.t('common.cancel'),
+    'share': st.t('export.share'),
+    'saving': st.t('export.saving'),
+    'percent': st.t('common.percent', {'p': '{t}'}),
+  };
 }

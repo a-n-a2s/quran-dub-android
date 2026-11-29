@@ -10,6 +10,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import '../editor/project_edit_store.dart';
+import '../l10n/strings.dart';
 import '../pipeline/project_input.dart';
 import '../pipeline/recitation_segment.dart';
 
@@ -31,6 +32,13 @@ class RecentProject {
 
   /// موجة مصغّرة (0..1) للبطاقة.
   final List<double> wave;
+
+  /// أرقام السور بالمشروع وأول/آخر آية (يوم 12)، عشان العنوان يتكتب بلغة
+  /// الواجهة وقت العرض ([localizedProjectTitle]). المشاريع الأقدم بدونها
+  /// بتعرض [title]/[subtitle] المحفوظين.
+  final List<int> surahs;
+  final int firstAyah;
+  final int lastAyah;
 
   /// معلومات الفيديو ([width]/[height] الخام قبل الدوران، زي [VideoInfo]).
   VideoInfo get videoInfo => VideoInfo(
@@ -66,6 +74,9 @@ class RecentProject {
     this.hasAudioTrack = true,
     required this.updatedAt,
     this.wave = const [],
+    this.surahs = const [],
+    this.firstAyah = 0,
+    this.lastAyah = 0,
   });
 
   Map<String, Object?> toJson() => {
@@ -84,6 +95,9 @@ class RecentProject {
         'has_audio': hasAudioTrack,
         'updated': updatedAt.millisecondsSinceEpoch,
         'wave': [for (final v in wave) (v * 100).round()],
+        if (surahs.isNotEmpty) 'surahs': surahs,
+        if (surahs.isNotEmpty) 'first': firstAyah,
+        if (surahs.isNotEmpty) 'last': lastAyah,
       };
 
   static RecentProject? fromJson(Object? j) {
@@ -108,6 +122,12 @@ class RecentProject {
           for (final v in (j['wave'] as List?) ?? const [])
             if (v is num) (v / 100).clamp(0.0, 1.0).toDouble()
         ],
+        surahs: [
+          for (final v in (j['surahs'] as List?) ?? const [])
+            if (v is num) v.toInt()
+        ],
+        firstAyah: (j['first'] as num?)?.toInt() ?? 0,
+        lastAyah: (j['last'] as num?)?.toInt() ?? 0,
       );
     } catch (_) {
       return null;
@@ -119,53 +139,77 @@ class RecentProject {
 String recentProjectId(String videoPath) =>
     projectEditFileName(videoPath).replaceAll('project_edits_', '').replaceAll('.json', '');
 
-/// عنوان المشروع من المقاطع: "ق • ٢٧–٣٠" مثلاً، و"عدة سور" لو أكثر من سورة.
-/// [surahName] بيرجع اسم السورة (أو null).
-({String title, String subtitle, int ayahs}) describeProject(
-    List<RecitationSegment> segments, String? Function(int surah) surahName) {
+/// عنوان المشروع من المقاطع: "ق" + "الآيات ٢٧–٣٠" مثلاً، و"... وغيرها" لو أكثر
+/// من سورة. [surahName] بيرجع اسم السورة (أو null). النصوص بلغة الواجهة الحالية.
+({String title, String subtitle, int ayahs, List<int> surahs, int first, int last})
+    describeProject(List<RecitationSegment> segments, String? Function(int surah) surahName) {
   final refs = <(int, int)>{};
   for (final s in segments) {
     if (s.isAyah && s.surah != null && s.ayah != null && s.ayah! > 0) {
       refs.add((s.surah!, s.ayah!));
     }
   }
-  if (refs.isEmpty) return (title: 'مشروع بدون آيات', subtitle: '', ayahs: 0);
+  if (refs.isEmpty) {
+    return (title: trNow('project.noAyahs'), subtitle: '', ayahs: 0, surahs: const <int>[], first: 0, last: 0);
+  }
   final surahs = {for (final r in refs) r.$1}.toList()..sort();
-  String name(int s) {
-    final n = surahName(s);
-    return (n == null || n.trim().isEmpty) ? 'سورة $s' : n.trim();
-  }
-
-  if (surahs.length == 1) {
-    final ayahs = [for (final r in refs) r.$2]..sort();
-    final a = toArabicDigits('${ayahs.first}');
-    final b = toArabicDigits('${ayahs.last}');
-    return (
-      title: name(surahs.first),
-      subtitle: ayahs.first == ayahs.last ? 'الآية $a' : 'الآيات $a–$b',
-      ayahs: refs.length,
-    );
-  }
+  final ayahs = [for (final r in refs) if (r.$1 == surahs.first) r.$2]..sort();
+  final d = describeRefs(
+      surahs: surahs, first: ayahs.first, last: ayahs.last, count: refs.length, surahName: surahName);
   return (
-    title: '${name(surahs.first)} وغيرها',
-    subtitle: '${toArabicDigits('${surahs.length}')} سور • ${toArabicDigits('${refs.length}')} آية',
+    title: d.title,
+    subtitle: d.subtitle,
     ayahs: refs.length,
+    surahs: surahs,
+    first: ayahs.first,
+    last: ayahs.last,
   );
 }
 
-/// أرقام عربية-هندية.
-String toArabicDigits(String s) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  final b = StringBuffer();
-  for (final c in s.codeUnits) {
-    if (c >= 48 && c <= 57) {
-      b.write(d[c - 48]);
-    } else {
-      b.writeCharCode(c);
-    }
+/// نفس العنوان من الأرقام المحفوظة (للعرض بلغة الواجهة).
+({String title, String subtitle}) describeRefs({
+  required List<int> surahs,
+  required int first,
+  required int last,
+  required int count,
+  required String? Function(int surah) surahName,
+  AppStrings? strings,
+}) {
+  final st = strings ?? AppStrings.current;
+  String name(int s) {
+    final n = surahName(s);
+    return (n == null || n.trim().isEmpty) ? st.t('project.surahN', {'n': '$s'}) : n.trim();
   }
-  return b.toString();
+
+  if (surahs.length == 1) {
+    final a = st.digits('$first');
+    final b = st.digits('$last');
+    return (
+      title: name(surahs.first),
+      subtitle: first == last ? st.t('project.ayah', {'a': a}) : st.t('project.ayahRange', {'a': a, 'b': b}),
+    );
+  }
+  return (
+    title: st.t('project.andOthers', {'name': name(surahs.first)}),
+    subtitle: st.t('project.multi', {'s': surahs.length, 'a': count}),
+  );
 }
+
+/// عنوان بطاقة المشروع بلغة الواجهة (المشاريع القديمة: المحفوظ كما هو).
+({String title, String subtitle}) localizedProjectTitle(
+    RecentProject p, String? Function(int surah) surahName, AppStrings strings) {
+  if (p.surahs.isEmpty) return (title: p.title, subtitle: p.subtitle);
+  return describeRefs(
+      surahs: p.surahs,
+      first: p.firstAyah,
+      last: p.lastAyah,
+      count: p.ayahCount,
+      surahName: surahName,
+      strings: strings);
+}
+
+/// أرقام الواجهة: عربية-هندية بالعربية، ولاتينية بباقي لغات الواجهة (يوم 12).
+String toArabicDigits(String s) => AppStrings.current.digits(s);
 
 /// تصغير موجة (peaks) لـ [n] قيمة للبطاقة (أعلى قيمة بكل جزء، مطبّعة).
 List<double> downsampleWave(List<double> peaks, {int n = 48}) {

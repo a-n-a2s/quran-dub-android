@@ -1,0 +1,67 @@
+[
+ {
+  "key": "english_saheeh",
+  "lang": "en",
+  "kind": "ayah",
+  "by": "Saheeh International — Noor International Center",
+  "tafsirName": null,
+  "source": "QuranEnc.com",
+  "url": "https://quranenc.com/en/browse/english_saheeh",
+  "version": "1.1.2",
+  "sha256": "7471e19bb74c4239e8c83c57997d8ab8e75998b985c9e259f7a4fa284df7f8db",
+  "ayahs": 6236,
+  "footnotes": 1613
+ },
+ {
+  "key": "indonesian_affairs",
+  "lang": "id",
+  "kind": "ayah",
+  "by": "Kementerian Agama Republik Indonesia (Kemenag)",
+  "tafsirName": null,
+  "source": "QuranEnc.com",
+  "url": "https://quranenc.com/en/browse/indonesian_affairs",
+  "version": "1.0.1",
+  "sha256": "267e3c9ad0b9a41d2e254040e546202fdb4aa22ae6c96fc950e000ea84451323",
+  "ayahs": 6236,
+  "footnotes": 825
+ },
+ {
+  "key": "malay_basumayyah",
+  "lang": "ms",
+  "kind": "ayah",
+  "by": "Sheikh Abdullah Muhammad Basmeih (Tafsir Pimpinan Ar-Rahman)",
+  "tafsirName": null,
+  "source": "QuranEnc.com",
+  "url": "https://quranenc.com/en/browse/malay_basumayyah",
+  "version": null,
+  "sha256": "8fe3168165e3d86a439e6a71d6be81380d3d4af9eba51a4b71c8499b0bc9ac2a",
+  "ayahs": 6236,
+  "footnotes": 0
+ },
+ {
+  "key": "english_mokhtasar",
+  "lang": "en",
+  "kind": "tafsir",
+  "by": "Markaz Tafsir li-d-Dirasat al-Qur’aniyyah",
+  "tafsirName": "Al-Mukhtasar fi Tafsir al-Qur’an al-Karim",
+  "source": "QuranEnc.com",
+  "url": "https://quranenc.com/en/browse/english_mokhtasar",
+  "version": null,
+  "sha256": "de0e2edfc9d4a4a6fd88bda1959f70bdd283b803bf7bb5fb6203e7f382da0782",
+  "ayahs": 6236,
+  "footnotes": 0
+ },
+ {
+  "key": "indonesian_mokhtasar",
+  "lang": "id",
+  "kind": "tafsir",
+  "by": "Markaz Tafsir li-d-Dirasat al-Qur’aniyyah",
+  "tafsirName": "Al-Mukhtaṣar fī Tafsīr Al-Qur’ān Al-Karīm",
+  "source": "QuranEnc.com",
+  "url": "https://quranenc.com/en/browse/indonesian_mokhtasar",
+  "version": null,
+  "sha256": "c3cb71abd8908b0ce20edd21658b1e62a2ede3937141d0893289b7425420055d",
+  "ayahs": 6236,
+  "footnotes": 0
+ }
+]

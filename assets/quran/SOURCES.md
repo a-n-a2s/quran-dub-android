@@ -57,3 +57,47 @@ gzip ليبقى حجمه داخل APK صغير.
   بدقة 100% (تم التحقق برمجياً وقت التجهيز).
 - "التفسير الميسر" بالتحديد هو المطلوب بخطة التطبيق (تفسير ميسّر ومختصر
   مناسب لعرضه مع كل آية بدون إطالة).
+
+## 4. ترجمات معاني القرآن وترجمات التفسير (يوم 12)
+
+كل الترجمات منقولة **حرفيًا** من موسوعة القرآن الكريم **QuranEnc.com** (مركز رواد
+الترجمة، بالتعاون مع جهات علمية؛ والمراجعة بإشراف رواد)، نُزّلت بالـ API الرسمي
+(`tool/translations/fetch_quranenc.py` عبر workflow `fetch-translations.yml`) وبُنيت
+بـ `tool/translations/build_assets.py` الذي **لا يغيّر أي حرف** ويتحقق من أن الآيات
+(السورة، الآية) مطابقة لملف المصحف بالضبط (6236). البصمات والمعلومات في
+`translations/manifest.json`.
+
+| الملف | اللغة | النوع | المترجم / الجهة | الإصدار | الحواشي |
+|---|---|---|---|---|---|
+| `english_saheeh` | English | ترجمة المعاني | Saheeh International — صادرة عن Noor International Center | 1.1.2 | 1613 |
+| `indonesian_affairs` | Bahasa Indonesia | ترجمة المعاني | وزارة الشؤون الدينية الإندونيسية (Kemenag)، بإشراف رواد | 1.0.1 | 825 |
+| `malay_basumayyah` | Bahasa Melayu | ترجمة المعاني | الشيخ عبد الله محمد بسميه (Tafsir Pimpinan Ar-Rahman) | غير مذكور بالـ API | 0 |
+| `english_mokhtasar` | English | ترجمة تفسير | ترجمة **المختصر في تفسير القرآن الكريم** (مركز تفسير للدراسات القرآنية) | غير مذكور بالـ API | 0 |
+| `indonesian_mokhtasar` | Bahasa Indonesia | ترجمة تفسير | ترجمة **المختصر في تفسير القرآن الكريم** (مركز تفسير) | غير مذكور بالـ API | 0 |
+
+**شروط QuranEnc (بالحرف من الموقع):** "Contents of the translations can be downloaded
+and re-published, with the following terms and conditions: 1. No modification, addition,
+or deletion of the content. 2. Clearly referring to the publisher and the source
+(QuranEnc.com). 3. Mentioning the version number when re-publishing the translation.
+4. Keeping the transcript information inside the document. 5. Notifying the source
+(QuranEnc.com) of any note on the translation. 6. Updating the translation according to
+the latest version issued from the source (QuranEnc.com). 7. Inappropriate advertisements
+must not be included when displaying translations of the meanings of the Noble Quran."
+
+**ملاحظات مهمة:**
+- **ترجمة التفسير ليست ترجمة "التفسير الميسر"**: لا توجد على QuranEnc ترجمة منشورة
+  للميسر بهذه اللغات، فاعتمدنا ترجمة "المختصر في التفسير" (تفسير مختصر معتمد)،
+  **بموافقة أنس (2026-11-29)، وبطلبه لا يُكتب اسم التفسير تحت كل ترجمة على الفيديو**
+  (المصدر مذكور هنا وفي صفحة المصادر). **لا توجد ترجمة تفسير ملايوية** → الخيار
+  مطفأ للملايوية.
+- **العرض فوق الفيديو**: نخفي أرقام الحواشي فقط (`[12]`) ورقم الآية في أول النص
+  (`255. `) لأن رقم الآية يظهر أصلًا؛ ولا نحذف أي كلمة. النص الكامل مع الحواشي
+  يظهر في "مصحفي".
+- **الملايوية**: المفتاح `malay_basumayyah` يعمل بالـ API لكنه غير مدرج بقائمة
+  الترجمات، والإصدار غير مذكور. (إرشادات ماليزيا تطلب موافقة JAKIM/KDN لنشر نص
+  القرآن رقميًا؛ قرار أنس 2026-11-29: المتابعة بدونها.)
+- الاستخدام التجاري غير مذكور بشروط QuranEnc؛ قرار أنس: لا مشكلة (وقد لا يكون
+  في التطبيق اشتراك مدفوع أصلًا).
+- **أسماء السور بالحروف اللاتينية** (`translations/surah_names.json`): النقحرة الشائعة
+  (`name_simple`: Al-Fatihah، Al-Baqarah، Ali 'Imran…) من Quran.com API v4، وهي واحدة
+  في الإنجليزية والإندونيسية والملايوية. أسماء أعلام، لا ترجمة لمعاني القرآن.

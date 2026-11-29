@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import '../../editor/timeline_geometry.dart';
 import '../../editor/waveform.dart';
 import '../../pipeline/recitation_segment.dart';
+import '../../l10n/strings.dart';
 
 const Color _gold = Color(0xFFD9B55E);
 const Color _track = Color(0xFF0B271D);
@@ -198,8 +199,8 @@ class _SegmentTimelineViewState extends State<SegmentTimelineView> {
         children: [
           Row(
             children: [
-              _zoomButton(Icons.zoom_out, 'تصغير الخط', () => _zoomBy(1 / 1.6)),
-              _zoomButton(Icons.zoom_in, 'تكبير الخط', () => _zoomBy(1.6)),
+              _zoomButton(Icons.zoom_out, trNow('ed.zoomOut'), () => _zoomBy(1 / 1.6)),
+              _zoomButton(Icons.zoom_in, trNow('ed.zoomIn'), () => _zoomBy(1.6)),
               const Spacer(),
               ValueListenableBuilder<double>(
                 valueListenable: widget.playhead,
@@ -341,10 +342,9 @@ class _SegmentTimelineViewState extends State<SegmentTimelineView> {
                           color: Colors.white),
                     ),
                     if (review && w > 40)
-                      const Text('بحاجة إلى مراجعة',
+                      Text(trNow('seg.needsReview'),
                           maxLines: 1,
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(fontSize: 10, color: Colors.white)),
+                          style: const TextStyle(fontSize: 10, color: Colors.white)),
                   ],
                 ),
         ),
@@ -411,11 +411,11 @@ String segmentBlockLabel(RecitationSegment s) {
   switch (s.kind) {
     case SegmentKind.nonQuran:
       final t = (s.userText ?? '').trim();
-      return t.isEmpty ? 'فارغ' : t;
+      return t.isEmpty ? trNow('seg.empty') : t;
     case SegmentKind.basmala:
-      return 'بسملة';
+      return trNow('seg.basmala');
     case SegmentKind.istiadha:
-      return 'استعاذة';
+      return trNow('seg.istiadha');
     case SegmentKind.fullAyah:
     case SegmentKind.partialAyah:
       final r = '${s.surah}:${s.ayah}';
@@ -438,11 +438,11 @@ class _Legend extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Wrap(children: [
-        dot(_gold, 'آية'),
-        dot(_review, 'بحاجة إلى مراجعة'),
-        dot(Colors.teal, 'بسملة'),
-        dot(Colors.lightBlueAccent, 'نص المستخدم'),
-        dot(Colors.white38, 'فارغ / استعاذة'),
+        dot(_gold, trNow('ed.kindAyah')),
+        dot(_review, trNow('seg.needsReview')),
+        dot(Colors.teal, trNow('seg.basmala')),
+        dot(Colors.lightBlueAccent, trNow('ed.customText')),
+        dot(Colors.white38, '${trNow('seg.empty')} / ${trNow('seg.istiadha')}'),
       ]),
     );
   }

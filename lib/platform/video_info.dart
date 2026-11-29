@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 import '../pipeline/project_input.dart';
+import '../l10n/strings.dart';
 
 /// معلومات الفيديو من Kotlin (`VideoInfoReader.kt`، يوم 6): العرض/الارتفاع
 /// الخام، الدوران، المدة، fps، وفي مسار صوت. حساب الأبعاد بعد الدوران نفسه
@@ -13,7 +14,7 @@ class VideoInfoReader {
   static Future<VideoInfo> read(String path) async {
     final r =
         await _channel.invokeMapMethod<String, Object?>('getInfo', {'path': path});
-    if (r == null) throw const VideoInfoException('تعذّرت قراءة معلومات الفيديو');
+    if (r == null) throw VideoInfoException(trNow('video.infoError'));
     return VideoInfo.fromJson({
       'width': r['width'],
       'height': r['height'],
@@ -34,7 +35,7 @@ class VideoInfoReader {
       'width': width,
       'height': height,
     });
-    if (r == null) throw const VideoInfoException('تعذّرت قراءة إطار');
+    if (r == null) throw VideoInfoException(trNow('video.frameError'));
     return r;
   }
 

@@ -72,6 +72,7 @@ data class ExportPlan(
 
         fun parse(json: String): ExportPlan {
             val o = JSONObject(json)
+            UiText.load(o.optJSONObject("ui"))
             val audio = o.getJSONObject("audio")
             val band = o.getJSONObject("band")
             val cuesJson = o.getJSONArray("cues")

@@ -12,6 +12,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import '../l10n/strings.dart';
 
 /// حدود العمر المقبول (قرار يوم 11: 5–100).
 const int kMinAge = 5;
@@ -123,16 +124,16 @@ String cleanName(String raw) {
 /// null = الاسم مقبول، وإلا رسالة الخطأ بالعربي.
 String? validateName(String raw) {
   final s = cleanName(raw);
-  if (s.isEmpty) return 'اكتب اسمك';
-  if (!RegExp(r'[\p{L}]', unicode: true).hasMatch(s)) return 'يجب أن يحتوي الاسم على حروف';
+  if (s.isEmpty) return trNow('profile.nameEmpty');
+  if (!RegExp(r'[\p{L}]', unicode: true).hasMatch(s)) return trNow('profile.nameLetters');
   return null;
 }
 
 /// null = العمر مقبول، وإلا رسالة الخطأ.
 String? validateAge(int? age) {
-  if (age == null) return 'اختر عمرك';
+  if (age == null) return trNow('profile.ageEmpty');
   if (age < kMinAge || age > kMaxAge) {
-    return 'يجب أن يكون العمر بين $kMinAge و$kMaxAge';
+    return trNow('profile.ageRange', {'a': '$kMinAge', 'b': '$kMaxAge'});
   }
   return null;
 }

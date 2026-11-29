@@ -28,14 +28,14 @@ object ExportNotifications {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_PROGRESS, "تقدّم التصدير", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "تقدّم تصدير الفيديو بالخلفية"
+            NotificationChannel(CHANNEL_PROGRESS, UiText.t("channelProgress", "تقدّم التصدير"), NotificationManager.IMPORTANCE_LOW).apply {
+                description = UiText.t("channelProgressDesc", "تقدّم تصدير الفيديو في الخلفية")
                 setShowBadge(false)
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_DONE, "انتهاء التصدير", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "عند جاهزية الفيديو أو حدوث خطأ"
+            NotificationChannel(CHANNEL_DONE, UiText.t("channelDone", "انتهاء التصدير"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = UiText.t("channelDoneDesc", "عند جاهزية الفيديو أو حدوث خطأ")
             }
         )
     }
@@ -57,7 +57,7 @@ object ExportNotifications {
         )
         return NotificationCompat.Builder(ctx, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_stat_ayah)
-            .setContentTitle(if (title.isEmpty()) "تصدير الفيديو" else "تصدير: $title")
+            .setContentTitle(if (title.isEmpty()) UiText.t("exportVideo", "تصدير الفيديو") else UiText.t("exportTitle", "تصدير: {t}", title))
             .setContentText(text)
             .setProgress(100, percent.coerceIn(0, 100), indeterminate)
             .setOngoing(true)
@@ -66,7 +66,7 @@ object ExportNotifications {
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openAppIntent(ctx))
-            .addAction(0, "إلغاء", cancel)
+            .addAction(0, UiText.t("cancel", "إلغاء"), cancel)
             .build()
     }
 
@@ -80,7 +80,7 @@ object ExportNotifications {
             .setType("video/mp4")
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        return Intent.createChooser(send, "مشاركة الفيديو")
+        return Intent.createChooser(send, UiText.t("shareVideo", "مشاركة الفيديو"))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
@@ -96,14 +96,14 @@ object ExportNotifications {
         )
         val n = NotificationCompat.Builder(ctx, CHANNEL_DONE)
             .setSmallIcon(R.drawable.ic_stat_ayah)
-            .setContentTitle("الفيديو جاهز ✅")
+            .setContentTitle(UiText.t("ready", "الفيديو جاهز ✅"))
             .setContentText(
                 (if (title.isEmpty()) "" else "$title — ") +
-                    (if (saved) "محفوظ في المعرض (Movies/AyahStudio)" else "اضغط للفتح")
+                    (if (saved) UiText.t("savedGallery", "محفوظ في المعرض (Movies/AyahStudio)") else UiText.t("tapToOpen", "اضغط للفتح"))
             )
             .setAutoCancel(true)
             .setContentIntent(view)
-            .addAction(0, "مشاركة", share)
+            .addAction(0, UiText.t("share", "مشاركة"), share)
             .build()
         nm.notify(ID_DONE, n)
     }
@@ -114,7 +114,7 @@ object ExportNotifications {
         if (!nm.areNotificationsEnabled()) return
         val n = NotificationCompat.Builder(ctx, CHANNEL_DONE)
             .setSmallIcon(R.drawable.ic_stat_ayah)
-            .setContentTitle(if (title.isEmpty()) "لم يكتمل التصدير" else "لم يكتمل التصدير: $title")
+            .setContentTitle(if (title.isEmpty()) UiText.t("failed", "لم يكتمل التصدير") else UiText.t("failedTitle", "لم يكتمل التصدير: {t}", title))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setAutoCancel(true)

@@ -1,5 +1,6 @@
 // صور النص للتصدير = نفس إطار المعاينة بالبكسل (يوم 8). بالخطوط الحقيقية
 // (KFGQPC/أميري من assets/fonts)، مش خط الاختبار.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -17,6 +18,7 @@ import 'package:quran_dub/overlay/overlay_layout.dart';
 import 'package:quran_dub/overlay/overlay_metrics.dart';
 import 'package:quran_dub/overlay/overlay_style.dart';
 import 'package:quran_dub/overlay/overlay_timeline.dart';
+import 'package:quran_dub/overlay/overlay_translation.dart';
 import 'package:quran_dub/pipeline/recitation_segment.dart';
 
 import 'fixtures.dart';
@@ -61,11 +63,33 @@ OverlayLayout moved(OverlayElement e, double cx, double top, {double scale = 1})
     OverlayLayout.reference
         .update(e, (p) => p.copyWith(anchor: ElementAnchor(cx, top), scale: scale));
 
+/// نصوص الترجمات الحقيقية من الأصول (يوم 12).
+List<String> _assetTexts(String key) {
+  final j = jsonDecode(utf8.decode(gzip.decode(
+      File('assets/quran/translations/$key.json.gz').readAsBytesSync()))) as Map<String, dynamic>;
+  return [for (final t in j['t'] as List) t as String];
+}
+
+late OverlayTranslationTexts trTexts;
+
+/// الترجمة كلها شغّالة: سطر ترجمة الآية + تفسير مترجم مع العربي + اسم سورة لاتيني.
+OverlayLayout translationLayout({ElementAnchor? trAnchor}) => OverlayLayout.reference
+    .update(OverlayElement.translation, (p) => p.copyWith(enabled: true, anchor: trAnchor))
+    .update(OverlayElement.surahRef, (p) => p.copyWith(enabled: true));
+
 void main() {
   setUpAll(() async {
     await loadFont('KFGQPC Hafs', 'assets/fonts/KFGQPC_HafsUthmanic_v18.ttf');
     await loadFont('Amiri Quran', 'assets/fonts/AmiriQuran.ttf');
     await loadFont('Amiri', 'assets/fonts/Amiri-Regular.ttf');
+    trTexts = OverlayTranslationTexts(
+      ayah: {'en': _assetTexts('english_saheeh'), 'id': _assetTexts('indonesian_affairs')},
+      tafsir: {'en': _assetTexts('english_mokhtasar')},
+      surahNames: const {
+        'en': {2: 'Al-Baqarah', 50: 'Qaf'},
+        'id': {2: 'Al-Baqarah', 50: 'Qaf'},
+      },
+    );
   });
 
   final styles = <String, OverlayStyle>{
@@ -109,6 +133,16 @@ void main() {
         segmentScales: {
           0: {OverlayElement.ayah: 1.6, OverlayElement.tafsir: 1.6}
         }),
+    // يوم 12: الترجمات (الآية + التفسير مع العربي + اسم السورة اللاتيني).
+    'ترجمة EN للآية والتفسير (الاثنان) واسم السورة + ظل 100%': OverlayStyle(
+        shadowStrength: 1.0,
+        layout: translationLayout(),
+        translation: const OverlayTranslation(
+            ayah: 'en', tafsir: 'en', tafsirMode: TafsirTranslationMode.both, surahRef: 'en')),
+    'ترجمة ID مسحوبة لتحت (85%) + تفسير مترجم فقط': OverlayStyle(
+        shadowStrength: 1.0,
+        layout: translationLayout(trAnchor: const ElementAnchor(0.5, 0.85)),
+        translation: const OverlayTranslation(ayah: 'id', tafsir: 'en', surahRef: 'id')),
     'تفسير تحت الآية صغير 60% وآية بدون': OverlayStyle(
         shadowStrength: 0.7,
         layout: OverlayLayout.reference
@@ -139,7 +173,8 @@ void main() {
               band: band,
               item: item,
               style: st.value,
-              surahNames: surahNames);
+              surahNames: surahNames,
+              translations: trTexts);
 
           final fullKey = GlobalKey(), bandKey = GlobalKey();
           await tester.pumpWidget(MaterialApp(
@@ -155,6 +190,7 @@ void main() {
                     cue: OverlayCue(item, 1),
                     style: st.value,
                     surahName: (n) => surahNames[n],
+                    translations: trTexts,
                   ),
                 ),
                 // صورة التصدير.

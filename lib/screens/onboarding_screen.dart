@@ -15,6 +15,8 @@ import '../ui/animated_logo.dart';
 import '../ui/app_settings.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
+import '../l10n/strings.dart';
+import '../ui/language_picker.dart';
 
 class OnboardingScreen extends StatefulWidget {
   /// للاختبارات (اللقطات): يبلّش من خطوة معيّنة.
@@ -23,7 +25,11 @@ class OnboardingScreen extends StatefulWidget {
   /// بيتنادى بعد الحفظ (الافتراضي: `AppSettings.saveProfile` بيبدّل الشاشة).
   final ValueChanged<UserProfile>? onDone;
 
-  const OnboardingScreen({super.key, this.initialStep = 0, this.onDone});
+  /// حركة زر اللغة الدائمة (تُطفأ باللقطات فقط).
+  final bool animateLanguageButton;
+
+  const OnboardingScreen(
+      {super.key, this.initialStep = 0, this.onDone, this.animateLanguageButton = true});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -102,24 +108,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
             child: Column(
               children: [
                 SizedBox(
-                  height: 52,
-                  child: AnimatedOpacity(
-                    opacity: _step == 0 ? 0 : 1,
-                    duration: const Duration(milliseconds: 250),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 8),
-                        IconButton(
-                          tooltip: 'رجوع',
-                          onPressed: _step == 0 ? null : () => _go(_step - 1),
-                          icon: Icon(Icons.arrow_back_rounded, color: p.text),
+                  height: 56,
+                  child: Stack(
+                    children: [
+                      AnimatedOpacity(
+                        opacity: _step == 0 ? 0 : 1,
+                        duration: const Duration(milliseconds: 250),
+                        child: IgnorePointer(
+                          ignoring: _step == 0,
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 8),
+                              IconButton(
+                                tooltip: context.tr('onb.back'),
+                                onPressed: _step == 0 ? null : () => _go(_step - 1),
+                                // أيقونات الأسهم تنقلب تلقائيًا مع اتجاه اللغة.
+                                icon: Icon(Icons.arrow_back_rounded, color: p.text),
+                              ),
+                              const Spacer(),
+                              _Dots(count: 2, index: math.max(0, _step - 1)),
+                              const Spacer(),
+                              const SizedBox(width: 56),
+                            ],
+                          ),
                         ),
-                        const Spacer(),
-                        _Dots(count: 2, index: math.max(0, _step - 1)),
-                        const Spacer(),
-                        const SizedBox(width: 56),
-                      ],
-                    ),
+                      ),
+                      // كبسة "Language" (يوم 12، طلب أنس): بأعلى شاشة الترحيب.
+                      PositionedDirectional(
+                        top: 6,
+                        end: 14,
+                        child: AnimatedSlide(
+                          offset: _step == 0 ? Offset.zero : const Offset(0, -1.4),
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedOpacity(
+                            opacity: _step == 0 ? 1 : 0,
+                            duration: const Duration(milliseconds: 250),
+                            child: IgnorePointer(
+                              ignoring: _step != 0,
+                              child: LanguageButton(animate: widget.animateLanguageButton),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -239,14 +271,14 @@ class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixi
                   0.3,
                   0.75,
                   Column(children: [
-                    Text('أهلاً وسهلاً',
+                    Text(context.tr('onb.welcome'),
                         style: TextStyle(
                             fontFamily: kUiFont, fontSize: 16, color: p.accentText, letterSpacing: 0.5)),
                     const SizedBox(height: 6),
                     ShaderMask(
                       shaderCallback: (r) => AyahColors.goldVertical.createShader(r),
-                      child: const Text('آية ستوديو',
-                          style: TextStyle(
+                      child: Text(context.tr('app.name'),
+                          style: const TextStyle(
                               fontFamily: kUiFont,
                               fontSize: 38,
                               fontWeight: FontWeight.w700,
@@ -254,23 +286,23 @@ class _WelcomeStepState extends State<_WelcomeStep> with TickerProviderStateMixi
                               height: 1.25)),
                     ),
                     const SizedBox(height: 10),
-                    Text('ارفع مقطعًا فيه تلاوة، وسنكتب فوقه الآيات بالرسم العثماني وتفسيرها، متزامنةً مع الصوت',
+                    Text(context.tr('onb.intro'),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontFamily: kUiFont, fontSize: 15, height: 1.6, color: p.textMuted)),
                   ]),
                 ),
                 const SizedBox(height: 26),
-                _reveal(0.45, 0.9, const _Feature(Icons.graphic_eq_rounded, 'تعرّف تلقائي على التلاوة', 'بأي صوت، وعلى جهازك دون خادم')),
+                _reveal(0.45, 0.9, _Feature(Icons.graphic_eq_rounded, context.tr('onb.f1'), context.tr('onb.f1s'))),
                 const SizedBox(height: 10),
-                _reveal(0.52, 0.95, const _Feature(Icons.subject_rounded, 'التفسير الميسر تحت كل آية', 'ويمكنك تعديل كل شيء بنفسك')),
+                _reveal(0.52, 0.95, _Feature(Icons.subject_rounded, context.tr('onb.f2'), context.tr('onb.f2s'))),
                 const SizedBox(height: 10),
-                _reveal(0.6, 1, const _Feature(Icons.menu_book_rounded, 'مصحفي', 'المصحف كاملًا داخل التطبيق، دون إنترنت')),
+                _reveal(0.6, 1, _Feature(Icons.menu_book_rounded, context.tr('nav.mushaf'), context.tr('onb.f3s'))),
                 const SizedBox(height: 30),
                 _reveal(
                   0.7,
                   1,
                   GoldButton(
-                    label: 'لنبدأ',
+                    label: context.tr('onb.start'),
                     icon: Icons.arrow_forward_rounded,
                     height: 58,
                     fontSize: 19,
@@ -383,15 +415,15 @@ class _NameStep extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
       child: Column(
         children: [
-          const _StepHeader(
+          _StepHeader(
             icon: Icons.person_rounded,
-            title: 'ما اسمك؟',
-            sub: 'نستخدمه فقط للترحيب بك داخل التطبيق.\nويبقى على جهازك.',
+            title: context.tr('onb.nameTitle'),
+            sub: context.tr('onb.nameSub'),
           ),
           const SizedBox(height: 30),
           NameField(controller: controller, focus: focus, error: error, onChanged: onChanged, onSubmitted: onNext),
           const SizedBox(height: 28),
-          GoldButton(label: 'التالي', icon: Icons.arrow_forward_rounded, height: 56, onPressed: onNext),
+          GoldButton(label: context.tr('onb.next'), icon: Icons.arrow_forward_rounded, height: 56, onPressed: onNext),
         ],
       ),
     );
@@ -428,7 +460,7 @@ class NameField extends StatelessWidget {
       onSubmitted: (_) => onSubmitted?.call(),
       style: TextStyle(fontFamily: kUiFont, fontSize: 22, fontWeight: FontWeight.w600, color: p.text),
       decoration: InputDecoration(
-        hintText: 'اسمك',
+        hintText: context.tr('onb.nameHint'),
         counterText: '',
         errorText: error,
         prefixIcon: Icon(Icons.badge_outlined, color: p.accentText),
@@ -462,8 +494,10 @@ class _AgeStep extends StatelessWidget {
         children: [
           _StepHeader(
             icon: Icons.cake_rounded,
-            title: name.isEmpty ? 'كم عمرك؟' : 'كم عمرك يا $name؟',
-            sub: 'اسحب المسطرة، أو اضغط على الرقم واكتبه.',
+            title: name.isEmpty
+                ? context.tr('onb.ageTitle')
+                : context.tr('onb.ageTitleName', {'name': name}),
+            sub: context.tr('onb.ageSub'),
           ),
           const SizedBox(height: 22),
           AgeInput(age: age, onChanged: onAge),
@@ -474,7 +508,7 @@ class _AgeStep extends StatelessWidget {
               Icon(Icons.lock_outline_rounded, size: 16, color: p.textMuted),
               const SizedBox(width: 6),
               Flexible(
-                child: Text('يبقى اسمك وعمرك على جهازك، ولا نرسلهما إلى أي مكان.',
+                child: Text(context.tr('onb.privacy'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontFamily: kUiFont, fontSize: 12, color: p.textMuted)),
               ),
@@ -482,7 +516,7 @@ class _AgeStep extends StatelessWidget {
           ),
           const SizedBox(height: 26),
           GoldButton(
-            label: saving ? 'لحظة…' : 'انتهينا، لنبدأ',
+            label: saving ? context.tr('onb.wait') : context.tr('onb.finish'),
             icon: Icons.check_rounded,
             height: 56,
             onPressed: saving ? null : onDone,
@@ -529,7 +563,7 @@ class _AgeInputState extends State<AgeInput> {
 
   void _commit() {
     final v = parseAgeInput(_text.text);
-    final err = v == null ? 'اكتب رقمًا' : validateAge(v);
+    final err = v == null ? context.tr('onb.typeNumber') : validateAge(v);
     if (err != null) {
       HapticFeedback.heavyImpact();
       setState(() => _error = err);
@@ -567,7 +601,7 @@ class _AgeInputState extends State<AgeInput> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('سنة', style: TextStyle(fontFamily: kUiFont, fontSize: 16, color: p.accentText)),
+              Text(context.tr('onb.years'), style: TextStyle(fontFamily: kUiFont, fontSize: 16, color: p.accentText)),
               const SizedBox(width: 8),
               Icon(Icons.edit_rounded, size: 15, color: p.textMuted),
             ],
@@ -605,7 +639,7 @@ class _AgeInputState extends State<AgeInput> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  RoundIconButton(icon: Icons.check_rounded, gold: true, size: 50, tooltip: 'تم', onPressed: _commit),
+                  RoundIconButton(icon: Icons.check_rounded, gold: true, size: 50, tooltip: context.tr('onb.ok'), onPressed: _commit),
                 ],
               ),
             ),
@@ -624,7 +658,7 @@ class _AgeInputState extends State<AgeInput> {
           TextButton.icon(
             onPressed: _typing ? _commit : _startTyping,
             icon: Icon(_typing ? Icons.straighten_rounded : Icons.keyboard_rounded, size: 18),
-            label: Text(_typing ? 'العودة إلى المسطرة' : 'أو اكتب الرقم'),
+            label: Text(_typing ? context.tr('onb.backToRuler') : context.tr('onb.orType')),
           ),
         ],
       ),
