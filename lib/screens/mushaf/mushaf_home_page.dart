@@ -113,6 +113,7 @@ class _MushafHomePageState extends State<MushafHomePage> {
                             icon: Icon(Icons.close_rounded, color: p.textMuted),
                           ),
                     helperText: _q.isEmpty ? context.tr('mushaf.searchHelp') : null,
+                    helperMaxLines: 3,
                   ),
                 ),
               ),
