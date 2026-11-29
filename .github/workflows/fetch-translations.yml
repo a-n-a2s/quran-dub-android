@@ -23,6 +23,7 @@ jobs:
           ONLY_KEYS: ${{ github.event.inputs.only_keys || 'english_saheeh,indonesian_affairs,malay_basumayyah,english_mokhtasar,indonesian_mokhtasar' }}
           EXTRA_KEYS: malay_basumayyah:ms,english_mokhtasar:en,indonesian_mokhtasar:id
         run: |
+          python3 tool/translations/fetch_surah_names.py "$RUNNER_TEMP/out"
           python3 tool/translations/fetch_quranenc.py "$RUNNER_TEMP/out"
       - name: نشر على فرع translation-data
         run: |
