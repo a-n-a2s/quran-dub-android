@@ -23,6 +23,8 @@ const String kMushafFontFamily = 'KFGQPC Hafs';
 class MushafFit {
   MushafFit._();
 
+  static int dbgLayouts = 0; // TEMP-DIAG
+  static int dbgMicros = 0; // TEMP-DIAG
   static final Map<String, double> _cache = {};
   static final Queue<_Job> _queue = Queue();
   static bool _running = false;
@@ -105,6 +107,15 @@ class _Job {
   bool step() => _steps.moveNext();
 
   double _heightAt(double size) {
+    final sw = Stopwatch()..start(); // TEMP-DIAG
+    final r = _heightAt0(size);
+    MushafFit.dbgLayouts++; // TEMP-DIAG
+    MushafFit.dbgMicros += sw.elapsedMicroseconds; // TEMP-DIAG
+    if (MushafFit.dbgLayouts < 400) debugPrint('DIAG layout p=$page size=${size.toStringAsFixed(2)} h=${r.toStringAsFixed(1)} limit=${h.toStringAsFixed(1)} w=${w.toStringAsFixed(1)} us=${sw.elapsedMicroseconds}'); // TEMP-DIAG
+    return r;
+  }
+
+  double _heightAt0(double size) {
     var total = 0.0;
     for (final b in _blocks) {
       switch (b) {
