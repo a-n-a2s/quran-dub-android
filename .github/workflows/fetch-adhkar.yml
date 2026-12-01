@@ -1,0 +1,22 @@
+name: تنزيل الأذكار (probe)
+on:
+  push:
+    branches: [ "fetch-adhkar" ]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tool/adhkar/probe.py "$RUNNER_TEMP/out"
+      - name: نشر
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/out"
+          git init -q -b adhkar-data
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "adhkar data probe"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" adhkar-data
