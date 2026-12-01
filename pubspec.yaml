@@ -39,6 +39,8 @@ flutter:
     # ترجمات المعاني والتفسير (يوم 12، QuranEnc) + أسماء السور اللاتينية.
     - assets/quran/translations/
     - assets/branding/
+    # أذكار الصباح والمساء (حصن المسلم).
+    - assets/adhkar/
   # خطوط الآية والتفسير (يوم 7) — الرخص بـ assets/fonts/LICENSES.md
   fonts:
     # خط الواجهة (الهوية الجديدة 2026-11-28) — IBM Plex Sans Arabic، OFL.

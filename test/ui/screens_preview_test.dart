@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_dub/adhkar/adhkar_data.dart';
 import 'package:quran_dub/l10n/strings.dart';
 import 'package:quran_dub/overlay/overlay_translation.dart';
 import 'package:quran_dub/translations/translation_repository.dart';
@@ -27,6 +28,7 @@ import 'package:quran_dub/pipeline/recitation_segment.dart';
 import 'package:quran_dub/profile/user_profile.dart';
 import 'package:quran_dub/projects/recent_projects.dart';
 import 'package:quran_dub/screens/about_developer_screen.dart';
+import 'package:quran_dub/screens/adhkar_screen.dart';
 import 'package:quran_dub/screens/home_screen.dart';
 import 'package:quran_dub/screens/mushaf/ayah_actions_sheet.dart';
 import 'package:quran_dub/screens/mushaf/mushaf_home_page.dart';
@@ -593,7 +595,8 @@ void main() {
     });
     await _settle(t);
     expect(find.text('Automatic transcription of Quran verses'), findsOneWidget);
-    expect(find.text('Recent Quran projects'), findsOneWidget);
+    expect(find.text('Morning & Evening Adhkar'), findsOneWidget);
+    expect(find.text('Recent Quran projects'), findsNothing);
     expect(find.byKey(const ValueKey('home-mushaf-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-divider-1')), findsOneWidget);
     expect(Directionality.of(t.element(find.text('Home'))), TextDirection.ltr);
@@ -608,6 +611,50 @@ void main() {
     expect(find.byKey(const ValueKey('home-divider-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-reserved')), findsOneWidget);
     await _shot(t, '14b_home_en_bottom');
+  });
+
+  testWidgets('الرئيسية: بطاقة الأذكار ← خياران ← أذكار الصباح بعدّاد، وبالعربي والملايو', (t) async {
+    await phone(t);
+    final dir = await t.runAsync(() => Directory.systemTemp.createTemp('ui_prev_adhkar'));
+    AppSettings.storeForTest = RecentProjectsStore(dir!);
+    AppSettings.profile.value = UserProfile.create(name: 'Anas', age: 27);
+    final raw = await t.runAsync(() => File('assets/adhkar/morning_evening.json').readAsString());
+    AdhkarRepository.instance.putForTest(AdhkarRepository.parse(raw!));
+    addTearDown(() => AppSettings.lang.value = null);
+
+    for (final lang in [AppLang.en, AppLang.ar, AppLang.ms]) {
+      AppSettings.lang.value = lang;
+      await t.pumpWidget(_app(const HomeShell()));
+      await t.runAsync(() async {
+        final ctx = _key.currentContext!;
+        await precacheImage(const AssetImage('assets/branding/logo_mark.png'), ctx);
+        await precacheImage(const AssetImage('assets/branding/logo_wave.png'), ctx);
+      });
+      await _settle(t);
+      final card = find.byKey(const ValueKey('home-adhkar-card'));
+      await t.dragUntilVisible(card, find.byType(CustomScrollView).first, const Offset(0, -200));
+      await _settle(t);
+      await t.tap(card);
+      await t.pump(const Duration(milliseconds: 1300));
+      expect(find.byKey(const ValueKey('adhkar-chooser')), findsOneWidget);
+      expect(find.byKey(const ValueKey('adhkar-morning')), findsOneWidget);
+      expect(find.byKey(const ValueKey('adhkar-evening')), findsOneWidget);
+      if (lang == AppLang.en) await _shot(t, '26_adhkar_chooser_en');
+      await t.tap(find.byKey(const ValueKey('adhkar-morning')));
+      await t.pump(const Duration(milliseconds: 600));
+      await _settle(t);
+      expect(find.byKey(const ValueKey('dhikr-75')), findsOneWidget);
+      // الترجمة: الإنجليزية موجودة؛ الملايو غير متوفرة (تنبيه)؛ العربية بلا ترجمة.
+      expect(find.byKey(const ValueKey('adhkar-no-translation')),
+          lang == AppLang.ms ? findsOneWidget : findsNothing);
+      await t.tap(find.byKey(const ValueKey('dhikr-75')));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(AppStrings(lang).digits('1 / 1')), findsWidgets);
+      await _shot(t, '27_adhkar_morning_${lang.code}');
+      await t.tap(find.byKey(const ValueKey('adhkar-reset')));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(AppStrings(lang).digits('0 / 1')), findsWidgets);
+    }
   });
 
   testWidgets('الترحيب: كبسة Language ← لوحة اللغات ← Bahasa Melayu', (t) async {

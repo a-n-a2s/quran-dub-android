@@ -2,7 +2,7 @@
 // خط متقطّع مزخرف:
 //   1) خياران كبيران: "مصحفي" (القرآن الكريم) ثم "النسخ التلقائي لآيات القرآن"
 //      (أكبر قليلًا، فيه تحميل الملف والتصوير).
-//   2) "مشاريع القرآن الأخيرة".
+//   2) "أذكار الصباح والمساء" (تفتح خيارين: الصباح والمساء).
 //   3) مساحة محجوزة فارغة لإضافات لاحقة.
 // وشريط تنقّل سفلي زجاجي بزر رفع ذهبي بالنص. كل النصوص بلغة الواجهة (l10n).
 import 'dart:async';
@@ -25,6 +25,7 @@ import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import '../ui/language_picker.dart';
 import 'about_developer_screen.dart';
+import 'adhkar_screen.dart';
 import 'analysis_screen.dart';
 import 'mushaf/mushaf_home_page.dart';
 import 'profile_editor.dart';
@@ -621,21 +622,12 @@ class HomePage extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(28, 30, 28, 4),
           sliver: SliverToBoxAdapter(child: OrnamentDivider(key: ValueKey('home-divider-1'))),
         ),
-        // ── الصفحة الثانية: مشاريع القرآن الأخيرة ──
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-          sliver: SliverToBoxAdapter(
-            child: SectionTitle(
-              context.tr('home.recentTitle'),
-              trailing: IconButton(
-                tooltip: context.tr('home.allProjects'),
-                onPressed: onSeeAll,
-                icon: Icon(Icons.more_horiz_rounded, color: p.textMuted, size: 30),
-              ),
-            ),
-          ),
+        // ── الصفحة الثانية: أذكار الصباح والمساء (بدل مشاريع القرآن الأخيرة، طلب أنس
+        // 2026-12-01؛ المشاريع بتبويب "مشاريعي") ──
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
+          sliver: SliverToBoxAdapter(child: AdhkarFeatureCard()),
         ),
-        const _RecentList(limit: 4),
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(28, 30, 28, 4),
           sliver: SliverToBoxAdapter(child: OrnamentDivider(key: ValueKey('home-divider-2'))),
