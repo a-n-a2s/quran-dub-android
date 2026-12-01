@@ -543,10 +543,21 @@ class _AgeInputState extends State<AgeInput> {
   final _focus = FocusNode();
   String? _error;
 
+  /// الرقم المعروض أثناء سحب المسطرة. يتغيّر بلا إعادة بناء الشاشة كلها، والقيمة
+  /// تُحفظ عند الأب مرة واحدة حين تستقر المسطرة.
+  late final ValueNotifier<int> _live = ValueNotifier(widget.age);
+
+  @override
+  void didUpdateWidget(covariant AgeInput old) {
+    super.didUpdateWidget(old);
+    if (widget.age != old.age) _live.value = widget.age;
+  }
+
   @override
   void dispose() {
     _text.dispose();
     _focus.dispose();
+    _live.dispose();
     super.dispose();
   }
 
@@ -555,7 +566,7 @@ class _AgeInputState extends State<AgeInput> {
     setState(() {
       _typing = true;
       _error = null;
-      _text.text = '${widget.age}';
+      _text.text = '${_live.value}';
       _text.selection = TextSelection(baseOffset: 0, extentOffset: _text.text.length);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
@@ -582,19 +593,26 @@ class _AgeInputState extends State<AgeInput> {
       behavior: HitTestBehavior.opaque,
       child: Column(
         children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 160),
-            transitionBuilder: (c, a) => FadeTransition(
-              opacity: a,
-              child: ScaleTransition(scale: Tween(begin: 0.85, end: 1.0).animate(a), child: c),
-            ),
-            child: ShaderMask(
-              key: ValueKey(widget.age),
-              shaderCallback: (r) => AyahColors.goldVertical.createShader(r),
+          // الرقم الكبير بتدرّج ذهبي من فرشاة النص نفسه (بلا طبقة ShaderMask تُعاد
+          // بكل رقم)، ويتغيّر وحده أثناء السحب.
+          ValueListenableBuilder<int>(
+            valueListenable: _live,
+            builder: (_, age, __) => AnimatedSwitcher(
+              duration: const Duration(milliseconds: 120),
+              transitionBuilder: (c, a) => FadeTransition(
+                opacity: a,
+                child: ScaleTransition(scale: Tween(begin: 0.92, end: 1.0).animate(a), child: c),
+              ),
               child: Text(
-                toArabicDigits('${widget.age}'),
-                style: const TextStyle(
-                    fontFamily: kUiFont, fontSize: 76, fontWeight: FontWeight.w700, color: Colors.white, height: 1.1),
+                toArabicDigits('$age'),
+                key: ValueKey(age),
+                style: TextStyle(
+                  fontFamily: kUiFont,
+                  fontSize: 76,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                  foreground: Paint()..shader = AyahColors.goldVertical.createShader(const Rect.fromLTWH(0, 0, 1, 84)),
+                ),
               ),
             ),
           ),
@@ -650,8 +668,11 @@ class _AgeInputState extends State<AgeInput> {
             max: kMaxAge,
             value: widget.age,
             onChanged: (v) {
+              _live.value = v;
               if (_typing) setState(() => _typing = false);
-              widget.onChanged(v);
+            },
+            onSettled: (v) {
+              if (v != widget.age) widget.onChanged(v);
             },
           ),
           const SizedBox(height: 4),
