@@ -38,6 +38,16 @@ class AppSettings {
   static ValueNotifier<double> mushafZoom({required bool landscape}) =>
       landscape ? mushafZoomLandscape : mushafZoomPortrait;
 
+  /// فتح ميزة "النسخ التلقائي لآيات القرآن" بكود دخول (نسخة تجريبية، يوم
+  /// 2026-12-01): false لحد ما يتحقق كود صحيح على هذا الجهاز. محلي بس —
+  /// حذف التطبيق يرجّعه false (lib/access/auto_access.dart).
+  static final ValueNotifier<bool> autoUnlocked = ValueNotifier<bool>(false);
+
+  static Future<void> setAutoUnlocked(bool v) async {
+    autoUnlocked.value = v;
+    await _persist();
+  }
+
   static Future<void> setMushafZoom(double v, {required bool landscape}) async {
     mushafZoom(landscape: landscape).value = v;
     await _persist();
@@ -98,6 +108,7 @@ class AppSettings {
       if (j is Map && j['mushafTr'] is String) mushafTranslationLang.value = j['mushafTr'] as String;
       if (j is Map && j['mushafZoomP'] is num) mushafZoomPortrait.value = (j['mushafZoomP'] as num).toDouble();
       if (j is Map && j['mushafZoomL'] is num) mushafZoomLandscape.value = (j['mushafZoomL'] as num).toDouble();
+      if (j is Map && j['autoUnlocked'] is bool) autoUnlocked.value = j['autoUnlocked'] as bool;
     } catch (_) {
       // ملف تالف: الافتراضي.
     }
@@ -118,6 +129,7 @@ class AppSettings {
             if (mushafTranslationLang.value.isNotEmpty) 'mushafTr': mushafTranslationLang.value,
             'mushafZoomP': mushafZoomPortrait.value,
             'mushafZoomL': mushafZoomLandscape.value,
+            'autoUnlocked': autoUnlocked.value,
           }),
           flush: true);
     } catch (_) {}

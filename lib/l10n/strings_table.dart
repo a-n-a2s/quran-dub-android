@@ -115,6 +115,25 @@ const Map<String, List<String>> kStrings = {
   ],
   'home.upload': ['تحميل الملف', 'Upload a file', 'Muat naik fail', 'Unggah file'],
   'home.recordNow': ['أو صوّر مقطعًا الآن', 'or record a clip now', 'atau rakam klip sekarang', 'atau rekam klip sekarang'],
+
+  // ───────────── كود الدخول (نسخة تجريبية) ─────────────
+  'access.badge': ['بحاجة كود دخول', 'Access code needed', 'Perlukan kod akses', 'Perlu kode akses'],
+  'access.title': ['كود الدخول', 'Access code', 'Kod akses', 'Kode akses'],
+  'access.hint': [
+    'هذه ميزة تجريبية. أدخل كود الدخول الذي حصلت عليه لتفعيلها على هذا الجهاز.',
+    'This is a trial feature. Enter the access code you were given to activate it on this device.',
+    'Ini ciri percubaan. Masukkan kod akses yang anda terima untuk mengaktifkannya pada peranti ini.',
+    'Ini fitur percobaan. Masukkan kode akses yang Anda terima untuk mengaktifkannya di perangkat ini.',
+  ],
+  'access.fieldLabel': ['كود الدخول', 'Access code', 'Kod akses', 'Kode akses'],
+  'access.submit': ['تأكيد', 'Confirm', 'Sahkan', 'Konfirmasi'],
+  'access.wrong': ['الكود غير صحيح', 'That code is not correct', 'Kod itu tidak betul', 'Kode itu tidak benar'],
+  'access.unlocked': [
+    'تم تفعيل الميزة على هذا الجهاز',
+    'The feature is now active on this device',
+    'Ciri ini kini aktif pada peranti ini',
+    'Fitur ini kini aktif di perangkat ini',
+  ],
   'home.recentTitle': [
     'مشاريع القرآن الأخيرة',
     'Recent Quran projects',
