@@ -34,6 +34,7 @@ import 'package:quran_dub/screens/mushaf/mushaf_reader_screen.dart';
 import 'package:quran_dub/screens/mushaf/mushaf_page_view.dart';
 import 'package:quran_dub/screens/onboarding_screen.dart';
 import 'package:quran_dub/screens/widgets/editor_timeline.dart';
+import 'package:quran_dub/ui/age_ruler.dart';
 import 'package:quran_dub/ui/app_settings.dart';
 import 'package:quran_dub/ui/app_theme.dart';
 import 'package:quran_dub/ui/ayah_widgets.dart';
@@ -369,7 +370,7 @@ void main() {
     await t.pumpWidget(_app(const OnboardingScreen(initialStep: 2)));
     await _settle(t);
     // سحب المسطرة لعمر تاني (الرقم الكبير بيتحدّث).
-    await t.drag(find.byType(ListWheelScrollView), const Offset(-120, 0));
+    await t.drag(find.byType(AgeRulerPicker), const Offset(-120, 0));
     await t.pump(const Duration(milliseconds: 600));
     await _settle(t);
     await _shot(t, '06_onboarding_age');
