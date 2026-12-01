@@ -31,6 +31,7 @@ import 'package:quran_dub/screens/home_screen.dart';
 import 'package:quran_dub/screens/mushaf/ayah_actions_sheet.dart';
 import 'package:quran_dub/screens/mushaf/mushaf_home_page.dart';
 import 'package:quran_dub/screens/mushaf/mushaf_reader_screen.dart';
+import 'package:quran_dub/screens/mushaf/mushaf_page_view.dart';
 import 'package:quran_dub/screens/onboarding_screen.dart';
 import 'package:quran_dub/screens/widgets/editor_timeline.dart';
 import 'package:quran_dub/ui/app_settings.dart';
@@ -461,6 +462,69 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     await _settle(t);
     expect(find.textContaining('صفحة ٦٠٣'), findsOneWidget);
+  });
+
+  Finder pageView(int n) => find.byWidgetPredicate((w) => w is MushafPageView && w.pageNumber == n);
+  ScrollPosition pageScroll(WidgetTester t, int n) => t
+      .state<ScrollableState>(find.descendant(of: pageView(n), matching: find.byType(Scrollable)).first)
+      .position;
+
+  testWidgets('مصحفي: التكبير بالأزرار + السحب للأسفل + العودة للصفحة كاملة', (t) async {
+    await phone(t);
+    final idx = await loadMushaf(t);
+    AppSettings.mushafZoomPortrait.value = 0;
+    addTearDown(() => AppSettings.mushafZoomPortrait.value = 0);
+    await t.pumpWidget(_app(MushafReaderScreen(index: idx, initialPage: 50)));
+    await _settle(t);
+    expect(find.text('الصفحة كاملة'), findsOneWidget);
+    expect(pageScroll(t, 50).maxScrollExtent, lessThan(2));
+    for (var i = 0; i < 3; i++) {
+      await t.tap(find.byKey(const ValueKey('mushaf-zoom-in')));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    await _settle(t);
+    expect(AppSettings.mushafZoomPortrait.value, greaterThan(0));
+    expect(find.textContaining('٪'), findsOneWidget);
+    // الصفحة طالت وتنسحب للأعلى والأسفل.
+    final pos = pageScroll(t, 50);
+    expect(pos.maxScrollExtent, greaterThan(200));
+    await _shot(t, '23_mushaf_zoom_top');
+    await t.drag(pageView(50), const Offset(0, -500));
+    await _settle(t);
+    expect(pageScroll(t, 50).pixels, greaterThan(200));
+    await _shot(t, '23b_mushaf_zoom_scrolled');
+    // التقليب يبقى أفقيًا بعد التكبير.
+    await t.tap(find.byTooltip('الصفحة التالية'));
+    await t.pump(const Duration(milliseconds: 500));
+    await _settle(t);
+    expect(find.textContaining('صفحة ٥١'), findsOneWidget);
+    // الضغط على النسبة يعيد الصفحة كاملة.
+    await t.tap(find.byKey(const ValueKey('mushaf-zoom-reset')));
+    await _settle(t);
+    expect(AppSettings.mushafZoomPortrait.value, 0);
+    expect(find.text('الصفحة كاملة'), findsOneWidget);
+  });
+
+  testWidgets('مصحفي بالعرض: يبدأ مكبّرًا ويُسحب، والتصغير يعيد الصفحة كاملة', (t) async {
+    t.view.physicalSize = const Size(915 * 2, 412 * 2);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    final idx = await loadMushaf(t);
+    AppSettings.mushafZoomLandscape.value = AppSettings.kMushafLandscapeDefault;
+    addTearDown(() => AppSettings.mushafZoomLandscape.value = AppSettings.kMushafLandscapeDefault);
+    await t.pumpWidget(_app(MushafReaderScreen(index: idx, initialPage: 50)));
+    await _settle(t);
+    expect(find.textContaining('٪'), findsOneWidget);
+    expect(pageScroll(t, 50).maxScrollExtent, greaterThan(100));
+    await _shot(t, '24_mushaf_landscape');
+    for (var i = 0; i < 12 && AppSettings.mushafZoomLandscape.value != 0; i++) {
+      await t.tap(find.byKey(const ValueKey('mushaf-zoom-out')));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    await _settle(t);
+    expect(AppSettings.mushafZoomLandscape.value, 0);
+    expect(find.text('الصفحة كاملة'), findsOneWidget);
+    await _shot(t, '24b_mushaf_landscape_full');
   });
 
   testWidgets('مصحفي: لوحة الآية (التفسير مفتوح)', (t) async {

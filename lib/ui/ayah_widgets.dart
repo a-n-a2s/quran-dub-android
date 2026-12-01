@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
+import 'theme_reveal.dart';
 import '../l10n/strings.dart';
 
 /// الشعار (موجة صوت ذهبية + "آية") من `assets/branding/logo_mark.png`.
@@ -440,51 +441,107 @@ class _WaveBarsPainter extends CustomPainter {
 }
 
 /// مفتاح الوضع الليلي/النهاري (قمر + شمس) زي التصميم المقترح.
+///
+/// كرة واحدة تنزلق بنعومة بين القمر والشمس (بدل اختفاء دائرة وظهور أخرى)،
+/// والأيقونة النشطة تدور قليلًا وتكبر، والتبديل نفسه يكشف الثيم الجديد بدائرة
+/// تتّسع من الزر ([ThemeReveal]).
 class ThemeModeToggle extends StatelessWidget {
   final bool dark;
   final ValueChanged<bool> onChanged;
-  const ThemeModeToggle({super.key, required this.dark, required this.onChanged});
+
+  /// نسخة أصغر قليلًا (شريط قارئ المصحف).
+  final bool compact;
+  const ThemeModeToggle({super.key, required this.dark, required this.onChanged, this.compact = false});
+
+  static const _moon = Color(0xFFE8E4D8);
 
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
-    Widget knob(IconData icon, bool active, Color activeColor) => AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: active ? activeColor : Colors.transparent,
+    final k = compact ? 34.0 : 38.0; // قطر الكرة
+    const dur = Duration(milliseconds: 420);
+    const curve = Curves.easeInOutCubic;
+    Widget icon(IconData data, bool active) => SizedBox(
+          width: k,
+          height: k,
+          child: Center(
+            child: AnimatedRotation(
+              turns: active ? 0 : -0.12,
+              duration: dur,
+              curve: curve,
+              child: AnimatedScale(
+                scale: active ? 1 : 0.86,
+                duration: dur,
+                curve: curve,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(
+                      end: active ? (dark ? AyahColors.forest : AyahColors.ink) : AyahColors.gold),
+                  duration: dur,
+                  curve: curve,
+                  builder: (_, c, __) => Icon(data, size: compact ? 18 : 20, color: c),
+                ),
+              ),
+            ),
           ),
-          child: Icon(icon,
-              size: 20,
-              color: active
-                  ? (dark ? AyahColors.forest : AyahColors.ink)
-                  : AyahColors.gold),
         );
     return Semantics(
       button: true,
+      toggled: dark,
       label: trNow(dark ? 'ui.darkMode' : 'ui.lightMode'),
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onChanged(!dark);
-        },
-        child: Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: p.dark ? const Color(0x33000000) : const Color(0x14000000),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: p.cardBorder.withValues(alpha: 0.4)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            textDirection: TextDirection.ltr,
-            children: [
-              knob(Icons.dark_mode_rounded, dark, const Color(0xFFE8E4D8)),
-              const SizedBox(width: 2),
-              knob(Icons.light_mode_rounded, !dark, AyahColors.goldLight),
-            ],
+      child: Builder(
+        builder: (ctx) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            ThemeReveal.run(ctx, () => onChanged(!dark));
+          },
+          child: AnimatedContainer(
+            duration: dur,
+            curve: curve,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: p.dark ? const Color(0x33000000) : const Color(0x14000000),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: p.cardBorder.withValues(alpha: 0.4)),
+            ),
+            child: SizedBox(
+              width: k * 2 + 2,
+              height: k,
+              child: Stack(
+                children: [
+                  // الكرة المنزلقة.
+                  AnimatedAlign(
+                    duration: dur,
+                    curve: curve,
+                    alignment: dark ? Alignment.centerLeft : Alignment.centerRight,
+                    child: AnimatedContainer(
+                      duration: dur,
+                      curve: curve,
+                      width: k,
+                      height: k,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: dark ? _moon : AyahColors.goldLight,
+                        boxShadow: [
+                          BoxShadow(
+                            color: (dark ? _moon : AyahColors.gold).withValues(alpha: 0.35),
+                            blurRadius: 10,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Row(
+                    textDirection: TextDirection.ltr,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      icon(Icons.dark_mode_rounded, dark),
+                      icon(Icons.light_mode_rounded, !dark),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

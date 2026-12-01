@@ -45,12 +45,21 @@ class MushafPageView extends StatefulWidget {
   final ({int surah, int ayah})? selected;
   final AyahTap? onAyahTap;
 
+  /// حجم الخط الذي اختاره القارئ بزرّي التكبير ([MushafZoom]). 0 = الصفحة كاملة.
+  final double zoomSize;
+
+  /// حشوة حول الورقة **داخل** منطقة السحب، فالسحب للأعلى والأسفل يعمل من أي مكان
+  /// حول الصفحة أيضًا.
+  final EdgeInsets padding;
+
   const MushafPageView({
     super.key,
     required this.index,
     required this.pageNumber,
     this.selected,
     this.onAyahTap,
+    this.zoomSize = 0,
+    this.padding = EdgeInsets.zero,
   });
 
   /// مقاس منطقة النص داخل الصفحة لصفحة مساحتها [w]×[h] (نفس حسابات `build`)،
@@ -65,10 +74,19 @@ class MushafPageView extends StatefulWidget {
   State<MushafPageView> createState() => _MushafPageViewState();
 }
 
-class _MushafPageViewState extends State<MushafPageView> with SingleTickerProviderStateMixin {
+class _MushafPageViewState extends State<MushafPageView> with TickerProviderStateMixin {
   final Map<String, TapGestureRecognizer> _taps = {};
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
+
+  /// حركة التكبير: بعد إعادة التفاف النص بالحجم الجديد، نبدأ من مقياس يساوي
+  /// الحجم القديم ÷ الجديد ونصل إلى 1 (تحويل على كرت الشاشة فقط، بلا إعادة تخطيط
+  /// بكل إطار)، فيبدو النص وكأنه يكبر بنعومة.
+  late final AnimationController _zoom =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 300), value: 1);
+  double _zoomFrom = 1;
+  double? _lastFit;
+  final _AnchoredScrollController _scroll = _AnchoredScrollController();
 
   @override
   void initState() {
@@ -86,6 +104,21 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
         _pulse.reverse();
       }
     }
+    final fit = _lastFit;
+    if (old.zoomSize != widget.zoomSize && fit != null) {
+      final from = MushafZoom.effective(fit, old.zoomSize);
+      final to = MushafZoom.effective(fit, widget.zoomSize);
+      if ((from - to).abs() > 0.01) {
+        // نُبقي ما في منتصف الشاشة في منتصفها بعد إعادة الالتفاف.
+        if (_scroll.hasClients) {
+          final pos = _scroll.position;
+          final total = pos.maxScrollExtent + pos.viewportDimension;
+          if (total > 0) _scroll.pendingFraction = (pos.pixels + pos.viewportDimension / 2) / total;
+        }
+        _zoomFrom = from / to;
+        _zoom.forward(from: 0);
+      }
+    }
   }
 
   @override
@@ -94,6 +127,8 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
       t.dispose();
     }
     _pulse.dispose();
+    _zoom.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -110,13 +145,17 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
     final page = widget.index.page(widget.pageNumber);
     final surah = widget.index.surah(page.surah);
     return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth, h = box.maxHeight;
+      final pad = widget.padding;
+      final w = box.maxWidth - pad.horizontal, h = box.maxHeight - pad.vertical;
       // هوامش الإطار.
       final frame = math.max(10.0, w * 0.035);
       final head = math.max(26.0, h * 0.045);
       final fit = MushafPageView.fitBox(w, h);
-      final innerW = fit.w, innerH = fit.h;
-      return Container(
+      final fitSize = MushafFit.sizeFor(widget.index, page.number, fit.w, fit.h);
+      _lastFit = fitSize;
+      final size = MushafZoom.effective(fitSize, widget.zoomSize);
+      final zoomed = MushafZoom.isZoomed(fitSize, widget.zoomSize);
+      final paper = Container(
         decoration: BoxDecoration(
           color: c.paper,
           borderRadius: BorderRadius.circular(14),
@@ -131,6 +170,7 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
           child: Padding(
             padding: EdgeInsets.fromLTRB(frame + w * 0.025, frame, frame + w * 0.025, frame),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
                   height: head,
@@ -144,10 +184,15 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
                     ],
                   ),
                 ),
-                Expanded(
-                  child: AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (_, __) => _content(context, page, c, innerW, innerH),
+                // منطقة النص: بالصفحة الكاملة بارتفاع ثابت والنص بوسطها، وبعد التكبير
+                // تطول مع النص.
+                ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: math.max(0, h - frame * 2 - head * 2)),
+                  child: Center(
+                    child: AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (_, __) => _content(context, page, c, size),
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -159,16 +204,38 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
           ),
         ),
       );
+      // الصفحة كلها داخل منطقة سحب عمودية: بعد التكبير تنسحب للأعلى والأسفل من أي
+      // مكان (والسحب الأفقي يبقى لتقليب الصفحات). بالصفحة الكاملة لا يوجد ما يُسحب،
+      // إلا لو كان خط النظام مكبّرًا أو القياس أخطأ ببكسلات، فتنسحب بدل أن تُقص.
+      final scroller = SingleChildScrollView(
+        controller: _scroll,
+        padding: pad,
+        physics: zoomed
+            ? const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics())
+            : const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: h),
+          child: RepaintBoundary(child: paper),
+        ),
+      );
+      return AnimatedBuilder(
+        animation: _zoom,
+        child: scroller,
+        builder: (_, child) {
+          if (_zoom.value >= 1) return child!;
+          final t = Curves.easeOutCubic.transform(_zoom.value);
+          return Transform.scale(scale: _zoomFrom + (1 - _zoomFrom) * t, child: child);
+        },
+      );
     });
   }
 
-  Widget _content(BuildContext context, MushafPage page, MushafColors c, double w, double h) {
+  Widget _content(BuildContext context, MushafPage page, MushafColors c, double size) {
     final blocks = page.blocks(widget.index.surah);
     final texts = MushafRepository.instance.preparedTexts(page);
     final textOf = <String, String>{
       for (var i = 0; i < page.ayahs.length; i++) page.ayahs[i].ref: texts[i],
     };
-    final size = MushafFit.sizeFor(widget.index, page.number, w, h);
     final sel = widget.selected;
     final t = Curves.easeOut.transform(_pulse.value);
     final children = <Widget>[];
@@ -196,19 +263,8 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
           ));
       }
     }
-    // الحجم محسوب ليتسع، بس لو خط النظام مكبّر أو القياس غلط بشي بكسل، الصفحة
-    // بتنمرّر عمودياً بدل ما تنقص (ما بتتعارض مع تقليب الصفحات الأفقي).
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: h),
-        child: Center(
-          child: MediaQuery.withNoTextScaling(
-            child: Column(
-                mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-          ),
-        ),
-      ),
+    return MediaQuery.withNoTextScaling(
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
 
@@ -226,6 +282,34 @@ class _MushafPageViewState extends State<MushafPageView> with SingleTickerProvid
         background: bg,
       ),
     );
+  }
+}
+
+/// متحكّم سحب يُبقي موضع القراءة عند تغيّر طول الصفحة (التكبير/التصغير): يصحّح
+/// الموضع **أثناء التخطيط** نفسه (لا بعد رسم الإطار)، فلا يقفز النص ولو لإطار واحد.
+class _AnchoredScrollController extends ScrollController {
+  /// موضع منتصف الشاشة كنسبة من طول الصفحة كلها، يُطبَّق مع أول تخطيط جديد.
+  double? pendingFraction;
+
+  @override
+  ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) =>
+      _AnchoredPosition(this, physics: physics, context: context, oldPosition: oldPosition);
+}
+
+class _AnchoredPosition extends ScrollPositionWithSingleContext {
+  final _AnchoredScrollController owner;
+  _AnchoredPosition(this.owner, {required super.physics, required super.context, super.oldPosition});
+
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    final f = owner.pendingFraction;
+    if (f != null && hasViewportDimension) {
+      owner.pendingFraction = null;
+      final vp = viewportDimension;
+      final target = f * (maxScrollExtent + vp) - vp / 2;
+      correctPixels(target.clamp(minScrollExtent, math.max(minScrollExtent, maxScrollExtent)).toDouble());
+    }
+    return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
   }
 }
 

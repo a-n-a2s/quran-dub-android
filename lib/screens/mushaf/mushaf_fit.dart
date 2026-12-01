@@ -101,6 +101,49 @@ class MushafFit {
   }
 }
 
+/// تكبير خط "مصحفي" بالأزرار (طلب أنس 2026-12-01).
+///
+/// القارئ يختار **حجم خط** (لا نسبة)، فيبقى الحجم نفسه وهو يقلّب الصفحات (الصفحة
+/// الكثيفة والقصيرة بالحجم نفسه). 0 = "الصفحة كاملة". الحجم الفعلي لأي صفحة هو
+/// الأكبر من حجمها الكامل والحجم المختار: لو كانت الصفحة تتسع كاملة بخط أكبر من
+/// المختار نعرضها كاملة. ولما يزيد الحجم عن الصفحة الكاملة، النص يلتف من جديد
+/// بالعرض نفسه وتطول الصفحة، فتنسحب للأعلى والأسفل.
+class MushafZoom {
+  MushafZoom._();
+
+  /// درجات الحجم (بكسل منطقي). تبدأ صغيرة لتناسب الشاشة بالعرض (الصفحة الكاملة
+  /// بالعرض خطها 6–9 فقط)، وتنتهي بحجم كبير جدًا لضعاف البصر.
+  static const List<double> levels = [14, 16, 18, 20, 22, 25, 28, 32, 36, 40, 44];
+
+  /// الفرق الأدنى بين درجتين ليُحسّ الفرق (6%).
+  static const double _step = 1.06;
+
+  static double effective(double fit, double chosen) => chosen > fit ? chosen : fit;
+
+  static bool isZoomed(double fit, double chosen) => chosen > fit * 1.001;
+
+  /// الدرجة التالية للتكبير، أو null عند الحد الأعلى.
+  static double? zoomIn(double fit, double chosen) {
+    final cur = effective(fit, chosen);
+    for (final l in levels) {
+      if (l > cur * _step) return l;
+    }
+    return null;
+  }
+
+  /// الدرجة التالية للتصغير (0 = الصفحة كاملة)، أو null لو كانت الصفحة كاملة أصلًا.
+  static double? zoomOut(double fit, double chosen) {
+    if (!isZoomed(fit, chosen)) return null;
+    for (final l in levels.reversed) {
+      if (l < chosen / _step) return l > fit * _step ? l : 0;
+    }
+    return 0;
+  }
+
+  /// النسبة إلى الصفحة الكاملة (100 = كاملة).
+  static int percent(double fit, double chosen) => (effective(fit, chosen) / fit * 100).round();
+}
+
 /// حساب حجم صفحة واحدة على خطوات (كل خطوة تخطيط نصي واحد).
 class _Job {
   final MushafIndex index;

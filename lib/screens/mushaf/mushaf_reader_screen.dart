@@ -1,6 +1,8 @@
 // قارئ "مصحفي" (يوم 11): 604 صفحة بـ PageView (اتجاه عربي: الصفحة الجاية من
 // الشمال)، بتنبني lazy (الظاهرة + وحدة جنبها بس). فوق: رجوع، أسهم الصفحة
 // الجاية/اللي قبل، زر رقم الصفحة (اختيار صفحة أو سورة أو جزء)، وحفظ مكان القراءة.
+// تحت (2026-12-01): مفتاح الوضع الليلي/النهاري، وزرّا تكبير وتصغير الخط ([MushafZoom])
+// لكل اتجاه على حدة (بالعرض يبدأ مكبّرًا)، والصفحة المكبّرة تنسحب للأعلى والأسفل.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:flutter/services.dart';
 import '../../mushaf/mushaf_data.dart';
 import '../../mushaf/mushaf_repository.dart';
 import '../../overlay/ayah_font.dart';
+import '../../ui/app_settings.dart';
 import '../../ui/app_theme.dart';
 import '../../ui/ayah_widgets.dart';
 import 'ayah_actions_sheet.dart';
@@ -36,6 +39,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   ({int surah, int ayah})? _selected;
   Timer? _clearHighlight;
   Size? _viewport; // مساحة الصفحات (لتجهيز حجم الخط مسبقًا)
+  final ValueNotifier<Size?> _vp = ValueNotifier(null); // نفسها، لشريط التكبير
 
   MushafRepository get _repo => MushafRepository.instance;
 
@@ -59,6 +63,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     _repo.flush();
     _pc.dispose();
     _page.dispose();
+    _vp.dispose();
     super.dispose();
   }
 
@@ -79,6 +84,21 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     } else {
       _pc.jumpToPage(p - 1);
     }
+  }
+
+  /// حجم الصفحة الكاملة للصفحة الحالية (مخزّن غالبًا، فالحساب فوري).
+  double? _fitNow() {
+    final v = _viewport;
+    if (v == null) return null;
+    final box = MushafPageView.fitBox(v.width, v.height);
+    return MushafFit.sizeFor(widget.index, _page.value, box.w, box.h);
+  }
+
+  bool get _landscape => MediaQuery.orientationOf(context) == Orientation.landscape;
+
+  void _setZoom(double v) {
+    HapticFeedback.selectionClick();
+    AppSettings.setMushafZoom(v, landscape: _landscape);
   }
 
   Future<void> _onAyah(MushafAyah a) async {
@@ -124,7 +144,6 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final p = AyahPalette.of(context);
     // القارئ يبقى RTL في كل لغات الواجهة: التقليب والأسهم مثل المصحف المطبوع.
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -153,34 +172,41 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                   if (_viewport != vp) {
                     _viewport = vp;
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) _prefetch();
+                      if (!mounted) return;
+                      _vp.value = vp;
+                      _prefetch();
                     });
                   }
                   return NotificationListener<ScrollNotification>(
-                    // أثناء السحب والتقليب لا نجهّز شيئًا (كل الإطارات للحركة).
+                    // أثناء السحب والتقليب (والسحب العمودي للصفحة المكبّرة) لا نجهّز
+                    // شيئًا: كل الإطارات للحركة.
                     onNotification: (n) {
-                      if (n.depth != 0) return false;
+                      if (n.depth > 1) return false;
                       if (n is ScrollStartNotification) MushafFit.scrolling = true;
                       if (n is ScrollEndNotification) MushafFit.scrolling = false;
                       return false;
                     },
-                    child: PageView.builder(
-                      controller: _pc,
-                      // الاتجاه العربي: Directionality(rtl) فوق، فالصفحة الجاية من الشمال.
-                      physics: const _MushafPagePhysics(),
-                      itemCount: widget.index.pageCount,
-                      allowImplicitScrolling: true,
-                      onPageChanged: (i) {
-                        _page.value = i + 1;
-                        _repo.visit(i + 1);
-                        _prefetch();
-                      },
-                      itemBuilder: (_, i) => Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
-                        child: RepaintBoundary(
+                    child: ValueListenableBuilder<double>(
+                      valueListenable: AppSettings.mushafZoom(landscape: _landscape),
+                      builder: (_, zoom, __) => PageView.builder(
+                        controller: _pc,
+                        // الاتجاه العربي: Directionality(rtl) فوق، فالصفحة الجاية من الشمال.
+                        physics: const _MushafPagePhysics(),
+                        itemCount: widget.index.pageCount,
+                        allowImplicitScrolling: true,
+                        onPageChanged: (i) {
+                          _page.value = i + 1;
+                          _repo.visit(i + 1);
+                          _prefetch();
+                        },
+                        // الحشوة داخل الصفحة (ضمن منطقة السحب)، فالسحب للأعلى والأسفل
+                        // بعد التكبير يعمل من أي مكان.
+                        itemBuilder: (_, i) => RepaintBoundary(
                           child: MushafPageView(
                             index: widget.index,
                             pageNumber: i + 1,
+                            zoomSize: zoom,
+                            padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
                             selected: _selected != null &&
                                     widget.index.page(i + 1).contains(_selected!.surah, _selected!.ayah)
                                 ? _selected
@@ -193,10 +219,19 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                   );
                 }),
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(context.tr('mushaf.tapHint'),
-                    style: TextStyle(fontFamily: kUiFont, fontSize: 11.5, color: p.textMuted)),
+              // الشريط السفلي: الوضع الليلي/النهاري + التكبير والتصغير.
+              ListenableBuilder(
+                listenable: Listenable.merge([_page, _vp, AppSettings.mushafZoom(landscape: _landscape)]),
+                builder: (context, _) {
+                  final fit = _fitNow();
+                  final chosen = AppSettings.mushafZoom(landscape: _landscape).value;
+                  return _BottomBar(
+                    fit: fit,
+                    chosen: chosen,
+                    onZoom: _setZoom,
+                    showHint: !_landscape && (fit == null || !MushafZoom.isZoomed(fit, chosen)),
+                  );
+                },
               ),
             ],
           ),
@@ -220,6 +255,103 @@ class _MushafPagePhysics extends PageScrollPhysics {
 
   @override
   double get minFlingVelocity => 60;
+}
+
+/// شريط القارئ السفلي: مفتاح الوضع الليلي/النهاري، وزرّا التكبير والتصغير بينهما
+/// النسبة الحالية (الضغط عليها يعيد الصفحة كاملة).
+class _BottomBar extends StatelessWidget {
+  final double? fit;
+  final double chosen;
+  final ValueChanged<double> onZoom;
+  final bool showHint;
+  const _BottomBar({required this.fit, required this.chosen, required this.onZoom, required this.showHint});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    final f = fit;
+    final zoomIn = f == null ? null : MushafZoom.zoomIn(f, chosen);
+    final zoomOut = f == null ? null : MushafZoom.zoomOut(f, chosen);
+    final zoomed = f != null && MushafZoom.isZoomed(f, chosen);
+    Widget btn(IconData icon, String tip, double? to, Key key) => IconButton(
+          key: key,
+          tooltip: tip,
+          onPressed: to == null ? null : () => onZoom(to),
+          visualDensity: VisualDensity.compact,
+          icon: Icon(icon, size: 24, color: to == null ? p.textMuted.withValues(alpha: 0.35) : AyahColors.gold),
+        );
+    final label = !zoomed
+        ? context.tr('mushaf.zoomFit')
+        : context.tr('mushaf.zoomPct', {'n': MushafZoom.percent(f, chosen)});
+    final zoomGroup = Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      decoration: BoxDecoration(
+        color: p.dark ? const Color(0x33000000) : const Color(0x14000000),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: p.cardBorder.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          btn(Icons.zoom_out_rounded, context.tr('mushaf.zoomOut'), zoomOut, const ValueKey('mushaf-zoom-out')),
+          Tooltip(
+            message: context.tr('mushaf.zoomReset'),
+            child: InkWell(
+              key: const ValueKey('mushaf-zoom-reset'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: zoomed ? () => onZoom(0) : null,
+              child: SizedBox(
+                width: 84,
+                height: 36,
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    child: FitText(label,
+                        key: ValueKey(label),
+                        alignment: Alignment.center,
+                        style: TextStyle(
+                            fontFamily: kUiFont, fontSize: 13, fontWeight: FontWeight.w600, color: p.accentText)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          btn(Icons.zoom_in_rounded, context.tr('mushaf.zoomIn'), zoomIn, const ValueKey('mushaf-zoom-in')),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: showHint
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(context.tr('mushaf.tapHint'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: kUiFont, fontSize: 11.5, color: p.textMuted)),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+          Row(
+            children: [
+              ValueListenableBuilder<bool>(
+                valueListenable: AppSettings.dark,
+                builder: (_, dark, __) => ThemeModeToggle(dark: dark, onChanged: AppSettings.setDark, compact: true),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Center(child: zoomGroup)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _TopBar extends StatelessWidget {

@@ -28,6 +28,21 @@ class AppSettings {
   /// آخر لغة ترجمة اختارها المستخدم بـ"مصحفي" (يوم 12): en/id/ms.
   static final ValueNotifier<String> mushafTranslationLang = ValueNotifier<String>('');
 
+  /// حجم خط "مصحفي" الذي اختاره القارئ بزرّي التكبير والتصغير، لكل اتجاه على حدة.
+  /// 0 = الصفحة كاملة (الحجم المحسوب لتتسع الصفحة). بالعرض الافتراضي حجم مقروء
+  /// (لأن الصفحة كاملة بالعرض صغيرة جدًا)، وبالطول الصفحة كاملة.
+  static final ValueNotifier<double> mushafZoomPortrait = ValueNotifier<double>(0);
+  static final ValueNotifier<double> mushafZoomLandscape = ValueNotifier<double>(kMushafLandscapeDefault);
+  static const double kMushafLandscapeDefault = 22;
+
+  static ValueNotifier<double> mushafZoom({required bool landscape}) =>
+      landscape ? mushafZoomLandscape : mushafZoomPortrait;
+
+  static Future<void> setMushafZoom(double v, {required bool landscape}) async {
+    mushafZoom(landscape: landscape).value = v;
+    await _persist();
+  }
+
   static Future<void> setMushafTranslationLang(String l) async {
     mushafTranslationLang.value = l;
     await _persist();
@@ -81,6 +96,8 @@ class AppSettings {
       if (j is Map && j['dark'] is bool) dark.value = j['dark'] as bool;
       if (j is Map) lang.value = AppLang.fromCode(j['lang'] as String?);
       if (j is Map && j['mushafTr'] is String) mushafTranslationLang.value = j['mushafTr'] as String;
+      if (j is Map && j['mushafZoomP'] is num) mushafZoomPortrait.value = (j['mushafZoomP'] as num).toDouble();
+      if (j is Map && j['mushafZoomL'] is num) mushafZoomLandscape.value = (j['mushafZoomL'] as num).toDouble();
     } catch (_) {
       // ملف تالف: الافتراضي.
     }
@@ -99,6 +116,8 @@ class AppSettings {
             'dark': dark.value,
             if (lang.value != null) 'lang': lang.value!.code,
             if (mushafTranslationLang.value.isNotEmpty) 'mushafTr': mushafTranslationLang.value,
+            'mushafZoomP': mushafZoomPortrait.value,
+            'mushafZoomL': mushafZoomLandscape.value,
           }),
           flush: true);
     } catch (_) {}

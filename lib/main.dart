@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'ui/app_settings.dart';
 import 'ui/app_theme.dart';
+import 'ui/theme_reveal.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,9 @@ class QuranDubApp extends StatelessWidget {
             onGenerateTitle: (c) => c.tr('app.name'),
             debugShowCheckedModeBanner: false,
             theme: buildAyahTheme(dark: dark),
+            // التبديل يمرّ بـ ThemeReveal (دائرة تكشف الثيم الجديد)، فلا نمزج الثيم
+            // كله بكل إطار (كان هو سبب التقطّع).
+            themeAnimationDuration: Duration.zero,
             // لغات الواجهة الأربع (يوم 12): الاتجاه يأتي من اللغة (العربية RTL،
             // والباقي LTR). النص القرآني والتفسير العربي يفرضان RTL بأنفسهما.
             locale: lang.locale,
@@ -50,7 +54,7 @@ class QuranDubApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            builder: (context, child) => LanguageFade(lang: lang, child: child!),
+            builder: (context, child) => LanguageFade(lang: lang, child: ThemeReveal(child: child!)),
             // أول فتح بس: الترحيب والتسجيل (يوم 11). بعد الحفظ بتتبدّل للرئيسية.
             home: ValueListenableBuilder<UserProfile?>(
               valueListenable: AppSettings.profile,
