@@ -1,6 +1,8 @@
 // أذكار الصباح والمساء (طلب أنس 2026-12-01): بطاقة بالرئيسية، تفتح نافذة
 // منبثقة بخيارين (الصباح / المساء)، وكل خيار يفتح قائمة الأذكار بعدّاد لكل
 // ذكر وترجمته بلغة الواجهة. كل النصوص من جدول اللغات.
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -249,11 +251,33 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   late final Future<List<Dhikr>> _items =
       widget.itemsForTest != null ? Future.value(widget.itemsForTest) : AdhkarRepository.instance.load();
   final Map<int, int> _counts = {};
+  final ScrollController _scroll = ScrollController();
+  final ValueNotifier<bool> _pinned = ValueNotifier(false);
+  int _taps = 0; // يزداد مع كل ضغطة ليُحرّك نبضة العدّاد الثابت
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final far = _scroll.hasClients && _scroll.offset > 120;
+      if (far != _pinned.value) _pinned.value = far;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _pinned.dispose();
+    super.dispose();
+  }
 
   void _tap(Dhikr d) {
     final c = _counts[d.id] ?? 0;
     if (c >= d.repeat) return;
-    setState(() => _counts[d.id] = c + 1);
+    setState(() {
+      _counts[d.id] = c + 1;
+      _taps++;
+    });
     if (c + 1 == d.repeat) {
       HapticFeedback.mediumImpact();
     } else {
@@ -274,7 +298,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
           IconButton(
             key: const ValueKey('adhkar-reset'),
             tooltip: context.tr('adhkar.reset'),
-            onPressed: () => setState(_counts.clear),
+            onPressed: () => setState(() {
+              _counts.clear();
+              _taps++;
+            }),
             icon: const Icon(Icons.restart_alt_rounded),
           ),
         ],
@@ -291,7 +318,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
               final done = [for (final d in items) if ((_counts[d.id] ?? 0) >= d.repeat) d].length;
               final hasTr = lang != AppLang.ar && items.any((d) => d.translation(lang.code) != null);
               final s = AppStrings.of(context);
-              return ListView(
+              return Stack(children: [
+                ListView(
+                controller: _scroll,
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 children: [
@@ -346,8 +375,108 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                       ),
                     ),
                 ],
-              );
+                ),
+                Positioned(
+                  top: 6,
+                  left: 16,
+                  right: 16,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _pinned,
+                    builder: (context, pinned, _) => IgnorePointer(
+                      ignoring: !pinned,
+                      child: AnimatedSlide(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutBack,
+                        offset: pinned ? Offset.zero : const Offset(0, -1.6),
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 200),
+                          opacity: pinned ? 1 : 0,
+                          child: _PinnedCounter(
+                            done: done,
+                            total: items.length,
+                            taps: _taps,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ]);
             },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// عدّاد ثابت شفاف بلون مختلف يظهر عند النزول، ويَنبض مع كل ضغطة.
+class _PinnedCounter extends StatelessWidget {
+  final int done;
+  final int total;
+  final int taps;
+  const _PinnedCounter({required this.done, required this.total, required this.taps});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    const tint = Color(0xFF2BB5A0); // فيروزي شفاف يتميّز عن ذهبي البطاقة
+    final r = BorderRadius.circular(22);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(taps),
+      tween: Tween(begin: 1, end: 0),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Transform.scale(
+        scale: 1 + 0.06 * t,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: r,
+            boxShadow: [
+              BoxShadow(
+                  color: tint.withValues(alpha: 0.18 + 0.4 * t),
+                  blurRadius: 14 + 16 * t,
+                  spreadRadius: 2 * t),
+            ],
+          ),
+          child: child,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: r,
+              color: tint.withValues(alpha: p.dark ? 0.22 : 0.20),
+              border: Border.all(color: tint.withValues(alpha: 0.55)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.tr('adhkar.progress', {'done': done, 'total': total}),
+                    style: TextStyle(
+                        fontFamily: kUiFont, fontWeight: FontWeight.w700, color: p.text)),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: total == 0 ? 0 : done / total),
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, v, _) => LinearProgressIndicator(
+                      value: v,
+                      minHeight: 6,
+                      color: tint,
+                      backgroundColor: p.cardBorder.withValues(alpha: 0.3),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
