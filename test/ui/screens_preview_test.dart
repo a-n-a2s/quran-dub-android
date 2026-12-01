@@ -624,6 +624,8 @@ void main() {
 
     for (final lang in [AppLang.en, AppLang.ar, AppLang.ms]) {
       AppSettings.lang.value = lang;
+      // تفكيك الشجرة القديمة (فيها شاشة الأذكار مفتوحة من الدورة السابقة).
+      await t.pumpWidget(const SizedBox.shrink());
       await t.pumpWidget(_app(const HomeShell()));
       await t.runAsync(() async {
         final ctx = _key.currentContext!;
