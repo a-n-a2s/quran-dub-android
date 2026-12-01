@@ -370,9 +370,8 @@ class _BottomBar extends StatelessWidget {
 }
 
 /// الخلفية الذهبية للخانة المختارة بالشريط السفلي (طلب أنس 2026-12-01): خلفية
-/// واحدة **تنزلق** من الخانة القديمة إلى الجديدة بدل أن تختفي وتظهر. الحافة
-/// الأمامية تسبق الخلفية قليلًا فتتمدّد أثناء الحركة ثم تعود (مثل قطرة)، والحركة
-/// كلها رسم فقط (بلا إعادة بناء الشريط).
+/// واحدة **تنزلق** من الخانة القديمة إلى الجديدة بدل أن تختفي وتظهر، وتتمدّد
+/// قليلًا في منتصف الطريق ثم تعود، والحركة كلها رسم فقط (بلا إعادة بناء الشريط).
 class _SlidingPill extends StatefulWidget {
   final double left, top, width, height;
   const _SlidingPill({required this.left, required this.top, required this.width, required this.height});
@@ -383,25 +382,23 @@ class _SlidingPill extends StatefulWidget {
 
 class _SlidingPillState extends State<_SlidingPill> with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 460), value: 1);
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 420), value: 1);
   late double _from = widget.left;
   late double _to = widget.left;
 
-  static const _lead = Interval(0, 0.8, curve: Curves.easeOutCubic);
-  static const _trail = Interval(0.18, 1, curve: Curves.easeInOutCubic);
+  double get _leftNow => _rect(_c.value).$1;
 
-  double get _leftNow {
-    final r = _rect(_c.value);
-    return r.$1;
-  }
-
-  /// (يسار، يمين) الإطار عند لحظة [t].
+  /// (يسار، يمين) الإطار عند لحظة [t]: المركز يتحرك بمنحنى ناعم (يبدأ ويتوقف
+  /// بلطف)، والعرض يزيد قليلًا في منتصف الطريق (حتى 30px) ثم يعود.
   (double, double) _rect(double t) {
     final w = widget.width;
-    final right = _to > _from;
-    final lt = (right ? _trail : _lead).transform(t);
-    final rt = (right ? _lead : _trail).transform(t);
-    return (_from + (_to - _from) * lt, _from + w + (_to - _from) * rt);
+    final m = Curves.easeInOutCubic.transform(t);
+    final c = _from + (_to - _from) * m + w / 2;
+    final dist = (_to - _from).abs();
+    final extra = 30 * math.sin(math.pi * t) * (dist / (w * 3)).clamp(0.0, 1.0);
+    // الزيادة نحو جهة الحركة أكثر قليلًا (إحساس الاندفاع).
+    final dir = (_to - _from).sign;
+    return (c - w / 2 - extra * (0.5 - 0.2 * dir), c + w / 2 + extra * (0.5 + 0.2 * dir));
   }
 
   @override
