@@ -131,10 +131,10 @@ jobs:
               --title "$title" --notes "$notes" --prerelease
           fi
 
-      # نسخة الأصدقاء التجريبية (فرع friends-beta-code فقط): رابط تحميل مباشر
+      # نسخة الأصدقاء التجريبية (فرع friends-beta-server فقط): رابط تحميل مباشر
       # منفصل عن debug-latest حتى لا يتأثر رابط main.
-      - name: نشر رابط تحميل نسخة الأصدقاء (فرع friends-beta-code)
-        if: github.ref == 'refs/heads/friends-beta-code'
+      - name: نشر رابط تحميل نسخة الأصدقاء (فرع friends-beta-server)
+        if: github.ref == 'refs/heads/friends-beta-server'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

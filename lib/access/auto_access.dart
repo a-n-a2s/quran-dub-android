@@ -11,7 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// عنوان خادم الأكواد (Cloudflare Worker). يُستبدل بعد نشر الخادم.
-const String kAccessServerUrl = 'https://REPLACE_ME.workers.dev';
+const String kAccessServerUrl = 'https://gentle-violet-8b53.admar9112008.workers.dev';
 
 enum AccessResult { ok, invalid, used, network }
 
