@@ -806,13 +806,17 @@ class _AccessCodeSheetState extends State<_AccessCodeSheet> {
       _checking = true;
       _error = null;
     });
-    final ok = isValidAccessCode(input);
+    final result = await redeemAccessCode(input, await AppSettings.deviceId());
     if (!mounted) return;
-    if (!ok) {
+    if (result != AccessResult.ok) {
       HapticFeedback.heavyImpact();
       setState(() {
         _checking = false;
-        _error = context.tr('access.wrong');
+        _error = context.tr(switch (result) {
+          AccessResult.used => 'access.used',
+          AccessResult.network => 'access.network',
+          _ => 'access.wrong',
+        });
       });
       return;
     }

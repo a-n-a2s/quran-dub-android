@@ -1,42 +1,50 @@
 // بوابة كود الدخول لميزة "النسخ التلقائي لآيات القرآن" — نسخة تجريبية غير
-// معتمدة (مش هي نسخة المنتج النهائية) هدفها توزيع محدود على عدد قليل من
-// الأصدقاء لتجربتها، وليست جزءًا دائمًا من خطة التطبيق.
+// معتمدة لتوزيعها على عدد محدود من الأصدقاء، وليست جزءًا دائمًا من الخطة.
 //
-// ما في سيرفر بالتطبيق (كل شي محلي على الجهاز)، فالتحقق كله هون: نقارن تجزئة
-// SHA-256 للكود المُدخل بقائمة تجزئات مخزّنة بالكود، بدل تخزين الأكواد نفسها
-// كنص صريح. أول كود صحيح يفتح الميزة على هذا الجهاز فقط ويُحفظ محليًا
-// (AppSettings.autoUnlocked)، وبيضل مفتوحًا لين يُحذف التطبيق (حذف التطبيق =
-// حذف بيانات التطبيق المحلية = رجوع القفل).
-//
-// ملاحظة مهمة: بما إنه ما في سيرفر مركزي، ما في طريقة تقنية هون تمنع نفس
-// الكود الواحد من الاشتغال على أكتر من جهاز لو اتشارك بين أكتر من شخص. هاي
-// بوابة دخول بسيطة لتجربة بيتا مغلقة، مش قفل أمني لا يمكن كسره — ولا تحل محل
-// الثقة بمن تُعطى له الأكواد.
+// التحقق من الكود يتم على خادم صغير (server/worker.js): كل كود يرتبط بأول
+// جهاز يستخدمه ويُرفض على أي جهاز آخر. الأكواد نفسها وتجزئاتها غير موجودة في
+// التطبيق. معرّف الجهاز عشوائي يُنشأ أول مرة ويُحفظ محليًا، فحذف التطبيق =
+// معرّف جديد = يفقد المستخدم الكود (الخادم يراه جهازًا آخر).
+
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
-import 'package:crypto/crypto.dart';
+/// عنوان خادم الأكواد (Cloudflare Worker). يُستبدل بعد نشر الخادم.
+const String kAccessServerUrl = 'https://REPLACE_ME.workers.dev';
 
-/// تجزئات SHA-256 لسبعة أكواد دخول (18 محرفًا: حروف كابيتال وأرقام فقط، بلا
-/// رموز). الأكواد الفعلية بحوزة أنس فقط (أُرسلت له خارج الكود المصدري).
-const Set<String> _kValidCodeHashes = {
-  'b4eec9f2ef1b1f87d7681a85ea5cc79e1655299dac4cddfdad2a3b184181ad15',
-  'f4219b99cc12374b63b0806248d49e7efad92dc9f54b1358c24f4f6cacee072b',
-  'e0e514382525f71bb682f5e96b425cc8ffe4f86bc171510ef9f854ed2d470547',
-  'a65a6e2143878f4279ac10f286ac7c544b30c10805c5acfb8f88cd509c3369f3',
-  '500aedcd1d10d04a181559cb52d777d87eb83d0351861be25f3a31167959358b',
-  'ef40f843d74c6101b51592506de2f36d43d64e3a60260462a998ecc6c366c3a0',
-  '1ed45ead77d7f78c17e3c40c7127c9d4f93092c989da80d0d4d918463ace3345',
-};
+enum AccessResult { ok, invalid, used, network }
 
-/// ينظّف الإدخال (يحذف المسافات والرموز، ويحوّل لحروف كابيتال) قبل المقارنة،
+/// ينظّف الإدخال (يحذف المسافات والرموز، ويحوّل لحروف كابيتال) قبل الإرسال،
 /// عشان لصق كود فيه مسافة أو شرطة بالغلط ما يفشّل التحقق.
 String normalizeAccessCode(String raw) =>
     raw.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
 
-/// يتحقق إذا كان [raw] أحد الأكواد السبعة الصحيحة.
-bool isValidAccessCode(String raw) {
+/// يرسل [raw] مع [deviceId] للخادم ويرجع النتيجة.
+Future<AccessResult> redeemAccessCode(String raw, String deviceId) async {
   final code = normalizeAccessCode(raw);
-  if (code.isEmpty) return false;
-  final hash = sha256.convert(utf8.encode(code)).toString();
-  return _kValidCodeHashes.contains(hash);
+  if (code.isEmpty) return AccessResult.invalid;
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
+  try {
+    final req = await client.postUrl(Uri.parse(kAccessServerUrl));
+    req.headers.contentType = ContentType.json;
+    req.add(utf8.encode(jsonEncode({'code': code, 'device': deviceId})));
+    final res = await req.close().timeout(const Duration(seconds: 15));
+    await res.drain<void>();
+    switch (res.statusCode) {
+      case 200:
+        return AccessResult.ok;
+      case 409:
+        return AccessResult.used;
+      case 400:
+      case 403:
+        return AccessResult.invalid;
+      default:
+        return AccessResult.network;
+    }
+  } catch (_) {
+    return AccessResult.network;
+  } finally {
+    client.close(force: true);
+  }
 }

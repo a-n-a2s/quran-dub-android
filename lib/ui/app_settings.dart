@@ -2,6 +2,7 @@
 // الأخيرة. ملف JSON صغير بمجلد التطبيق (بدون مكتبة خارجية).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show Random;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
@@ -42,6 +43,18 @@ class AppSettings {
   /// 2026-12-01): false لحد ما يتحقق كود صحيح على هذا الجهاز. محلي بس —
   /// حذف التطبيق يرجّعه false (lib/access/auto_access.dart).
   static final ValueNotifier<bool> autoUnlocked = ValueNotifier<bool>(false);
+
+  /// معرّف عشوائي لهذا التثبيت (يُنشأ أول مرة ويُحذف مع التطبيق).
+  static String _deviceId = '';
+
+  static Future<String> deviceId() async {
+    if (_deviceId.isEmpty) {
+      final r = Random.secure();
+      _deviceId = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
+      await _persist();
+    }
+    return _deviceId;
+  }
 
   static Future<void> setAutoUnlocked(bool v) async {
     autoUnlocked.value = v;
@@ -108,6 +121,7 @@ class AppSettings {
       if (j is Map && j['mushafTr'] is String) mushafTranslationLang.value = j['mushafTr'] as String;
       if (j is Map && j['mushafZoomP'] is num) mushafZoomPortrait.value = (j['mushafZoomP'] as num).toDouble();
       if (j is Map && j['mushafZoomL'] is num) mushafZoomLandscape.value = (j['mushafZoomL'] as num).toDouble();
+      if (j is Map && j['deviceId'] is String) _deviceId = j['deviceId'] as String;
       if (j is Map && j['autoUnlocked'] is bool) autoUnlocked.value = j['autoUnlocked'] as bool;
     } catch (_) {
       // ملف تالف: الافتراضي.
@@ -130,6 +144,7 @@ class AppSettings {
             'mushafZoomP': mushafZoomPortrait.value,
             'mushafZoomL': mushafZoomLandscape.value,
             'autoUnlocked': autoUnlocked.value,
+            if (_deviceId.isNotEmpty) 'deviceId': _deviceId,
           }),
           flush: true);
     } catch (_) {}

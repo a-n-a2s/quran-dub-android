@@ -128,6 +128,18 @@ const Map<String, List<String>> kStrings = {
   'access.fieldLabel': ['كود الدخول', 'Access code', 'Kod akses', 'Kode akses'],
   'access.submit': ['تأكيد', 'Confirm', 'Sahkan', 'Konfirmasi'],
   'access.wrong': ['الكود غير صحيح', 'That code is not correct', 'Kod itu tidak betul', 'Kode itu tidak benar'],
+  'access.used': [
+    'هذا الكود مستخدم على جهاز آخر',
+    'This code is already used on another device',
+    'Kod ini telah digunakan pada peranti lain',
+    'Kode ini sudah dipakai di perangkat lain',
+  ],
+  'access.network': [
+    'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى',
+    'Could not reach the server. Check your internet and try again',
+    'Pelayan tidak dapat dihubungi. Semak internet anda dan cuba lagi',
+    'Server tidak dapat dihubungi. Periksa internet Anda dan coba lagi',
+  ],
   'access.unlocked': [
     'تم تفعيل الميزة على هذا الجهاز',
     'The feature is now active on this device',
