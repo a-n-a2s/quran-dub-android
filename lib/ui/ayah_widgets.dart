@@ -122,37 +122,70 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
     final r = BorderRadius.circular(radius);
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: r,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: p.dark
-                ? [const Color(0x1FFFFFFF), const Color(0x0AFFFFFF)]
-                : [const Color(0xF2FFFFFF), const Color(0xCCFFFFFF)],
-          ),
-          border: Border.all(
-              color: borderColor ?? (highlight ? AyahColors.gold : p.cardBorder),
-              width: highlight ? 1.6 : 1),
-          boxShadow: [
-            BoxShadow(
-              color: p.dark ? const Color(0x55000000) : const Color(0x1A6B4E14),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+    // الظل يُرسم خارج البطاقة فقط: لو رُسم تحتها (كما كان بـ BoxShadow) لظهر من
+    // خلال التدرّج الشفاف حافةٌ داخلية حادة، ولانقصّ عند زوايا الأسفل.
+    return CustomPaint(
+      painter: _OutsideShadowPainter(
+        radius: r,
+        color: p.dark ? const Color(0x55000000) : const Color(0x1A6B4E14),
+        blur: 24,
+        offset: const Offset(0, 10),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: r,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: p.dark
+                  ? [const Color(0x1FFFFFFF), const Color(0x0AFFFFFF)]
+                  : [const Color(0xF2FFFFFF), const Color(0xCCFFFFFF)],
             ),
-          ],
-        ),
-        child: InkWell(
-          borderRadius: r,
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+            border: Border.all(
+                color: borderColor ?? (highlight ? AyahColors.gold : p.cardBorder),
+                width: highlight ? 1.6 : 1),
+          ),
+          child: InkWell(
+            borderRadius: r,
+            onTap: onTap,
+            child: Padding(padding: padding, child: child),
+          ),
         ),
       ),
     );
   }
+}
+
+/// ظل ناعم خارج شكل البطاقة فقط (بلا أي جزء تحتها أو داخلها).
+class _OutsideShadowPainter extends CustomPainter {
+  final BorderRadius radius;
+  final Color color;
+  final double blur;
+  final Offset offset;
+  const _OutsideShadowPainter(
+      {required this.radius, required this.color, required this.blur, required this.offset});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    final rrect = radius.toRRect(box);
+    final outer = Path()..addRect(box.inflate(blur * 3 + offset.distance + 4));
+    final hole = Path()..addRRect(rrect);
+    canvas.save();
+    canvas.clipPath(Path.combine(PathOperation.difference, outer, hole));
+    canvas.drawRRect(
+        rrect.shift(offset),
+        Paint()
+          ..color = color
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_OutsideShadowPainter old) =>
+      old.radius != radius || old.color != color || old.blur != blur || old.offset != offset;
 }
 
 /// سطر واحد لا يُقص أبدًا: إذا كان أعرض من مكانه (لغة أطول أو خط جهاز كبير)
