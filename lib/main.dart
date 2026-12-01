@@ -54,7 +54,9 @@ class QuranDubApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            builder: (context, child) => LanguageFade(lang: lang, child: ThemeReveal(child: child!)),
+            // تغيير الثيم واللغة كلاهما يمرّ بـ ThemeReveal (صورة للشاشة تغطي إطار
+            // البناء الثقيل، ثم حركة على كرت الشاشة فقط).
+            builder: (context, child) => ThemeReveal(child: child!),
             // أول فتح بس: الترحيب والتسجيل (يوم 11). بعد الحفظ بتتبدّل للرئيسية.
             home: ValueListenableBuilder<UserProfile?>(
               valueListenable: AppSettings.profile,
@@ -71,45 +73,4 @@ class QuranDubApp extends StatelessWidget {
       },
     );
   }
-}
-
-/// انتقال ناعم عند تغيير لغة الواجهة: وميض خفيف (شفافية ثم ظهور) بلا إعادة
-/// بناء الشاشات من الصفر (الحالة تبقى كما هي).
-class LanguageFade extends StatefulWidget {
-  final AppLang lang;
-  final Widget child;
-  const LanguageFade({super.key, required this.lang, required this.child});
-
-  @override
-  State<LanguageFade> createState() => _LanguageFadeState();
-}
-
-class _LanguageFadeState extends State<LanguageFade> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 420), value: 1);
-
-  @override
-  void didUpdateWidget(covariant LanguageFade old) {
-    super.didUpdateWidget(old);
-    if (old.lang != widget.lang) _c.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (_, child) {
-          final t = Curves.easeOutCubic.transform(_c.value);
-          return Opacity(
-            opacity: 0.35 + 0.65 * t,
-            child: Transform.translate(offset: Offset(0, 8 * (1 - t)), child: child),
-          );
-        },
-        child: widget.child,
-      );
 }

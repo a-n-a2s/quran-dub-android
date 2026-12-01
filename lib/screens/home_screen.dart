@@ -209,7 +209,7 @@ class _HomeShellState extends State<HomeShell> {
         body: AyahBackground(
           child: SafeArea(
             bottom: false,
-            child: IndexedStack(
+            child: _FadeIndexedStack(
               index: _tab,
               children: [
                 HomePage(
@@ -246,13 +246,19 @@ class _BottomBar extends StatelessWidget {
   final VoidCallback onUpload;
   const _BottomBar({required this.index, required this.onTab, required this.onUpload});
 
+  // مقاسات ثابتة كي يُحسب مكان الإطار الذهبي المنزلق بدقة.
+  static const double _barH = 74, _iconW = 54, _iconH = 34, _gap = 3, _labelH = 17;
+  static const double _plusW = 58 + 12;
+
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
+    const dur = Duration(milliseconds: 280);
     Widget item(int i, IconData icon, IconData active, String label) {
       final on = index == i;
       return Expanded(
         child: InkResponse(
+          key: ValueKey('nav-$i'),
           onTap: () {
             HapticFeedback.selectionClick();
             onTab(i);
@@ -261,26 +267,44 @@ class _BottomBar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: on ? AyahColors.gold.withValues(alpha: 0.16) : Colors.transparent,
+              SizedBox(
+                width: _iconW,
+                height: _iconH,
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: dur,
+                    switchInCurve: Curves.easeOutBack,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (c, a) => FadeTransition(
+                      opacity: a,
+                      child: ScaleTransition(scale: Tween(begin: 0.7, end: 1.0).animate(a), child: c),
+                    ),
+                    child: TweenAnimationBuilder<Color?>(
+                      key: ValueKey(on),
+                      tween: ColorTween(end: on ? AyahColors.gold : p.textMuted),
+                      duration: dur,
+                      builder: (_, c, __) => Icon(on ? active : icon, size: 26, color: c),
+                    ),
+                  ),
                 ),
-                child: Icon(on ? active : icon,
-                    size: 26, color: on ? AyahColors.gold : p.textMuted),
               ),
-              const SizedBox(height: 3),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: FitText(label,
-                    alignment: Alignment.center,
-                    style: TextStyle(
-                        fontFamily: kUiFont,
-                        fontSize: 11,
-                        fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                        color: on ? p.accentText : p.textMuted)),
+              const SizedBox(height: _gap),
+              SizedBox(
+                height: _labelH,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: on ? p.accentText : p.textMuted),
+                    duration: dur,
+                    builder: (_, c, __) => FitText(label,
+                        alignment: Alignment.center,
+                        style: TextStyle(
+                            fontFamily: kUiFont,
+                            fontSize: 11,
+                            fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                            color: c)),
+                  ),
+                ),
               ),
             ],
           ),
@@ -293,7 +317,7 @@ class _BottomBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
         child: Container(
-          height: 74,
+          height: _barH,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
             color: p.dark ? const Color(0xF20A2C21) : const Color(0xF7FFFBF0),
@@ -302,30 +326,219 @@ class _BottomBar extends StatelessWidget {
               BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 8)),
             ],
           ),
-          child: Row(
-            children: [
-              item(0, Icons.home_outlined, Icons.home_rounded, context.tr('nav.home')),
-              item(1, Icons.video_library_outlined, Icons.video_library_rounded, context.tr('nav.projects')),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: RoundIconButton(
-                  icon: Icons.add_rounded,
-                  gold: true,
-                  size: 58,
-                  tooltip: context.tr('nav.newProject'),
-                  onPressed: onUpload,
+          child: LayoutBuilder(builder: (context, box) {
+            final w = box.maxWidth, h = box.maxHeight;
+            final slot = (w - _plusW) / 4;
+            // ترتيب الخانات: [0][1][+][2][3]، والاتجاه من اللغة.
+            final start = index < 2 ? index * slot : 2 * slot + _plusW + (index - 2) * slot;
+            final rtl = Directionality.of(context) == TextDirection.rtl;
+            final x = rtl ? w - start - slot : start;
+            return Stack(
+              children: [
+                _SlidingPill(
+                  left: x + (slot - _iconW) / 2,
+                  top: (h - (_iconH + _gap + _labelH)) / 2,
+                  width: _iconW,
+                  height: _iconH,
                 ),
-              ),
-              // زر + بالنص بالضبط: كبستين يمين وكبستين شمال (يوم 11).
-              item(2, Icons.menu_book_outlined, Icons.menu_book_rounded, context.tr('nav.mushaf')),
-              item(3, Icons.settings_outlined, Icons.settings_rounded, context.tr('nav.settings')),
-            ],
-          ),
+                Row(
+                  children: [
+                    item(0, Icons.home_outlined, Icons.home_rounded, context.tr('nav.home')),
+                    item(1, Icons.video_library_outlined, Icons.video_library_rounded, context.tr('nav.projects')),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: RoundIconButton(
+                        icon: Icons.add_rounded,
+                        gold: true,
+                        size: 58,
+                        tooltip: context.tr('nav.newProject'),
+                        onPressed: onUpload,
+                      ),
+                    ),
+                    // زر + بالنص بالضبط: كبستين يمين وكبستين شمال (يوم 11).
+                    item(2, Icons.menu_book_outlined, Icons.menu_book_rounded, context.tr('nav.mushaf')),
+                    item(3, Icons.settings_outlined, Icons.settings_rounded, context.tr('nav.settings')),
+                  ],
+                ),
+              ],
+            );
+          }),
         ),
       ),
     );
   }
 }
+
+/// الخلفية الذهبية للخانة المختارة بالشريط السفلي (طلب أنس 2026-12-01): خلفية
+/// واحدة **تنزلق** من الخانة القديمة إلى الجديدة بدل أن تختفي وتظهر. الحافة
+/// الأمامية تسبق الخلفية قليلًا فتتمدّد أثناء الحركة ثم تعود (مثل قطرة)، والحركة
+/// كلها رسم فقط (بلا إعادة بناء الشريط).
+class _SlidingPill extends StatefulWidget {
+  final double left, top, width, height;
+  const _SlidingPill({required this.left, required this.top, required this.width, required this.height});
+
+  @override
+  State<_SlidingPill> createState() => _SlidingPillState();
+}
+
+class _SlidingPillState extends State<_SlidingPill> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 460), value: 1);
+  late double _from = widget.left;
+  late double _to = widget.left;
+
+  static const _lead = Interval(0, 0.8, curve: Curves.easeOutCubic);
+  static const _trail = Interval(0.18, 1, curve: Curves.easeInOutCubic);
+
+  double get _leftNow {
+    final r = _rect(_c.value);
+    return r.$1;
+  }
+
+  /// (يسار، يمين) الإطار عند لحظة [t].
+  (double, double) _rect(double t) {
+    final w = widget.width;
+    final right = _to > _from;
+    final lt = (right ? _trail : _lead).transform(t);
+    final rt = (right ? _lead : _trail).transform(t);
+    return (_from + (_to - _from) * lt, _from + w + (_to - _from) * rt);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SlidingPill old) {
+    super.didUpdateWidget(old);
+    if ((widget.left - _to).abs() > 0.5) {
+      // من الموضع الحالي (حتى لو كانت حركة سابقة لم تنتهِ).
+      _from = _c.isAnimating ? _leftNow : _to;
+      _to = widget.left;
+      // تغيّر المقاس (تدوير الشاشة) بلا حركة.
+      if (old.top != widget.top || old.width != widget.width) {
+        _from = _to;
+        _c.value = 1;
+      } else {
+        _c.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Positioned.fill(
+        child: IgnorePointer(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              key: const ValueKey('nav-pill'),
+              painter: _PillPainter(this),
+            ),
+          ),
+        ),
+      );
+}
+
+class _PillPainter extends CustomPainter {
+  final _SlidingPillState s;
+  _PillPainter(this.s) : super(repaint: s._c);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (l, r) = s._rect(s._c.value);
+    final w = s.widget;
+    // أثناء التمدّد ينخفض الارتفاع قليلًا (إحساس المرونة).
+    final stretch = ((r - l) / w.width - 1).clamp(0.0, 3.0);
+    final hh = w.height * (1 - 0.08 * stretch.clamp(0.0, 1.0));
+    final rect = Rect.fromLTWH(l, w.top + (w.height - hh) / 2, r - l, hh);
+    final rr = RRect.fromRectAndRadius(rect, Radius.circular(hh / 2));
+    canvas.drawRRect(rr, Paint()..color = AyahColors.gold.withValues(alpha: 0.16));
+    canvas.drawRRect(
+        rr,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = AyahColors.gold.withValues(alpha: 0.28));
+  }
+
+  @override
+  bool shouldRepaint(covariant _PillPainter old) => true;
+}
+
+/// يبدّل صفحات الشريط السفلي بتلاشٍ قصير مع صعود خفيف، مع إبقاء حالة كل صفحة
+/// (مثل IndexedStack): الصفحات غير الظاهرة خارج الرسم ومتوقفة الحركات.
+class _FadeIndexedStack extends StatefulWidget {
+  final int index;
+  final List<Widget> children;
+  const _FadeIndexedStack({required this.index, required this.children});
+
+  @override
+  State<_FadeIndexedStack> createState() => _FadeIndexedStackState();
+}
+
+class _FadeIndexedStackState extends State<_FadeIndexedStack> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 240), value: 1)
+    ..addStatusListener((st) {
+      if (st == AnimationStatus.completed && _prev != null) setState(() => _prev = null);
+    });
+  int? _prev;
+
+  @override
+  void didUpdateWidget(covariant _FadeIndexedStack old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) {
+      _prev = old.index;
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  late final Animation<double> _in = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  late final Animation<double> _out = ReverseAnimation(CurvedAnimation(parent: _c, curve: const Interval(0, 0.6)));
+  late final Animation<Offset> _rise =
+      Tween(begin: const Offset(0, 0.012), end: Offset.zero).animate(_in);
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < widget.children.length; i++)
+          () {
+            final cur = i == widget.index, prev = i == _prev;
+            final shown = cur || prev;
+            return KeyedSubtree(
+              key: ValueKey('tab-$i'),
+              child: Offstage(
+                offstage: !shown,
+                child: TickerMode(
+                  enabled: shown,
+                  child: IgnorePointer(
+                    ignoring: !cur,
+                    child: FadeTransition(
+                      opacity: cur ? _in : (prev ? _out : kAlwaysCompleteAnimation),
+                      child: SlideTransition(
+                        position: cur ? _rise : _kZeroOffset,
+                        child: widget.children[i],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }(),
+      ],
+    );
+  }
+}
+
+const Animation<Offset> _kZeroOffset = AlwaysStoppedAnimation<Offset>(Offset.zero);
 
 /// الصفحة الرئيسية (يوم 12): الخياران الكبيران ← خط متقطّع ← المشاريع الأخيرة
 /// ← خط متقطّع ← مساحة محجوزة.

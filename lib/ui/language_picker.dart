@@ -2,6 +2,8 @@
 // الترحيب (زجاجي بحد ذهبي، لمعة تمرّ عليه وتوهّج نابض خفيف، وينضغط بلطف)،
 // ولوحة سفلية فيها اللغات الأربع بأسمائها بلغاتها، تظهر بحركة متتابعة.
 // أول ما يختار المستخدم لغة يتحول التطبيق كله فورًا (النصوص والاتجاه).
+// (2026-12-01): إطار التحديد الذهبي ينزلق من اللغة الحالية إلى المختارة، ثم تُغلق
+// اللوحة وتتبدّل الواجهة بانتقال ناعم ([ThemeReveal.crossFade]).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,6 +12,7 @@ import 'package:flutter/services.dart';
 import '../l10n/strings.dart';
 import 'app_settings.dart';
 import 'app_theme.dart';
+import 'theme_reveal.dart';
 
 /// الخط المناسب لاسم اللغة (العربية بخط الواجهة العربي، والباقي لاتيني).
 TextStyle _langStyle(AppLang l, {double size = 17, FontWeight w = FontWeight.w600, Color? color}) =>
@@ -26,7 +29,14 @@ Future<AppLang?> showLanguageSheet(BuildContext context) async {
   );
   if (picked != null && picked != AppSettings.effectiveLang) {
     HapticFeedback.mediumImpact();
-    await AppSettings.setLang(picked);
+    // ننتظر إغلاق اللوحة كي لا تظهر نصف مغلقة في صورة الانتقال.
+    await Future<void>.delayed(const Duration(milliseconds: 230));
+    void apply() => AppSettings.setLang(picked);
+    if (context.mounted) {
+      await ThemeReveal.crossFade(context, apply, toRtl: picked.direction == TextDirection.rtl);
+    } else {
+      apply();
+    }
   } else if (picked != null && AppSettings.lang.value == null) {
     // تثبيت اختيار لغة الجهاز صراحةً.
     await AppSettings.setLang(picked);
@@ -44,6 +54,19 @@ class _LanguageSheet extends StatefulWidget {
 class _LanguageSheetState extends State<_LanguageSheet> with SingleTickerProviderStateMixin {
   late final AnimationController _c =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..forward();
+
+  /// اللغة التي ضغطها المستخدم (الإطار الذهبي ينزلق إليها قبل الإغلاق).
+  AppLang? _picked;
+
+  static const double _tileH = 66, _gap = 8;
+
+  Future<void> _pick(AppLang l) async {
+    if (_picked != null) return;
+    HapticFeedback.selectionClick();
+    setState(() => _picked = l);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (mounted) Navigator.of(context).pop(l);
+  }
 
   @override
   void dispose() {
@@ -95,26 +118,62 @@ class _LanguageSheetState extends State<_LanguageSheet> with SingleTickerProvide
             Text(context.tr('lang.hint'),
                 style: TextStyle(fontFamily: kUiFont, fontSize: 12.5, height: 1.4, color: p.textMuted)),
             const SizedBox(height: 14),
-            for (final (i, l) in AppLang.values.indexed)
-              AnimatedBuilder(
-                animation: _c,
-                builder: (_, child) {
-                  final t = Curves.easeOutBack.transform(
-                      ((_c.value - i * 0.12) / (1 - 0.36)).clamp(0.0, 1.0));
-                  return Opacity(
-                    opacity: t.clamp(0.0, 1.0),
-                    child: Transform.translate(offset: Offset(0, 18 * (1 - t)), child: child),
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: _LanguageTile(
-                    lang: l,
-                    selected: l == current,
-                    onTap: () => Navigator.of(context).pop(l),
+            // إطار تحديد واحد ينزلق خلف الخيارات (بدل أن يختفي من خيار ويظهر في آخر).
+            Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOutCubic,
+                  top: _gap + AppLang.values.indexOf(_picked ?? current) * (_tileH + _gap),
+                  left: 0,
+                  right: 0,
+                  height: _tileH,
+                  child: FadeTransition(
+                    opacity: CurvedAnimation(parent: _c, curve: const Interval(0.2, 0.8)),
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        key: const ValueKey('language-highlight'),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: AyahColors.gold.withValues(alpha: 0.16),
+                          border: Border.all(color: AyahColors.gold, width: 1.6),
+                          boxShadow: [BoxShadow(color: AyahColors.gold.withValues(alpha: 0.18), blurRadius: 14)],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, l) in AppLang.values.indexed)
+                      AnimatedBuilder(
+                        animation: _c,
+                        builder: (_, child) {
+                          final t = Curves.easeOutBack.transform(
+                              ((_c.value - i * 0.12) / (1 - 0.36)).clamp(0.0, 1.0));
+                          return Opacity(
+                            opacity: t.clamp(0.0, 1.0),
+                            child: Transform.translate(offset: Offset(0, 18 * (1 - t)), child: child),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: _gap),
+                          child: SizedBox(
+                            height: _tileH,
+                            child: _LanguageTile(
+                              lang: l,
+                              selected: l == (_picked ?? current),
+                              onTap: () => _pick(l),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -141,12 +200,11 @@ class _LanguageTile extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          // التعبئة والحد الذهبي للمختار يرسمهما الإطار المنزلق خلف القائمة.
           decoration: BoxDecoration(
             borderRadius: r,
-            color: selected ? AyahColors.gold.withValues(alpha: 0.16) : Colors.transparent,
             border: Border.all(
-                color: selected ? AyahColors.gold : p.cardBorder.withValues(alpha: 0.6),
-                width: selected ? 1.6 : 1),
+                color: selected ? Colors.transparent : p.cardBorder.withValues(alpha: 0.6), width: 1),
           ),
           child: Row(
             children: [
@@ -174,7 +232,8 @@ class _LanguageTile extends StatelessWidget {
                 ),
               ),
               AnimatedScale(
-                duration: const Duration(milliseconds: 220),
+                duration: const Duration(milliseconds: 260),
+                curve: selected ? Curves.easeOutBack : Curves.easeIn,
                 scale: selected ? 1 : 0,
                 child: const Icon(Icons.check_circle_rounded, color: AyahColors.gold, size: 24),
               ),

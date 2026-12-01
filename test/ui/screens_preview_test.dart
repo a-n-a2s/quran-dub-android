@@ -426,6 +426,32 @@ void main() {
     await _shot(t, '08_mushaf_index');
   });
 
+  testWidgets('الشريط السفلي: الخلفية الذهبية تنزلق بين الخانات، والصفحات تتلاشى', (t) async {
+    await phone(t);
+    await loadMushaf(t);
+    AppSettings.profile.value = UserProfile.create(name: 'أنس', age: 27);
+    await t.pumpWidget(_app(const HomeShell()));
+    await _settle(t);
+    Rect pill() => t.getRect(find.byKey(const ValueKey('nav-pill')));
+    expect(pill(), isNotNull);
+    // من الرئيسية إلى الإعدادات (عبر زر +)، منتصف الحركة للّقطة.
+    await t.tap(find.byKey(const ValueKey('nav-3')));
+    await t.pump(const Duration(milliseconds: 16));
+    await t.pump(const Duration(milliseconds: 170));
+    await _shot(t, '25_nav_pill_moving');
+    await _settle(t);
+    await _shot(t, '25b_nav_settings');
+    expect(find.text('الإعدادات'), findsWidgets);
+    // ضغطات متتالية سريعة بلا أخطاء، والانتهاء على الأخيرة.
+    await t.tap(find.byKey(const ValueKey('nav-1')));
+    await t.pump(const Duration(milliseconds: 90));
+    await t.tap(find.byKey(const ValueKey('nav-2')));
+    await t.pump(const Duration(milliseconds: 90));
+    await t.tap(find.byKey(const ValueKey('nav-0')));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('home-divider-1')), findsOneWidget);
+  });
+
   testWidgets('مصحفي: البحث', (t) async {
     await phone(t);
     await loadMushaf(t);
