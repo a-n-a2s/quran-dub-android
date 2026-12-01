@@ -1,0 +1,42 @@
+https://www.hisnmuslim.com/ -> 200 34782
+   ref: http://hisnmuslim.com/api/husn.json
+   ref: https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js
+https://www.hisnmuslim.com/api -> HTTP Error 403: Forbidden 0
+https://www.hisnmuslim.com/api/ -> HTTP Error 403: Forbidden 0
+https://www.hisnmuslim.com/api/api.html -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ms/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ms/husn_ms.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/my/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/my/husn_my.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/malay/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/malay/husn_malay.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/may/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/may/husn_may.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/id/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/id/husn_id.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/in/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/in/husn_in.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ind/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ind/husn_ind.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/indonesian/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/indonesian/husn_indonesian.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/indonesia/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/indonesia/husn_indonesia.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/bahasa/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/bahasa/husn_bahasa.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/bm/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/bm/husn_bm.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ml/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ml/husn_ml.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/Malay/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/Malay/husn_Malay.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/Indonesian/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/Indonesian/husn_Indonesian.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ms-MY/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/ms-MY/husn_ms-MY.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/id-ID/27.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/id-ID/husn_id-ID.json -> HTTP Error 404: Not Found 0
+https://www.hisnmuslim.com/api/en/27.json -> 200 27199
+https://www.hisnmuslim.com/api/en/husn_en.json -> 200 29807
+https://www.hisnmuslim.com/api/ar/27.json -> 200 15224
+https://www.hisnmuslim.com/api/ar/husn_ar.json -> 200 29400
