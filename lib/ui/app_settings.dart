@@ -33,7 +33,7 @@ class AppSettings {
   /// (لأن الصفحة كاملة بالعرض صغيرة جدًا)، وبالطول الصفحة كاملة.
   static final ValueNotifier<double> mushafZoomPortrait = ValueNotifier<double>(0);
   static final ValueNotifier<double> mushafZoomLandscape = ValueNotifier<double>(kMushafLandscapeDefault);
-  static const double kMushafLandscapeDefault = 22;
+  static const double kMushafLandscapeDefault = 25;
 
   static ValueNotifier<double> mushafZoom({required bool landscape}) =>
       landscape ? mushafZoomLandscape : mushafZoomPortrait;
