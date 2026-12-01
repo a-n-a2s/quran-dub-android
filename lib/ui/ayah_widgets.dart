@@ -670,3 +670,35 @@ Future<T?> showAyahDialog<T>(BuildContext context, WidgetBuilder builder) =>
       // الاتجاه من لغة الواجهة (يوم 12).
       builder: builder,
     );
+
+/// يُظهر عنصرًا بتتابع مع لفّة ثلاثية الأبعاد خفيفة، مربوطًا بحركة فتح الصفحة؛
+/// وعند الرجوع تعمل الحركة بالعكس فيخرج كل عنصر بلفّة مماثلة.
+class StaggerReveal extends StatelessWidget {
+  final int index;
+  final Widget child;
+  const StaggerReveal({super.key, required this.index, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final anim = ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
+    final begin = (index * 0.07).clamp(0.0, 0.55);
+    final curve = Interval(begin, (begin + 0.42).clamp(0.0, 1.0), curve: Curves.easeOutCubic);
+    return AnimatedBuilder(
+      animation: anim,
+      child: child,
+      builder: (context, child) {
+        final t = curve.transform(anim.value);
+        final sign = index.isEven ? 1.0 : -1.0; // اليمين واليسار بالتناوب
+        final m = Matrix4.identity()
+          ..setEntry(3, 2, 0.001)
+          ..translate(0.0, (1 - t) * 36.0)
+          ..rotateX((1 - t) * 0.6)
+          ..rotateZ((1 - t) * 0.16 * sign);
+        return Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform(alignment: Alignment.center, transform: m, child: child),
+        );
+      },
+    );
+  }
+}
