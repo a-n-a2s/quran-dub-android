@@ -60,6 +60,38 @@ class MainActivity : FlutterActivity() {
         configureCameraChannel(flutterEngine)
         configureExportChannel(flutterEngine)
         configureShareChannel(flutterEngine)
+        configureRemindersChannel(flutterEngine)
+    }
+
+    // تذكير الختمة اليومي (جدولة وإلغاء).
+    private fun configureRemindersChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.ayahstudio.app/reminders")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "schedule" -> {
+                            KhatmaReminders.schedule(
+                                applicationContext,
+                                call.argument<Int>("id") ?: 0,
+                                call.argument<Int>("hour") ?: 0,
+                                call.argument<Int>("minute") ?: 0,
+                                (call.argument<Number>("endMillis") ?: 0L).toLong(),
+                                call.argument<String>("title") ?: "",
+                                call.argument<String>("body") ?: "",
+                                call.argument<String>("channelName") ?: "",
+                            )
+                            result.success(true)
+                        }
+                        "cancel" -> {
+                            KhatmaReminders.cancel(applicationContext, call.argument<Int>("id") ?: 0)
+                            result.success(true)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("REMINDER", e.message ?: e.toString(), null)
+                }
+            }
     }
 
     // يوم 11 ("مصحفي"): مشاركة نص الآية بقائمة المشاركة تبع الجوال.
