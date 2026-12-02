@@ -27,6 +27,7 @@ import '../ui/language_picker.dart';
 import 'about_developer_screen.dart';
 import 'adhkar_screen.dart';
 import 'analysis_screen.dart';
+import 'duas_screen.dart';
 import 'mushaf/mushaf_home_page.dart';
 import 'profile_editor.dart';
 import 'overlay_editor_screen.dart';
@@ -632,8 +633,11 @@ class HomePage extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(28, 30, 28, 4),
           sliver: SliverToBoxAdapter(child: OrnamentDivider(key: ValueKey('home-divider-2'))),
         ),
-        // ── الصفحة الثالثة: مساحة محجوزة لإضافات لاحقة (طلب أنس) ──
-        const SliverToBoxAdapter(child: SizedBox(key: ValueKey('home-reserved'), height: 220)),
+        // ── الصفحة الثالثة: الأدعية (طلب أنس 2026-12-02) ──
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
+          sliver: SliverToBoxAdapter(child: DuasFeatureCard()),
+        ),
         const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
     );
