@@ -325,9 +325,19 @@ class _StepRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
     final tr = step.duaTranslation(lang);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Stack(
+      children: [
+        // خط الربط بين الدوائر (بلا IntrinsicHeight لأن AnimatedSize يربك قياسه أثناء الحركة).
+        if (!isLast)
+          PositionedDirectional(
+            start: 21,
+            top: 34,
+            bottom: 0,
+            width: 2,
+            child: Container(color: p.accent.withValues(alpha: 0.3)),
+          ),
+        Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 44,
@@ -348,7 +358,6 @@ class _StepRow extends StatelessWidget {
                       : Text(AppStrings.of(context).digits('$number'),
                           style: TextStyle(fontFamily: kUiFont, fontSize: 14, fontWeight: FontWeight.w700, color: p.accentText)),
                 ),
-                if (!isLast) Expanded(child: Container(width: 2, color: p.accent.withValues(alpha: 0.3))),
               ],
             ),
           ),
@@ -441,7 +450,8 @@ class _StepRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
+        ),
+      ],
     );
   }
 }
