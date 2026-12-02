@@ -30,6 +30,7 @@ import 'analysis_screen.dart';
 import 'duas_screen.dart';
 import 'mushaf/mushaf_home_page.dart';
 import 'profile_editor.dart';
+import 'guide_screen.dart';
 import 'names_screen.dart';
 import 'stats_screen.dart';
 import 'overlay_editor_screen.dart';
@@ -653,6 +654,15 @@ class HomePage extends StatelessWidget {
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
           sliver: SliverToBoxAdapter(child: NamesFeatureCard()),
+        ),
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(28, 30, 28, 4),
+          sliver: SliverToBoxAdapter(child: OrnamentDivider(key: ValueKey('home-divider-4'))),
+        ),
+        // ── دليل الصلاة والحج والعمرة (طلب أنس 2026-12-02) ──
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
+          sliver: SliverToBoxAdapter(child: GuideFeatureCard()),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
