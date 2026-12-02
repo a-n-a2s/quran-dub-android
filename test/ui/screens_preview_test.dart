@@ -605,11 +605,11 @@ void main() {
     final autoH = t.getSize(find.byKey(const ValueKey('home-auto-card'))).height;
     expect(autoH, greaterThan(mushafH));
     await _shot(t, '14_home_en_ltr');
-    // تحت: الفاصل الثاني والمساحة المحجوزة.
+    // تحت: الفاصل الثاني وبطاقة الأدعية.
     await t.drag(find.byType(CustomScrollView).first, const Offset(0, -900));
     await _settle(t);
     expect(find.byKey(const ValueKey('home-divider-2')), findsOneWidget);
-    expect(find.byKey(const ValueKey('home-reserved')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-duas-card')), findsOneWidget);
     await _shot(t, '14b_home_en_bottom');
   });
 
