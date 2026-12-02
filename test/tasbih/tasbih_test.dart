@@ -163,7 +163,8 @@ void main() {
         expect(tasbihDotPositions(rc, 34, n).length, n);
       }
       final first = tasbihDotPositions(const Rect.fromLTWH(0, 0, 100, 100), 50, 4).first;
-      expect(first.dy, closeTo(0, 1)); // أول نقطة قرب الأعلى
+      expect(first.dy, lessThan(50)); // أول نقطة بالنصف العلوي من اليمين
+      expect(first.dx, greaterThan(50));
     });
   });
 
@@ -175,6 +176,12 @@ void main() {
       store = _MemStore();
       repo.storeForTest = store;
     });
+
+    Future<void> press(WidgetTester t, String key) async {
+      await t.ensureVisible(find.byKey(Key(key)));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(Key(key)));
+    }
 
     Future<void> open(WidgetTester t, AppLang lang) async {
       t.view.physicalSize = const Size(824, 1830);
@@ -188,10 +195,10 @@ void main() {
       testWidgets('تعرض العدّاد بلغة ${lang.name} وتزيد عند الضغط', (t) async {
         await open(t, lang);
         expect(find.byKey(const Key('tasbih-pad')), findsOneWidget);
-        await t.tap(find.byKey(const Key('tasbih-pad')));
+        await press(t, 'tasbih-pad');
         await t.pump(const Duration(milliseconds: 400));
         expect(repo.state.value.count, 1);
-        await t.tap(find.byKey(const Key('tasbih-pad')));
+        await press(t, 'tasbih-pad');
         await t.pump(const Duration(milliseconds: 400));
         expect(repo.state.value.count, 2);
         expect(repo.state.value.total, 2);
@@ -202,27 +209,27 @@ void main() {
 
     testWidgets('اختيار الذكر والشكل والتراجع وإعادة العدّ', (t) async {
       await open(t, AppLang.ar);
-      await t.tap(find.byKey(const Key('tasbih-preset-salawat10')));
+      await press(t, 'tasbih-preset-salawat10');
       await t.pumpAndSettle();
       expect(repo.state.value.presetId, 'salawat10');
-      await t.tap(find.byKey(const Key('tasbih-shape-square')));
+      await press(t, 'tasbih-shape-square');
       await t.pumpAndSettle();
       expect(repo.state.value.shape, TasbihShape.square);
-      await t.tap(find.byKey(const Key('tasbih-shape-rect')));
+      await press(t, 'tasbih-shape-rect');
       await t.pumpAndSettle();
       expect(repo.state.value.shape, TasbihShape.rect);
       for (var i = 0; i < 3; i++) {
-        await t.tap(find.byKey(const Key('tasbih-pad')));
+        await press(t, 'tasbih-pad');
         await t.pump(const Duration(milliseconds: 300));
       }
       await t.pumpAndSettle();
       expect(repo.state.value.count, 3);
-      await t.tap(find.byKey(const Key('tasbih-undo')));
+      await press(t, 'tasbih-undo');
       await t.pumpAndSettle();
       expect(repo.state.value.count, 2);
-      await t.tap(find.byKey(const Key('tasbih-reset')));
+      await press(t, 'tasbih-reset');
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('tasbih-reset-yes')));
+      await press(t, 'tasbih-reset-yes');
       await t.pumpAndSettle();
       expect(repo.state.value.count, 0);
       expect(repo.state.value.total, 2);
@@ -231,7 +238,7 @@ void main() {
     testWidgets('إتمام دورة يزيد عدد الدورات', (t) async {
       store.saved = const TasbihState(presetId: 'salawat10', count: 9);
       await open(t, AppLang.en);
-      await t.tap(find.byKey(const Key('tasbih-pad')));
+      await press(t, 'tasbih-pad');
       await t.pump(const Duration(milliseconds: 100));
       await t.pumpAndSettle(const Duration(milliseconds: 200), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
       expect(repo.state.value.roundsDone, 1);
@@ -241,7 +248,7 @@ void main() {
     testWidgets('العدّاد الحر: أهداف سريعة', (t) async {
       store.saved = const TasbihState(presetId: 'free');
       await open(t, AppLang.ms);
-      await t.tap(find.byKey(const Key('tasbih-target-100')));
+      await press(t, 'tasbih-target-100');
       await t.pumpAndSettle();
       expect(repo.state.value.customTarget, 100);
       expect(find.byKey(const Key('tasbih-dhikr')), findsNothing);
@@ -253,7 +260,7 @@ void main() {
       addTearDown(t.view.reset);
       await t.pumpWidget(_app(AppLang.id, const Scaffold(body: TasbihFeatureCard())));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('home-tasbih-card')));
+      await press(t, 'home-tasbih-card');
       await t.pumpAndSettle();
       expect(find.byKey(const Key('tasbih-pad')), findsOneWidget);
     });

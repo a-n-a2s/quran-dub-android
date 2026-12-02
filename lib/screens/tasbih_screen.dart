@@ -332,7 +332,7 @@ class _TasbihScreenState extends State<TasbihScreen>
             builder: (context, s, _) {
               final preset = s.preset;
               final stage = s.currentStage;
-              final padW = math.min(MediaQuery.sizeOf(context).width - 40, 340.0);
+              final padW = math.min(MediaQuery.sizeOf(context).width - 56, 320.0);
               final padH = s.shape == TasbihShape.rect ? padW * 0.62 : padW;
               final today = UsageTracker.instance.data.on(UsageTracker.instance.clock())?.counts['tasbih'] ?? 0;
               final arabic = AppStrings(AppLang.ar).t('tasbih.d.${stage.dhikr}');
@@ -341,16 +341,20 @@ class _TasbihScreenState extends State<TasbihScreen>
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      for (final pr in kTasbihPresets)
-                        _chip(context.tr('tasbih.preset.${pr.id}'), s.presetId == pr.id, () => _repo.selectPreset(pr.id),
-                            key: Key('tasbih-preset-${pr.id}')),
-                    ],
+                  // صف واحد قابل للتمرير أفقيًا ليبقى العدّاد قريبًا من أعلى الشاشة.
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final pr in kTasbihPresets) ...[
+                          _chip(context.tr('tasbih.preset.${pr.id}'), s.presetId == pr.id, () => _repo.selectPreset(pr.id),
+                              key: Key('tasbih-preset-${pr.id}')),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   Wrap(
                     spacing: 8,
                     children: [
