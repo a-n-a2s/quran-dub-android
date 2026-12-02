@@ -61,6 +61,38 @@ class MainActivity : FlutterActivity() {
         configureExportChannel(flutterEngine)
         configureShareChannel(flutterEngine)
         configureRemindersChannel(flutterEngine)
+        configureTasbihChannel(flutterEngine)
+    }
+
+    // المسبحة: أزرار الصوت (رفع/خفض) تزيد العدّ بينما الصفحة مفتوحة.
+    private var tasbihChannel: MethodChannel? = null
+    private var tasbihKeys = false
+
+    private fun configureTasbihChannel(flutterEngine: FlutterEngine) {
+        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.ayahstudio.app/tasbih")
+        tasbihChannel = ch
+        ch.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setEnabled" -> {
+                    tasbihKeys = call.argument<Boolean>("enabled") ?: false
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (tasbihKeys && (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if ((event?.repeatCount ?: 0) == 0) tasbihChannel?.invokeMethod("volume", null)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (tasbihKeys && (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) return true
+        return super.onKeyUp(keyCode, event)
     }
 
     // تذكير الختمة اليومي (جدولة وإلغاء).
