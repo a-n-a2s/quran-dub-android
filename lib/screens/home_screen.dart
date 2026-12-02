@@ -33,6 +33,7 @@ import 'profile_editor.dart';
 import 'guide_screen.dart';
 import 'names_screen.dart';
 import 'stats_screen.dart';
+import 'tasbih_screen.dart';
 import 'overlay_editor_screen.dart';
 
 /// تشغيل مشروع جديد (من المعرض أو الكاميرا) أو فتح مشروع قديم. مشترك بين
@@ -663,6 +664,15 @@ class HomePage extends StatelessWidget {
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
           sliver: SliverToBoxAdapter(child: GuideFeatureCard()),
+        ),
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(28, 30, 28, 4),
+          sliver: SliverToBoxAdapter(child: OrnamentDivider(key: ValueKey('home-divider-5'))),
+        ),
+        // ── المسبحة الإلكترونية (طلب أنس 2026-12-02) ──
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
+          sliver: SliverToBoxAdapter(child: TasbihFeatureCard()),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
