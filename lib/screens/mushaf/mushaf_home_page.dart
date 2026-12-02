@@ -14,6 +14,7 @@ import 'mushaf_page_view.dart' show kMushafFont;
 import 'mushaf_reader_screen.dart';
 import '../../l10n/strings.dart';
 import '../../l10n/surah_names.dart';
+import '../khatma_screens.dart';
 
 class MushafHomePage extends StatefulWidget {
   /// للاختبارات (اللقطات): نص بحث مبدئي.
@@ -125,6 +126,10 @@ class _MushafHomePageState extends State<MushafHomePage> {
             else if (_q.trim().isNotEmpty)
               ..._results(idx)
             else ...[
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
+                sliver: SliverToBoxAdapter(child: KhatmaEntryCard()),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
                 sliver: SliverToBoxAdapter(

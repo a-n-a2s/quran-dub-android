@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- أندرويد 13+: بتنطلب وقت التصدير بس (مش عند فتح التطبيق). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- تذكير الختمة اليومي: إعادة جدولته بعد إعادة تشغيل الجهاز. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- الحفظ بالمعرض على أندرويد 7–9 بس؛ من أندرويد 10 MediaStore بدون صلاحية. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -50,6 +52,13 @@
             android:name=".ExportService"
             android:exported="false"
             android:foregroundServiceType="mediaProcessing|dataSync" />
+        <!-- تذكير الختمة اليومي. -->
+        <receiver android:name=".KhatmaReminderReceiver" android:exported="false" />
+        <receiver android:name=".KhatmaBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <!-- يوم 6: Uri مشارك مع تطبيق الكاميرا (ACTION_VIDEO_CAPTURE)، بدون
              ما نعطيه صلاحية كتابة عامة على ملفات التطبيق. -->
         <provider
