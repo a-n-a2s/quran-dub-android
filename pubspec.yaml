@@ -44,6 +44,7 @@ flutter:
     # الأدعية (حصن المسلم + أدعية قرآنية) بأربع لغات مع مصادر الأحاديث.
     - assets/duas/
     - assets/names/
+    - assets/guide/
   # خطوط الآية والتفسير (يوم 7) — الرخص بـ assets/fonts/LICENSES.md
   fonts:
     # خط الواجهة (الهوية الجديدة 2026-11-28) — IBM Plex Sans Arabic، OFL.

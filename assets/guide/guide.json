@@ -1,0 +1,979 @@
+{
+"v": 1,
+"sections": [
+"wudu",
+"prayer",
+"umrah",
+"hajj"
+],
+"steps": [
+{
+"id": "w1",
+"sec": "wudu",
+"t": {
+"ar": "النية والتسمية",
+"en": "Intention and Bismillah",
+"ms": "Niat dan Bismillah",
+"id": "Niat dan Bismillah"
+},
+"b": {
+"ar": "انوِ الوضوء بقلبك دون تلفظ، وقل «بسم الله» قبل أن تبدأ.",
+"en": "Intend wudu in your heart without saying it aloud, then say “Bismillah” before you begin.",
+"ms": "Berniat wuduk dalam hati tanpa melafazkannya, kemudian ucapkan “Bismillah” sebelum bermula.",
+"id": "Berniat wudu dalam hati tanpa melafalkannya, lalu ucapkan “Bismillah” sebelum memulai."
+},
+"ref": {
+"ar": "البخاري 1، أبو داود 101",
+"en": "al-Bukhari 1, Abu Dawud 101"
+},
+"dua": {
+"ar": "بِسْمِ اللَّهِ",
+"t": {
+"en": "In the name of Allah",
+"ms": "Dengan nama Allah",
+"id": "Dengan nama Allah"
+}
+}
+},
+{
+"id": "w2",
+"sec": "wudu",
+"t": {
+"ar": "غسل الكفين",
+"en": "Wash the hands",
+"ms": "Basuh kedua tapak tangan",
+"id": "Cuci kedua telapak tangan"
+},
+"b": {
+"ar": "اغسل كفيك ثلاث مرات.",
+"en": "Wash both hands three times.",
+"ms": "Basuh kedua tapak tangan tiga kali.",
+"id": "Cuci kedua telapak tangan tiga kali."
+},
+"ref": {
+"ar": "البخاري 159، مسلم 226",
+"en": "al-Bukhari 159, Muslim 226"
+}
+},
+{
+"id": "w3",
+"sec": "wudu",
+"t": {
+"ar": "المضمضة والاستنشاق",
+"en": "Rinse mouth and nose",
+"ms": "Berkumur dan menyedut air ke hidung",
+"id": "Berkumur dan menghirup air ke hidung"
+},
+"b": {
+"ar": "تمضمض واستنشق بالماء ثم استنثر، ثلاث مرات.",
+"en": "Rinse your mouth, sniff water into the nose and blow it out, three times.",
+"ms": "Berkumur, sedut air ke hidung lalu hembuskannya, tiga kali.",
+"id": "Berkumur, hirup air ke hidung lalu hembuskan, tiga kali."
+},
+"ref": {
+"ar": "البخاري 159، مسلم 226",
+"en": "al-Bukhari 159, Muslim 226"
+}
+},
+{
+"id": "w4",
+"sec": "wudu",
+"t": {
+"ar": "غسل الوجه",
+"en": "Wash the face",
+"ms": "Basuh muka",
+"id": "Basuh wajah"
+},
+"b": {
+"ar": "اغسل وجهك ثلاثًا من منبت شعر الرأس إلى أسفل الذقن، ومن الأذن إلى الأذن.",
+"en": "Wash your face three times, from the hairline to the chin and from ear to ear.",
+"ms": "Basuh muka tiga kali, dari tempat tumbuh rambut hingga bawah dagu dan dari telinga ke telinga.",
+"id": "Basuh wajah tiga kali, dari batas tumbuh rambut sampai bawah dagu dan dari telinga ke telinga."
+},
+"ref": {
+"ar": "البخاري 159، سورة المائدة 6",
+"en": "al-Bukhari 159, Quran 5:6"
+}
+},
+{
+"id": "w5",
+"sec": "wudu",
+"t": {
+"ar": "غسل اليدين إلى المرفقين",
+"en": "Wash the arms to the elbows",
+"ms": "Basuh tangan hingga siku",
+"id": "Basuh tangan sampai siku"
+},
+"b": {
+"ar": "اغسل يدك اليمنى ثم اليسرى مع المرفقين، ثلاث مرات.",
+"en": "Wash the right arm then the left, including the elbows, three times each.",
+"ms": "Basuh tangan kanan kemudian kiri termasuk siku, tiga kali.",
+"id": "Basuh tangan kanan kemudian kiri termasuk siku, tiga kali."
+},
+"ref": {
+"ar": "البخاري 159، سورة المائدة 6",
+"en": "al-Bukhari 159, Quran 5:6"
+}
+},
+{
+"id": "w6",
+"sec": "wudu",
+"t": {
+"ar": "مسح الرأس والأذنين",
+"en": "Wipe the head and ears",
+"ms": "Sapu kepala dan telinga",
+"id": "Usap kepala dan telinga"
+},
+"b": {
+"ar": "امسح رأسك كله مرة واحدة من مقدمته إلى قفاه ثم تعود، وامسح أذنيك.",
+"en": "Wipe your whole head once, from front to back and return, then wipe your ears.",
+"ms": "Sapu seluruh kepala sekali dari depan ke belakang dan kembali, kemudian sapu kedua telinga.",
+"id": "Usap seluruh kepala sekali dari depan ke belakang dan kembali, lalu usap kedua telinga."
+},
+"ref": {
+"ar": "البخاري 185، أبو داود 135",
+"en": "al-Bukhari 185, Abu Dawud 135"
+}
+},
+{
+"id": "w7",
+"sec": "wudu",
+"t": {
+"ar": "غسل القدمين",
+"en": "Wash the feet",
+"ms": "Basuh kaki",
+"id": "Basuh kaki"
+},
+"b": {
+"ar": "اغسل رجلك اليمنى ثم اليسرى مع الكعبين، ثلاث مرات.",
+"en": "Wash the right foot then the left, including the ankles, three times each.",
+"ms": "Basuh kaki kanan kemudian kiri termasuk buku lali, tiga kali.",
+"id": "Basuh kaki kanan kemudian kiri termasuk mata kaki, tiga kali."
+},
+"ref": {
+"ar": "البخاري 159، سورة المائدة 6",
+"en": "al-Bukhari 159, Quran 5:6"
+}
+},
+{
+"id": "w8",
+"sec": "wudu",
+"t": {
+"ar": "الدعاء بعد الوضوء",
+"en": "Supplication after wudu",
+"ms": "Doa selepas wuduk",
+"id": "Doa setelah wudu"
+},
+"b": {
+"ar": "قل بعد الفراغ من الوضوء الشهادتين، وإن شئت فزد الدعاء الآخر.",
+"en": "When you finish, say the testimony of faith, and you may add the second supplication.",
+"ms": "Selepas selesai, ucapkan dua kalimah syahadah dan boleh ditambah doa kedua.",
+"id": "Setelah selesai, ucapkan dua kalimat syahadat dan boleh ditambah doa kedua."
+},
+"ref": {
+"ar": "مسلم 234، الترمذي 55",
+"en": "Muslim 234, al-Tirmidhi 55"
+},
+"dua": {
+"ar": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+"t": {
+"en": "I bear witness that there is no god but Allah alone, with no partner, and that Muhammad is His servant and messenger. O Allah, make me among those who repent and among those who purify themselves.",
+"ms": "Aku bersaksi bahawa tiada tuhan selain Allah yang Esa, tiada sekutu bagi-Nya, dan Muhammad hamba dan rasul-Nya. Ya Allah, jadikanlah aku daripada golongan yang bertaubat dan yang menyucikan diri.",
+"id": "Aku bersaksi bahwa tiada tuhan selain Allah Yang Esa, tiada sekutu bagi-Nya, dan Muhammad hamba dan rasul-Nya. Ya Allah, jadikanlah aku termasuk orang-orang yang bertobat dan yang bersuci."
+}
+}
+},
+{
+"id": "p1",
+"sec": "prayer",
+"t": {
+"ar": "الاستقبال والنية وتكبيرة الإحرام",
+"en": "Face the qibla, intend, and say the opening takbir",
+"ms": "Mengadap kiblat, berniat dan takbiratul ihram",
+"id": "Menghadap kiblat, berniat, dan takbiratul ihram"
+},
+"b": {
+"ar": "استقبل القبلة وانوِ الصلاة بقلبك، ثم كبّر رافعًا يديك حذو منكبيك.",
+"en": "Face the qibla, intend the prayer in your heart, then say takbir raising your hands to shoulder level.",
+"ms": "Mengadap kiblat, berniat solat dalam hati, kemudian bertakbir sambil mengangkat tangan setinggi bahu.",
+"id": "Menghadap kiblat, berniat salat dalam hati, lalu bertakbir sambil mengangkat tangan setinggi bahu."
+},
+"ref": {
+"ar": "البخاري 735، مسلم 390",
+"en": "al-Bukhari 735, Muslim 390"
+},
+"dua": {
+"ar": "اللَّهُ أَكْبَرُ",
+"t": {
+"en": "Allah is the Greatest",
+"ms": "Allah Maha Besar",
+"id": "Allah Maha Besar"
+}
+}
+},
+{
+"id": "p2",
+"sec": "prayer",
+"t": {
+"ar": "وضع اليدين ودعاء الاستفتاح",
+"en": "Place the hands and say the opening supplication",
+"ms": "Letak tangan dan baca doa iftitah",
+"id": "Letakkan tangan dan baca doa iftitah"
+},
+"b": {
+"ar": "ضع يدك اليمنى على اليسرى على صدرك، ثم اقرأ دعاء الاستفتاح.",
+"en": "Place the right hand over the left on your chest, then recite the opening supplication.",
+"ms": "Letakkan tangan kanan di atas kiri pada dada, kemudian baca doa iftitah.",
+"id": "Letakkan tangan kanan di atas kiri pada dada, lalu baca doa iftitah."
+},
+"ref": {
+"ar": "أبو داود 775، الترمذي 242، النسائي 899",
+"en": "Abu Dawud 775, al-Tirmidhi 242, al-Nasa'i 899"
+},
+"dua": {
+"ar": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
+"t": {
+"en": "Glory and praise to You, O Allah. Blessed is Your name, exalted is Your majesty, and there is no god but You.",
+"ms": "Maha Suci Engkau ya Allah dan segala puji bagi-Mu. Maha berkat nama-Mu, Maha Tinggi kebesaran-Mu dan tiada tuhan selain-Mu.",
+"id": "Maha Suci Engkau ya Allah dan segala puji bagi-Mu. Maha berkah nama-Mu, Maha Tinggi kebesaran-Mu, dan tiada tuhan selain-Mu."
+}
+}
+},
+{
+"id": "p3",
+"sec": "prayer",
+"t": {
+"ar": "الاستعاذة والبسملة وقراءة الفاتحة",
+"en": "Seek refuge, Basmala and recite al-Fatiha",
+"ms": "Isti'azah, basmalah dan bacaan al-Fatihah",
+"id": "Isti'azah, basmalah, dan bacaan al-Fatihah"
+},
+"b": {
+"ar": "استعذ بالله من الشيطان، وسمِّ الله، واقرأ سورة الفاتحة؛ فلا صلاة لمن لم يقرأ بها.",
+"en": "Seek refuge in Allah from Satan, say Bismillah and recite al-Fatiha; there is no prayer without it.",
+"ms": "Berlindung kepada Allah daripada syaitan, ucap Bismillah dan baca surah al-Fatihah; tiada solat tanpanya.",
+"id": "Berlindung kepada Allah dari setan, ucapkan Bismillah dan baca surah al-Fatihah; tiada salat tanpanya."
+},
+"ref": {
+"ar": "البخاري 756، مسلم 394",
+"en": "al-Bukhari 756, Muslim 394"
+},
+"dua": {
+"ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ، بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
+"t": {
+"en": "I seek refuge in Allah from the accursed Satan. In the name of Allah, the Most Gracious, the Most Merciful.",
+"ms": "Aku berlindung kepada Allah daripada syaitan yang direjam. Dengan nama Allah Yang Maha Pemurah lagi Maha Penyayang.",
+"id": "Aku berlindung kepada Allah dari setan yang terkutuk. Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang."
+}
+}
+},
+{
+"id": "p4",
+"sec": "prayer",
+"t": {
+"ar": "قراءة سورة بعد الفاتحة",
+"en": "Recite a surah after al-Fatiha",
+"ms": "Baca satu surah selepas al-Fatihah",
+"id": "Baca satu surah setelah al-Fatihah"
+},
+"b": {
+"ar": "اقرأ ما تيسر من القرآن في الركعتين الأوليين من كل صلاة.",
+"en": "Recite what is easy from the Quran in the first two rak'ahs of every prayer.",
+"ms": "Baca apa yang mudah daripada al-Quran pada dua rakaat pertama setiap solat.",
+"id": "Baca apa yang mudah dari al-Quran pada dua rakaat pertama setiap salat."
+},
+"ref": {
+"ar": "البخاري 776، مسلم 451",
+"en": "al-Bukhari 776, Muslim 451"
+}
+},
+{
+"id": "p5",
+"sec": "prayer",
+"t": {
+"ar": "الركوع",
+"en": "Bow (ruku')",
+"ms": "Rukuk",
+"id": "Rukuk"
+},
+"b": {
+"ar": "كبّر واركع واضعًا كفيك على ركبتيك، مسويًا ظهرك برأسك، وقل الذكر ثلاثًا.",
+"en": "Say takbir and bow with your palms on your knees and your back level with your head, then say the dhikr three times.",
+"ms": "Bertakbir lalu rukuk dengan meletakkan tapak tangan pada lutut, belakang sama rata dengan kepala, dan baca zikir tiga kali.",
+"id": "Bertakbir lalu rukuk dengan meletakkan telapak tangan di lutut, punggung sejajar dengan kepala, dan baca zikir tiga kali."
+},
+"ref": {
+"ar": "مسلم 772، أبو داود 869",
+"en": "Muslim 772, Abu Dawud 869"
+},
+"dua": {
+"ar": "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+"t": {
+"en": "Glory to my Lord, the Most Great",
+"ms": "Maha Suci Tuhanku Yang Maha Agung",
+"id": "Maha Suci Tuhanku Yang Maha Agung"
+}
+}
+},
+{
+"id": "p6",
+"sec": "prayer",
+"t": {
+"ar": "الرفع من الركوع",
+"en": "Rise from the bow",
+"ms": "Bangkit daripada rukuk",
+"id": "Bangkit dari rukuk"
+},
+"b": {
+"ar": "ارفع من الركوع قائلًا ذكر الرفع، فإذا استويت قائمًا قل ذكر الحمد.",
+"en": "Rise saying the phrase of rising, and when you stand upright say the phrase of praise.",
+"ms": "Bangun daripada rukuk sambil menyebut zikir bangkit, dan apabila tegak ucapkan zikir pujian.",
+"id": "Bangkit dari rukuk sambil mengucapkan zikir bangkit, dan setelah tegak ucapkan zikir pujian."
+},
+"ref": {
+"ar": "البخاري 689، 796",
+"en": "al-Bukhari 689, 796"
+},
+"dua": {
+"ar": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا وَلَكَ الْحَمْدُ",
+"t": {
+"en": "Allah hears whoever praises Him. Our Lord, to You belongs all praise.",
+"ms": "Allah mendengar sesiapa yang memuji-Nya. Wahai Tuhan kami, bagi-Mu segala puji.",
+"id": "Allah mendengar siapa yang memuji-Nya. Wahai Tuhan kami, bagi-Mu segala puji."
+}
+}
+},
+{
+"id": "p7",
+"sec": "prayer",
+"t": {
+"ar": "السجود الأول",
+"en": "The first prostration (sujud)",
+"ms": "Sujud pertama",
+"id": "Sujud pertama"
+},
+"b": {
+"ar": "كبّر واسجد على أعضائك السبعة: الجبهة مع الأنف، والكفين، والركبتين، وأطراف القدمين، وقل الذكر ثلاثًا.",
+"en": "Say takbir and prostrate on seven parts: the forehead with the nose, both palms, both knees and the toes of both feet, then say the dhikr three times.",
+"ms": "Bertakbir lalu sujud pada tujuh anggota: dahi bersama hidung, kedua tapak tangan, kedua lutut dan hujung jari kaki, dan baca zikir tiga kali.",
+"id": "Bertakbir lalu sujud pada tujuh anggota: dahi bersama hidung, kedua telapak tangan, kedua lutut, dan ujung jari kaki, dan baca zikir tiga kali."
+},
+"ref": {
+"ar": "البخاري 812، مسلم 772",
+"en": "al-Bukhari 812, Muslim 772"
+},
+"dua": {
+"ar": "سُبْحَانَ رَبِّيَ الْأَعْلَى",
+"t": {
+"en": "Glory to my Lord, the Most High",
+"ms": "Maha Suci Tuhanku Yang Maha Tinggi",
+"id": "Maha Suci Tuhanku Yang Maha Tinggi"
+}
+}
+},
+{
+"id": "p8",
+"sec": "prayer",
+"t": {
+"ar": "الجلسة بين السجدتين",
+"en": "Sit between the two prostrations",
+"ms": "Duduk antara dua sujud",
+"id": "Duduk di antara dua sujud"
+},
+"b": {
+"ar": "كبّر وارفع من السجود وافترش رجلك اليسرى واجلس عليها، وانصب اليمنى.",
+"en": "Say takbir, rise from prostration and sit on your left foot with the right foot upright.",
+"ms": "Bertakbir, bangun daripada sujud dan duduk di atas kaki kiri dengan kaki kanan ditegakkan.",
+"id": "Bertakbir, bangkit dari sujud dan duduk di atas kaki kiri dengan kaki kanan ditegakkan."
+},
+"ref": {
+"ar": "أبو داود 874، ابن ماجه 897",
+"en": "Abu Dawud 874, Ibn Majah 897"
+},
+"dua": {
+"ar": "رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي",
+"t": {
+"en": "My Lord, forgive me. My Lord, forgive me.",
+"ms": "Tuhanku, ampunilah aku. Tuhanku, ampunilah aku.",
+"id": "Tuhanku, ampunilah aku. Tuhanku, ampunilah aku."
+}
+}
+},
+{
+"id": "p9",
+"sec": "prayer",
+"t": {
+"ar": "السجود الثاني وإتمام الركعة",
+"en": "The second prostration, then complete the rak'ah",
+"ms": "Sujud kedua dan menyempurnakan rakaat",
+"id": "Sujud kedua dan menyempurnakan rakaat"
+},
+"b": {
+"ar": "كبّر واسجد السجدة الثانية كالأولى، ثم قم للركعة التالية مكبرًا، وافعل فيها كما فعلت في الأولى.",
+"en": "Say takbir and prostrate a second time as before, then rise for the next rak'ah saying takbir and repeat what you did in the first.",
+"ms": "Bertakbir dan sujud kali kedua seperti yang pertama, kemudian bangun untuk rakaat berikutnya sambil bertakbir dan lakukan seperti rakaat pertama.",
+"id": "Bertakbir dan sujud kedua seperti yang pertama, lalu bangkit untuk rakaat berikutnya sambil bertakbir dan lakukan seperti rakaat pertama."
+},
+"ref": {
+"ar": "البخاري 757",
+"en": "al-Bukhari 757"
+}
+},
+{
+"id": "p10",
+"sec": "prayer",
+"t": {
+"ar": "التشهد والصلاة الإبراهيمية",
+"en": "The tashahhud and the prayer upon the Prophet ﷺ",
+"ms": "Tahiyyat dan selawat ke atas Nabi ﷺ",
+"id": "Tasyahud dan selawat atas Nabi ﷺ"
+},
+"b": {
+"ar": "اجلس للتشهد في الركعة الثانية (وفي الأخيرة)، واقرأ التشهد، وفي الأخير أتبعه بالصلاة على النبي ﷺ.",
+"en": "Sit for the tashahhud after the second rak'ah (and the last), recite it, and in the final sitting follow it with the prayer upon the Prophet ﷺ.",
+"ms": "Duduk untuk tahiyyat pada rakaat kedua (dan terakhir), bacalah, dan pada duduk terakhir sambunglah dengan selawat ke atas Nabi ﷺ.",
+"id": "Duduk untuk tasyahud pada rakaat kedua (dan terakhir), bacalah, dan pada duduk terakhir lanjutkan dengan selawat atas Nabi ﷺ."
+},
+"ref": {
+"ar": "البخاري 831، 3370، مسلم 402",
+"en": "al-Bukhari 831, 3370, Muslim 402"
+},
+"dua": {
+"ar": "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+"t": {
+"en": "All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god but Allah, and that Muhammad is His servant and messenger. O Allah, send prayers upon Muhammad and the family of Muhammad as You sent prayers upon Ibrahim and the family of Ibrahim; You are Praiseworthy and Glorious. O Allah, bless Muhammad and the family of Muhammad as You blessed Ibrahim and the family of Ibrahim; You are Praiseworthy and Glorious.",
+"ms": "Segala penghormatan, selawat dan kebaikan bagi Allah. Salam sejahtera ke atasmu wahai Nabi, rahmat Allah dan keberkatan-Nya. Salam sejahtera ke atas kami dan hamba-hamba Allah yang soleh. Aku bersaksi bahawa tiada tuhan selain Allah dan Muhammad hamba dan rasul-Nya. Ya Allah, limpahkanlah selawat ke atas Muhammad dan keluarga Muhammad sebagaimana Engkau limpahkan ke atas Ibrahim dan keluarga Ibrahim; sesungguhnya Engkau Maha Terpuji lagi Maha Mulia. Ya Allah, berkatilah Muhammad dan keluarga Muhammad sebagaimana Engkau memberkati Ibrahim dan keluarga Ibrahim; sesungguhnya Engkau Maha Terpuji lagi Maha Mulia.",
+"id": "Segala penghormatan, selawat, dan kebaikan bagi Allah. Salam sejahtera atasmu wahai Nabi, rahmat Allah dan berkah-Nya. Salam sejahtera atas kami dan atas hamba-hamba Allah yang saleh. Aku bersaksi bahwa tiada tuhan selain Allah dan Muhammad hamba dan rasul-Nya. Ya Allah, limpahkanlah selawat atas Muhammad dan keluarga Muhammad sebagaimana Engkau limpahkan atas Ibrahim dan keluarga Ibrahim; sesungguhnya Engkau Maha Terpuji lagi Maha Mulia. Ya Allah, berkahilah Muhammad dan keluarga Muhammad sebagaimana Engkau memberkahi Ibrahim dan keluarga Ibrahim; sesungguhnya Engkau Maha Terpuji lagi Maha Mulia."
+}
+}
+},
+{
+"id": "p11",
+"sec": "prayer",
+"t": {
+"ar": "التسليم",
+"en": "The salam",
+"ms": "Memberi salam",
+"id": "Mengucapkan salam"
+},
+"b": {
+"ar": "سلّم عن يمينك ثم عن يسارك لتنتهي الصلاة.",
+"en": "Give the salam to your right and then to your left to end the prayer.",
+"ms": "Memberi salam ke kanan kemudian ke kiri untuk menamatkan solat.",
+"id": "Ucapkan salam ke kanan kemudian ke kiri untuk mengakhiri salat."
+},
+"ref": {
+"ar": "مسلم 582، أبو داود 996",
+"en": "Muslim 582, Abu Dawud 996"
+},
+"dua": {
+"ar": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+"t": {
+"en": "Peace be upon you and the mercy of Allah",
+"ms": "Semoga sejahtera ke atas kamu dan rahmat Allah",
+"id": "Semoga keselamatan atas kalian dan rahmat Allah"
+}
+}
+},
+{
+"id": "p12",
+"sec": "prayer",
+"t": {
+"ar": "الأذكار بعد الصلاة",
+"en": "Dhikr after the prayer",
+"ms": "Zikir selepas solat",
+"id": "Zikir setelah salat"
+},
+"b": {
+"ar": "استغفر الله ثلاثًا، وقل الدعاء، ثم سبّح الله ثلاثًا وثلاثين، واحمده ثلاثًا وثلاثين، وكبّره ثلاثًا وثلاثين (يمكنك الاستعانة بالمسبحة بالتطبيق).",
+"en": "Say “astaghfirullah” three times and the supplication, then glorify Allah 33 times, praise Him 33 times and magnify Him 33 times (you can use the tasbih counter in the app).",
+"ms": "Ucapkan “astaghfirullah” tiga kali dan doa berikut, kemudian bertasbih 33 kali, bertahmid 33 kali dan bertakbir 33 kali (anda boleh menggunakan tasbih digital dalam aplikasi).",
+"id": "Ucapkan “astaghfirullah” tiga kali dan doa berikut, lalu bertasbih 33 kali, bertahmid 33 kali, dan bertakbir 33 kali (Anda dapat memakai tasbih digital di aplikasi)."
+},
+"ref": {
+"ar": "مسلم 591، 595",
+"en": "Muslim 591, 595"
+},
+"dua": {
+"ar": "أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ. اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+"t": {
+"en": "I seek Allah’s forgiveness (three times). O Allah, You are Peace and from You comes peace; blessed are You, O Lord of Majesty and Honor.",
+"ms": "Aku memohon ampun kepada Allah (tiga kali). Ya Allah, Engkau Maha Sejahtera dan daripada-Mu kesejahteraan; Maha berkat Engkau wahai Pemilik keagungan dan kemuliaan.",
+"id": "Aku memohon ampun kepada Allah (tiga kali). Ya Allah, Engkau Maha Sejahtera dan dari-Mu kesejahteraan; Maha berkah Engkau wahai Pemilik keagungan dan kemuliaan."
+}
+}
+},
+{
+"id": "u1",
+"sec": "umrah",
+"t": {
+"ar": "الاستعداد للإحرام",
+"en": "Prepare for ihram",
+"ms": "Bersiap untuk ihram",
+"id": "Bersiap untuk ihram"
+},
+"b": {
+"ar": "اغتسل وتطيّب في بدنك قبل الإحرام، ويلبس الرجل إزارًا ورداءً أبيضين غير مخيطين، وتلبس المرأة ثيابها الساترة دون نقاب وقفازين.",
+"en": "Take a ghusl and perfume your body before ihram. Men wear two white unsewn sheets; women wear their normal modest clothes without a face veil (niqab) or gloves.",
+"ms": "Mandi dan bewangikan badan sebelum ihram. Lelaki memakai dua helai kain putih tanpa jahitan; wanita memakai pakaian biasa yang menutup aurat tanpa purdah dan sarung tangan.",
+"id": "Mandi dan wangikan badan sebelum ihram. Laki-laki memakai dua lembar kain putih tanpa jahitan; perempuan memakai pakaian biasa yang menutup aurat tanpa cadar dan sarung tangan."
+},
+"ref": {
+"ar": "البخاري 1539، 1838",
+"en": "al-Bukhari 1539, 1838"
+}
+},
+{
+"id": "u2",
+"sec": "umrah",
+"t": {
+"ar": "النية والتلبية عند الميقات",
+"en": "Intention and talbiyah at the miqat",
+"ms": "Niat dan talbiah di miqat",
+"id": "Niat dan talbiah di miqat"
+},
+"b": {
+"ar": "عند الميقات انوِ العمرة وقل «لبيك عمرة»، ثم أكثر من التلبية إلى أن تبدأ الطواف.",
+"en": "At the miqat intend umrah and say “Labbayka ‘umrah”, then repeat the talbiyah often until you begin the tawaf.",
+"ms": "Di miqat, niat umrah dan sebut “Labbaika umrah”, kemudian perbanyakkan talbiah sehingga memulakan tawaf.",
+"id": "Di miqat, niatkan umrah dan ucapkan “Labbaika umrah”, lalu perbanyak talbiah sampai memulai tawaf."
+},
+"ref": {
+"ar": "البخاري 1549، مسلم 1184، 1232",
+"en": "al-Bukhari 1549, Muslim 1184, 1232"
+},
+"dua": {
+"ar": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ",
+"t": {
+"en": "Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Truly all praise, favor and sovereignty are Yours. You have no partner.",
+"ms": "Aku menyahut panggilan-Mu ya Allah, aku menyahut. Aku menyahut, tiada sekutu bagi-Mu, aku menyahut. Sesungguhnya segala puji, nikmat dan kerajaan adalah milik-Mu. Tiada sekutu bagi-Mu.",
+"id": "Aku penuhi panggilan-Mu ya Allah, aku penuhi. Aku penuhi, tiada sekutu bagi-Mu, aku penuhi. Sesungguhnya segala puji, nikmat, dan kerajaan milik-Mu. Tiada sekutu bagi-Mu."
+}
+}
+},
+{
+"id": "u3",
+"sec": "umrah",
+"t": {
+"ar": "محظورات الإحرام",
+"en": "Prohibitions of ihram",
+"ms": "Larangan ihram",
+"id": "Larangan ihram"
+},
+"b": {
+"ar": "امتنع في الإحرام عن: قص الشعر والأظافر، والطيب، وتغطية الرأس للرجل، ولبس المخيط للرجل، وصيد البر، والجماع ومقدماته، وعقد النكاح.",
+"en": "While in ihram avoid: cutting hair and nails, perfume, covering the head (men), sewn clothing (men), hunting land game, marital relations and what leads to it, and marriage contracts.",
+"ms": "Ketika berihram, jauhi: memotong rambut dan kuku, wangian, menutup kepala (lelaki), pakaian berjahit (lelaki), memburu binatang darat, jimak dan pendahulunya, serta akad nikah.",
+"id": "Saat berihram, jauhi: memotong rambut dan kuku, wewangian, menutup kepala (laki-laki), pakaian berjahit (laki-laki), berburu hewan darat, hubungan suami istri dan pendahulunya, serta akad nikah."
+},
+"ref": {
+"ar": "البقرة 197، البخاري 1838، مسلم 1409",
+"en": "Quran 2:197, al-Bukhari 1838, Muslim 1409"
+}
+},
+{
+"id": "u4",
+"sec": "umrah",
+"t": {
+"ar": "دخول المسجد الحرام",
+"en": "Enter al-Masjid al-Haram",
+"ms": "Memasuki Masjidil Haram",
+"id": "Memasuki Masjidil Haram"
+},
+"b": {
+"ar": "ادخل المسجد الحرام بالرجل اليمنى وقل دعاء دخول المسجد.",
+"en": "Enter al-Masjid al-Haram with your right foot and say the supplication for entering a mosque.",
+"ms": "Masuk Masjidil Haram dengan kaki kanan dan baca doa masuk masjid.",
+"id": "Masuki Masjidil Haram dengan kaki kanan dan baca doa masuk masjid."
+},
+"ref": {
+"ar": "مسلم 713",
+"en": "Muslim 713"
+},
+"dua": {
+"ar": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+"t": {
+"en": "O Allah, open for me the doors of Your mercy",
+"ms": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu",
+"id": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu"
+}
+}
+},
+{
+"id": "u5",
+"sec": "umrah",
+"t": {
+"ar": "الطواف سبعة أشواط",
+"en": "Tawaf: seven circuits",
+"ms": "Tawaf tujuh pusingan",
+"id": "Tawaf tujuh putaran"
+},
+"b": {
+"ar": "ابدأ من الحجر الأسود، فاستلمه أو أشر إليه وكبّر، واجعل الكعبة عن يسارك، وطف سبعة أشواط. يضطبع الرجل ويرمل في الثلاثة الأولى. وبين الركن اليماني والحجر الأسود قل الدعاء.",
+"en": "Start at the Black Stone: touch it or point to it and say takbir, keep the Kaaba on your left and complete seven circuits. Men uncover the right shoulder (idtiba') and walk briskly (ramal) in the first three. Between the Yemeni Corner and the Black Stone say the supplication.",
+"ms": "Mulakan di Hajar Aswad: sentuh atau isyaratkan kepadanya dan bertakbir, Kaabah di sebelah kiri anda, dan lengkapkan tujuh pusingan. Lelaki membuka bahu kanan (idtiba') dan berjalan pantas (raml) pada tiga pusingan pertama. Antara Rukun Yamani dan Hajar Aswad baca doa.",
+"id": "Mulailah dari Hajar Aswad: sentuh atau berisyaratlah kepadanya dan bertakbir, Kakbah di sebelah kiri Anda, dan lengkapi tujuh putaran. Laki-laki membuka bahu kanan (idtiba') dan berjalan cepat (raml) pada tiga putaran pertama. Antara Rukun Yamani dan Hajar Aswad baca doa."
+},
+"ref": {
+"ar": "مسلم 1218، أبو داود 1892",
+"en": "Muslim 1218, Abu Dawud 1892"
+},
+"dua": {
+"ar": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+"t": {
+"en": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the torment of the Fire.",
+"ms": "Wahai Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat dan peliharalah kami daripada azab neraka.",
+"id": "Wahai Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat dan lindungilah kami dari azab neraka."
+}
+}
+},
+{
+"id": "u6",
+"sec": "umrah",
+"t": {
+"ar": "ركعتا الطواف",
+"en": "Two rak'ahs after tawaf",
+"ms": "Dua rakaat selepas tawaf",
+"id": "Dua rakaat setelah tawaf"
+},
+"b": {
+"ar": "صلِّ ركعتين خلف مقام إبراهيم إن تيسر وإلا ففي أي موضع بالمسجد، تقرأ في الأولى «الكافرون» وفي الثانية «الإخلاص».",
+"en": "Pray two rak'ahs behind the Station of Ibrahim if possible, otherwise anywhere in the mosque, reciting al-Kafirun in the first and al-Ikhlas in the second.",
+"ms": "Solat dua rakaat di belakang Maqam Ibrahim jika mudah, jika tidak di mana-mana bahagian masjid, membaca al-Kafirun pada rakaat pertama dan al-Ikhlas pada rakaat kedua.",
+"id": "Salat dua rakaat di belakang Maqam Ibrahim jika memungkinkan, jika tidak di mana saja di masjid, membaca al-Kafirun pada rakaat pertama dan al-Ikhlas pada rakaat kedua."
+},
+"ref": {
+"ar": "مسلم 1218، البقرة 125",
+"en": "Muslim 1218, Quran 2:125"
+},
+"dua": {
+"ar": "وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى",
+"t": {
+"en": "And take the Station of Ibrahim as a place of prayer",
+"ms": "Dan jadikanlah Maqam Ibrahim tempat solat",
+"id": "Dan jadikanlah Maqam Ibrahim tempat salat"
+}
+}
+},
+{
+"id": "u7",
+"sec": "umrah",
+"t": {
+"ar": "شرب ماء زمزم",
+"en": "Drink Zamzam water",
+"ms": "Minum air Zamzam",
+"id": "Minum air Zamzam"
+},
+"b": {
+"ar": "اشرب من ماء زمزم وادعُ الله بما شئت من خيري الدنيا والآخرة.",
+"en": "Drink from Zamzam and ask Allah for whatever good you wish in this world and the next.",
+"ms": "Minumlah air Zamzam dan berdoalah kepada Allah untuk kebaikan dunia dan akhirat.",
+"id": "Minumlah air Zamzam dan berdoalah kepada Allah untuk kebaikan dunia dan akhirat."
+},
+"ref": {
+"ar": "ابن ماجه 3062",
+"en": "Ibn Majah 3062"
+}
+},
+{
+"id": "u8",
+"sec": "umrah",
+"t": {
+"ar": "السعي بين الصفا والمروة",
+"en": "Sa'i between Safa and Marwa",
+"ms": "Saie antara Safa dan Marwah",
+"id": "Sai antara Safa dan Marwah"
+},
+"b": {
+"ar": "اصعد الصفا وقل الذكر مستقبلًا القبلة، ثم امشِ إلى المروة (شوط)، ثم منها إلى الصفا (شوط)، حتى تتم سبعة أشواط تنتهي بالمروة. ويسعى الرجل بين العلمين الأخضرين.",
+"en": "Climb Safa, face the qibla and say the dhikr, then walk to Marwa (one lap) and back to Safa (second lap), until you complete seven laps ending at Marwa. Men jog between the two green markers.",
+"ms": "Naik ke Safa, mengadap kiblat dan baca zikir, kemudian berjalan ke Marwah (satu pusingan) dan kembali ke Safa (pusingan kedua), sehingga tujuh pusingan berakhir di Marwah. Lelaki berlari-lari anak di antara dua tanda hijau.",
+"id": "Naiklah ke Safa, menghadap kiblat dan baca zikir, lalu berjalan ke Marwah (satu putaran) dan kembali ke Safa (putaran kedua), sampai tujuh putaran berakhir di Marwah. Laki-laki berlari kecil di antara dua tanda hijau."
+},
+"ref": {
+"ar": "مسلم 1218، البقرة 158",
+"en": "Muslim 1218, Quran 2:158"
+},
+"dua": {
+"ar": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
+"t": {
+"en": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things. There is no god but Allah alone; He fulfilled His promise, supported His servant and defeated the confederates alone.",
+"ms": "Tiada tuhan selain Allah yang Esa, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan segala puji, dan Dia Maha Berkuasa atas segala sesuatu. Tiada tuhan selain Allah yang Esa, Dia menunaikan janji-Nya, menolong hamba-Nya dan mengalahkan tentera bersekutu seorang diri.",
+"id": "Tiada tuhan selain Allah Yang Esa, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan segala puji, dan Dia Mahakuasa atas segala sesuatu. Tiada tuhan selain Allah Yang Esa, Dia menepati janji-Nya, menolong hamba-Nya, dan mengalahkan pasukan sekutu sendirian."
+}
+}
+},
+{
+"id": "u9",
+"sec": "umrah",
+"t": {
+"ar": "الحلق أو التقصير",
+"en": "Shave or trim the hair",
+"ms": "Bercukur atau menggunting rambut",
+"id": "Mencukur atau memotong rambut"
+},
+"b": {
+"ar": "احلق رأسك أو قصّر شعره (والحلق أفضل للرجل)، وتقصّر المرأة قدر أنملة. وبهذا تنتهي العمرة ويحل لك كل ما حرم بالإحرام.",
+"en": "Shave your head or trim your hair (shaving is better for men); women trim about a fingertip’s length. The umrah is now complete and everything forbidden by ihram becomes lawful.",
+"ms": "Cukur kepala atau gunting rambut (bercukur lebih afdal bagi lelaki); wanita memotong sekadar hujung jari. Dengan itu umrah selesai dan semua larangan ihram dihalalkan.",
+"id": "Cukur kepala atau potong rambut (mencukur lebih utama bagi laki-laki); perempuan memotong sekitar seujung jari. Dengan itu umrah selesai dan semua larangan ihram menjadi halal."
+},
+"ref": {
+"ar": "البخاري 1727، مسلم 1303، الفتح 27",
+"en": "al-Bukhari 1727, Muslim 1303, Quran 48:27"
+}
+},
+{
+"id": "h1",
+"sec": "hajj",
+"t": {
+"ar": "أنواع النسك",
+"en": "Types of hajj",
+"ms": "Jenis-jenis haji",
+"id": "Jenis-jenis haji"
+},
+"b": {
+"ar": "التمتع: عمرة ثم حج في عام واحد مع الهدي، والقِران: إحرام بالحج والعمرة معًا، والإفراد: حج فقط. والتمتع أفضلها.",
+"en": "Tamattu': umrah then hajj in the same season, with a sacrificial animal. Qiran: ihram for hajj and umrah together. Ifrad: hajj only. Tamattu' is the best of them.",
+"ms": "Tamattuk: umrah kemudian haji dalam musim yang sama dengan hadyu. Qiran: ihram haji dan umrah serentak. Ifrad: haji sahaja. Tamattuk paling afdal.",
+"id": "Tamattu': umrah lalu haji dalam satu musim dengan hadyu. Qiran: ihram haji dan umrah sekaligus. Ifrad: haji saja. Tamattu' paling utama."
+},
+"ref": {
+"ar": "البخاري 1562، مسلم 1211",
+"en": "al-Bukhari 1562, Muslim 1211"
+}
+},
+{
+"id": "h2",
+"sec": "hajj",
+"t": {
+"ar": "يوم التروية (٨ ذو الحجة)",
+"en": "The Day of Tarwiyah (8 Dhul-Hijjah)",
+"ms": "Hari Tarwiyah (8 Zulhijjah)",
+"id": "Hari Tarwiyah (8 Zulhijah)"
+},
+"b": {
+"ar": "أحرم بالحج من مكان إقامتك (للمتمتع)، وأكثر من التلبية، وتوجه إلى منى وصلِّ بها الظهر والعصر والمغرب والعشاء والفجر، تقصر الرباعية دون جمع.",
+"en": "Enter ihram for hajj from where you are staying (if performing tamattu'), repeat the talbiyah, go to Mina and pray Dhuhr, Asr, Maghrib, Isha and Fajr there, shortening the four-rak'ah prayers without combining.",
+"ms": "Berihram untuk haji dari tempat penginapan (bagi tamattuk), perbanyak talbiah, menuju Mina dan solat Zuhur, Asar, Maghrib, Isyak dan Subuh di sana, qasar solat empat rakaat tanpa jamak.",
+"id": "Berihram untuk haji dari tempat menginap (bagi tamattu'), perbanyak talbiah, menuju Mina dan salat Zuhur, Asar, Magrib, Isya, dan Subuh di sana, mengqasar salat empat rakaat tanpa menjamak."
+},
+"ref": {
+"ar": "مسلم 1218",
+"en": "Muslim 1218"
+}
+},
+{
+"id": "h3",
+"sec": "hajj",
+"t": {
+"ar": "يوم عرفة (٩ ذو الحجة)",
+"en": "The Day of Arafah (9 Dhul-Hijjah)",
+"ms": "Hari Arafah (9 Zulhijjah)",
+"id": "Hari Arafah (9 Zulhijah)"
+},
+"b": {
+"ar": "بعد طلوع الشمس سِر إلى عرفة، وصلِّ الظهر والعصر جمعًا وقصرًا وقت الظهر، ثم قف بعرفة مستقبلًا القبلة رافعًا يديك بالدعاء إلى غروب الشمس. الحج عرفة، ومن فاته الوقوف فاته الحج.",
+"en": "After sunrise go to Arafah and pray Dhuhr and Asr combined and shortened at Dhuhr time, then stand at Arafah facing the qibla, hands raised in supplication, until sunset. Hajj is Arafah; whoever misses the standing misses hajj.",
+"ms": "Selepas matahari terbit menuju Arafah dan solat Zuhur dan Asar jamak qasar pada waktu Zuhur, kemudian wukuf di Arafah mengadap kiblat sambil mengangkat tangan berdoa hingga matahari terbenam. Haji itu Arafah; sesiapa terlepas wukuf, terlepaslah hajinya.",
+"id": "Setelah matahari terbit menuju Arafah dan salat Zuhur dan Asar jamak qasar pada waktu Zuhur, lalu wukuf di Arafah menghadap kiblat sambil mengangkat tangan berdoa hingga matahari terbenam. Haji itu Arafah; siapa yang terlewat wukuf, terlewat hajinya."
+},
+"ref": {
+"ar": "مسلم 1218، الترمذي 3585، أبو داود 1949",
+"en": "Muslim 1218, al-Tirmidhi 3585, Abu Dawud 1949"
+},
+"dua": {
+"ar": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+"t": {
+"en": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things.",
+"ms": "Tiada tuhan selain Allah yang Esa, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan segala puji, dan Dia Maha Berkuasa atas segala sesuatu.",
+"id": "Tiada tuhan selain Allah Yang Esa, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan segala puji, dan Dia Mahakuasa atas segala sesuatu."
+}
+}
+},
+{
+"id": "h4",
+"sec": "hajj",
+"t": {
+"ar": "النفرة إلى مزدلفة",
+"en": "Depart for Muzdalifah",
+"ms": "Berangkat ke Muzdalifah",
+"id": "Berangkat ke Muzdalifah"
+},
+"b": {
+"ar": "بعد غروب الشمس انفر من عرفة بسكينة إلى مزدلفة، وصلِّ بها المغرب والعشاء جمعًا، المغرب ثلاثًا والعشاء ركعتين.",
+"en": "After sunset leave Arafah calmly for Muzdalifah and pray Maghrib and Isha combined there: three rak'ahs for Maghrib and two for Isha.",
+"ms": "Selepas matahari terbenam bertolak dari Arafah dengan tenang ke Muzdalifah, dan solat Maghrib dan Isyak jamak di sana: tiga rakaat Maghrib dan dua rakaat Isyak.",
+"id": "Setelah matahari terbenam berangkat dari Arafah dengan tenang ke Muzdalifah, dan salat Magrib dan Isya jamak di sana: tiga rakaat Magrib dan dua rakaat Isya."
+},
+"ref": {
+"ar": "مسلم 1218",
+"en": "Muslim 1218"
+}
+},
+{
+"id": "h5",
+"sec": "hajj",
+"t": {
+"ar": "المبيت بمزدلفة",
+"en": "Spend the night at Muzdalifah",
+"ms": "Bermalam di Muzdalifah",
+"id": "Bermalam di Muzdalifah"
+},
+"b": {
+"ar": "بِت بمزدلفة وصلِّ الفجر في أول وقته، ثم قف عند المشعر الحرام بالذكر والدعاء حتى يسفر الفجر. ويجوز للضعفة والنساء الدفع بعد منتصف الليل.",
+"en": "Spend the night at Muzdalifah and pray Fajr at its earliest time, then stand at al-Mash'ar al-Haram in dhikr and supplication until the sky brightens. The weak and women may leave after midnight.",
+"ms": "Bermalam di Muzdalifah dan solat Subuh pada awal waktu, kemudian berhenti di al-Masy'ar al-Haram berzikir dan berdoa hingga langit cerah. Golongan lemah dan wanita boleh bertolak selepas tengah malam.",
+"id": "Bermalam di Muzdalifah dan salat Subuh pada awal waktu, lalu berhenti di al-Masy'ar al-Haram berzikir dan berdoa hingga langit terang. Orang lemah dan perempuan boleh berangkat setelah tengah malam."
+},
+"ref": {
+"ar": "مسلم 1218، البخاري 1679، البقرة 198",
+"en": "Muslim 1218, al-Bukhari 1679, Quran 2:198"
+},
+"dua": {
+"ar": "فَإِذَا أَفَضْتُمْ مِنْ عَرَفَاتٍ فَاذْكُرُوا اللَّهَ عِنْدَ الْمَشْعَرِ الْحَرَامِ",
+"t": {
+"en": "When you depart from Arafat, remember Allah at al-Mash'ar al-Haram",
+"ms": "Apabila kamu bertolak dari Arafah, sebutlah nama Allah di al-Masy'ar al-Haram",
+"id": "Apabila kamu bertolak dari Arafah, berzikirlah kepada Allah di al-Masy'ar al-Haram"
+}
+}
+},
+{
+"id": "h6",
+"sec": "hajj",
+"t": {
+"ar": "يوم النحر (١٠ ذو الحجة): رمي جمرة العقبة",
+"en": "The Day of Sacrifice (10 Dhul-Hijjah): stone Jamrat al-Aqaba",
+"ms": "Hari Nahar (10 Zulhijjah): melontar Jamrah Aqabah",
+"id": "Hari Kurban (10 Zulhijah): melontar Jamrah Aqabah"
+},
+"b": {
+"ar": "سِر إلى منى والتقط سبع حصيات، وارمِ جمرة العقبة الكبرى وحدها بسبع حصيات متعاقبات تكبّر مع كل حصاة، ثم اقطع التلبية.",
+"en": "Go to Mina, collect seven pebbles and stone Jamrat al-Aqaba alone with seven successive pebbles, saying takbir with each one, then stop the talbiyah.",
+"ms": "Menuju Mina, kutip tujuh biji batu kecil dan lontar Jamrah Aqabah sahaja dengan tujuh batu berturut-turut sambil bertakbir pada setiap batu, kemudian hentikan talbiah.",
+"id": "Menuju Mina, ambil tujuh butir kerikil dan lempar Jamrah Aqabah saja dengan tujuh kerikil berturut-turut sambil bertakbir pada tiap kerikil, lalu hentikan talbiah."
+},
+"ref": {
+"ar": "مسلم 1218، 1299",
+"en": "Muslim 1218, 1299"
+},
+"dua": {
+"ar": "اللَّهُ أَكْبَرُ",
+"t": {
+"en": "Allah is the Greatest",
+"ms": "Allah Maha Besar",
+"id": "Allah Maha Besar"
+}
+}
+},
+{
+"id": "h7",
+"sec": "hajj",
+"t": {
+"ar": "الذبح (الهدي)",
+"en": "The sacrifice (hady)",
+"ms": "Sembelihan hadyu",
+"id": "Penyembelihan hadyu"
+},
+"b": {
+"ar": "اذبح الهدي (للمتمتع والقارن) وكل منه وأطعم الفقراء. ومن لم يجد صام ثلاثة أيام في الحج وسبعة إذا رجع.",
+"en": "Slaughter the sacrificial animal (for the one doing tamattu' or qiran), eat from it and feed the poor. Whoever cannot afford it fasts three days during hajj and seven when he returns.",
+"ms": "Sembelih hadyu (bagi tamattuk dan qiran), makan sebahagiannya dan beri makan fakir miskin. Sesiapa yang tidak mampu berpuasa tiga hari semasa haji dan tujuh hari apabila pulang.",
+"id": "Sembelih hadyu (bagi tamattu' dan qiran), makan sebagiannya dan beri makan fakir miskin. Siapa yang tidak mampu berpuasa tiga hari saat haji dan tujuh hari setelah pulang."
+},
+"ref": {
+"ar": "البقرة 196، أبو داود 2795",
+"en": "Quran 2:196, Abu Dawud 2795"
+},
+"dua": {
+"ar": "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ",
+"t": {
+"en": "In the name of Allah, and Allah is the Greatest",
+"ms": "Dengan nama Allah dan Allah Maha Besar",
+"id": "Dengan nama Allah dan Allah Maha Besar"
+}
+}
+},
+{
+"id": "h8",
+"sec": "hajj",
+"t": {
+"ar": "الحلق أو التقصير (التحلل الأول)",
+"en": "Shave or trim (first release)",
+"ms": "Bercukur atau menggunting (tahalul pertama)",
+"id": "Mencukur atau memotong (tahalul pertama)"
+},
+"b": {
+"ar": "احلق رأسك أو قصّر، والحلق أفضل. فيحل لك كل شيء إلا النساء، وهذا التحلل الأول.",
+"en": "Shave or trim your hair; shaving is better. Everything becomes lawful for you except marital relations; this is the first release.",
+"ms": "Cukur atau gunting rambut; bercukur lebih afdal. Semua larangan dihalalkan kecuali jimak; inilah tahalul pertama.",
+"id": "Cukur atau potong rambut; mencukur lebih utama. Semua larangan menjadi halal kecuali hubungan suami istri; inilah tahalul pertama."
+},
+"ref": {
+"ar": "البخاري 1727، مسلم 1305",
+"en": "al-Bukhari 1727, Muslim 1305"
+}
+},
+{
+"id": "h9",
+"sec": "hajj",
+"t": {
+"ar": "طواف الإفاضة والسعي",
+"en": "Tawaf al-Ifadah and sa'i",
+"ms": "Tawaf Ifadah dan saie",
+"id": "Tawaf Ifadah dan sai"
+},
+"b": {
+"ar": "اذهب إلى مكة وطف طواف الإفاضة سبعة أشواط، وصلِّ ركعتيه، ثم اسعَ بين الصفا والمروة (للمتمتع، وللقارن والمفرد إن لم يسعيا بعد طواف القدوم). وبه يحل لك كل شيء حتى النساء (التحلل الثاني).",
+"en": "Go to Makkah and perform tawaf al-Ifadah, seven circuits, with its two rak'ahs, then do sa'i between Safa and Marwa (for the one doing tamattu', and for qiran or ifrad if they have not done sa'i after the arrival tawaf). Everything becomes lawful, including marital relations (second release).",
+"ms": "Pergi ke Makkah dan lakukan tawaf ifadah tujuh pusingan serta dua rakaatnya, kemudian saie antara Safa dan Marwah (bagi tamattuk, dan bagi qiran atau ifrad jika belum bersaie selepas tawaf qudum). Semuanya dihalalkan termasuk jimak (tahalul kedua).",
+"id": "Pergi ke Mekah dan lakukan tawaf ifadah tujuh putaran beserta dua rakaatnya, lalu sai antara Safa dan Marwah (bagi tamattu', dan bagi qiran atau ifrad jika belum bersai setelah tawaf kudum). Semuanya menjadi halal termasuk hubungan suami istri (tahalul kedua)."
+},
+"ref": {
+"ar": "الحج 29، مسلم 1218",
+"en": "Quran 22:29, Muslim 1218"
+}
+},
+{
+"id": "h10",
+"sec": "hajj",
+"t": {
+"ar": "أيام التشريق: المبيت ورمي الجمرات",
+"en": "The days of Tashriq: stay at Mina and stone the jamarat",
+"ms": "Hari Tasyriq: bermalam di Mina dan melontar jamrah",
+"id": "Hari Tasyrik: bermalam di Mina dan melempar jumrah"
+},
+"b": {
+"ar": "بِت بمنى ليالي ١١ و١٢ (و١٣ لمن تأخر)، وارمِ الجمرات الثلاث كل يوم بعد الزوال بسبع حصيات لكل جمرة: الصغرى ثم الوسطى ثم الكبرى، مكبّرًا. وبعد الصغرى والوسطى قف مستقبلًا القبلة وادعُ. ومن تعجّل في يومين فلا إثم عليه إن خرج قبل الغروب.",
+"en": "Stay at Mina the nights of the 11th and 12th (and the 13th if you stay on), and stone the three jamarat each day after midday with seven pebbles each: the small, then the middle, then the large, saying takbir. After the small and the middle one stand facing the qibla and supplicate. Whoever hurries in two days is not sinful if he leaves before sunset.",
+"ms": "Bermalam di Mina pada malam 11 dan 12 (dan 13 bagi yang menangguh), dan lontar tiga jamrah setiap hari selepas gelincir matahari dengan tujuh batu bagi setiap jamrah: ula, wusta kemudian aqabah, sambil bertakbir. Selepas ula dan wusta berhenti mengadap kiblat dan berdoa. Sesiapa yang bersegera dalam dua hari tidak berdosa jika keluar sebelum matahari terbenam.",
+"id": "Bermalam di Mina pada malam 11 dan 12 (dan 13 bagi yang menunda), dan lempar tiga jumrah setiap hari setelah tergelincir matahari dengan tujuh kerikil untuk setiap jumrah: ula, wusta, lalu aqabah, sambil bertakbir. Setelah ula dan wusta berhenti menghadap kiblat dan berdoa. Siapa yang bersegera dalam dua hari tidak berdosa jika keluar sebelum matahari terbenam."
+},
+"ref": {
+"ar": "البخاري 1751، البقرة 203",
+"en": "al-Bukhari 1751, Quran 2:203"
+}
+},
+{
+"id": "h11",
+"sec": "hajj",
+"t": {
+"ar": "طواف الوداع",
+"en": "The farewell tawaf",
+"ms": "Tawaf wada'",
+"id": "Tawaf wada'"
+},
+"b": {
+"ar": "إذا أردت السفر من مكة فاجعل آخر عهدك بالبيت طواف الوداع، ويسقط عن الحائض والنفساء.",
+"en": "When you are ready to leave Makkah make your last act at the House the farewell tawaf. It is waived for a woman in menstruation or postnatal bleeding.",
+"ms": "Apabila hendak meninggalkan Makkah, jadikan tawaf wada' amalan terakhir di Baitullah. Tawaf ini gugur bagi wanita haid dan nifas.",
+"id": "Apabila hendak meninggalkan Mekah, jadikan tawaf wada' amalan terakhir di Baitullah. Tawaf ini gugur bagi perempuan haid dan nifas."
+},
+"ref": {
+"ar": "مسلم 1327، البخاري 1755",
+"en": "Muslim 1327, al-Bukhari 1755"
+}
+}
+]
+}

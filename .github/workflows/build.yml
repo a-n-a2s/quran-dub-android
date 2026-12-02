@@ -40,7 +40,7 @@ jobs:
         run: flutter analyze || true
 
       - name: Tests (QuranMatcher + WAV/ASR helpers + pipeline + overlay + export)
-        run: flutter test test/matching test/asr test/pipeline test/overlay test/export test/editor test/projects test/profile test/mushaf test/ui test/l10n test/translations test/duas test/khatma test/usage test/names
+        run: flutter test test/matching test/asr test/pipeline test/overlay test/export test/editor test/projects test/profile test/mushaf test/ui test/l10n test/translations test/duas test/khatma test/usage test/names test/guide
 
       # بس معالجات الجوالات الحقيقية (arm64 + arm 32-bit)، بدون x86_64 (محاكي).
       - name: رفع لقطات الواجهة (للمراجعة)
