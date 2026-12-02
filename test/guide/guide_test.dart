@@ -26,6 +26,9 @@ Widget _app(AppLang lang, Widget home) {
   );
 }
 
+/// نص خام لمفتاح ترجمة مفقود (مثل `guide.title`) لا جملة عادية تحوي «guide.».
+bool _isRawKey(Widget w) => w is Text && RegExp(r'^guide\.[A-Za-z]').hasMatch(w.data ?? '');
+
 void main() {
   final data = GuideData.parse(File('assets/guide/guide.json').readAsStringSync());
 
@@ -109,6 +112,8 @@ void main() {
       expect(find.text('Maha Suci Tuhanku Yang Maha Agung'), findsOneWidget);
       expect(find.textContaining('Sumber: '), findsOneWidget);
       // الطيّ بالضغط مرة ثانية.
+      await t.ensureVisible(find.byKey(const Key('guide-step-p5')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('guide-step-p5')));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('guide-dua-p5')), findsNothing);
@@ -131,11 +136,11 @@ void main() {
       await phone(t);
       await t.pumpWidget(_app(AppLang.ar, GuideSectionScreen(section: 'wudu', steps: data.of('wudu'))));
       await t.pumpAndSettle();
-      expect(find.textContaining('guide.'), findsNothing);
+      expect(find.byWidgetPredicate(_isRawKey), findsNothing);
       for (final lang in AppLang.values) {
         await t.pumpWidget(_app(lang, GuideScreen(dataForTest: data)));
         await t.pumpAndSettle();
-        expect(find.textContaining('guide.'), findsNothing, reason: lang.code);
+        expect(find.byWidgetPredicate(_isRawKey), findsNothing, reason: lang.code);
       }
     });
 
