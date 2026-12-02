@@ -172,7 +172,7 @@ void main() {
   testWidgets('صفحة الختمات تعرض المكتملة مع تاريخ البدء', (t) async {
     await phone(t);
     final done = seeded(id: 'old', name: 'Old', finished: DateTime.now(), done: {for (var d = 1; d <= 10; d++) d});
-    repo.list.value = KhatmaList([done]);
+    store.saved = KhatmaList([done]); // الصفحة تحمّل من المخزن عند فتحها
     await t.pumpWidget(_app(AppLang.en, const KhatmaHomeScreen()));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('khatma-empty')), findsOneWidget); // لا جارية
