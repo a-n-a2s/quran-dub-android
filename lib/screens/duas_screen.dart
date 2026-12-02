@@ -1,6 +1,7 @@
 // الأدعية (طلب أنس 2026-12-02): بطاقة بالرئيسية تفتح صفحة بخانات (صلاة، سفر،
 // طعام…)، وكل خانة تفتح أدعيتها مجمّعة بحسب فصول «حصن المسلم» مع ترجمة بلغة
 // الواجهة ومصدر الحديث، وعدّاد لما يُكرَّر. كل نصوص الواجهة من جدول اللغات.
+import '../usage/usage_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -166,7 +167,11 @@ class DuasScreen extends StatefulWidget {
   State<DuasScreen> createState() => _DuasScreenState();
 }
 
-class _DuasScreenState extends State<DuasScreen> with SingleTickerProviderStateMixin {
+class _DuasScreenState extends State<DuasScreen>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver, UsageTracking<DuasScreen> {
+  @override
+  String get usageFeature => 'duas';
+
   late final Future<DuasData> _data =
       widget.dataForTest != null ? Future.value(widget.dataForTest) : DuasRepository.instance.load();
   late final AnimationController _enter =
@@ -327,7 +332,11 @@ class DuaCategoryScreen extends StatefulWidget {
   State<DuaCategoryScreen> createState() => _DuaCategoryScreenState();
 }
 
-class _DuaCategoryScreenState extends State<DuaCategoryScreen> {
+class _DuaCategoryScreenState extends State<DuaCategoryScreen>
+    with WidgetsBindingObserver, UsageTracking<DuaCategoryScreen> {
+  @override
+  String get usageFeature => 'duas';
+
   final Map<String, int> _counts = {};
   late final Set<String> _open;
   int _taps = 0;

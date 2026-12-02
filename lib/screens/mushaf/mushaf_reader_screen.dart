@@ -3,6 +3,7 @@
 // الجاية/اللي قبل، زر رقم الصفحة (اختيار صفحة أو سورة أو جزء)، وحفظ مكان القراءة.
 // تحت (2026-12-01): مفتاح الوضع الليلي/النهاري، وزرّا تكبير وتصغير الخط ([MushafZoom])
 // لكل اتجاه على حدة (بالعرض يبدأ مكبّرًا)، والصفحة المكبّرة تنسحب للأعلى والأسفل.
+import '../../usage/usage_tracker.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -32,7 +33,11 @@ class MushafReaderScreen extends StatefulWidget {
   State<MushafReaderScreen> createState() => _MushafReaderScreenState();
 }
 
-class _MushafReaderScreenState extends State<MushafReaderScreen> {
+class _MushafReaderScreenState extends State<MushafReaderScreen>
+    with WidgetsBindingObserver, UsageTracking<MushafReaderScreen> {
+  @override
+  String get usageFeature => 'mushaf';
+
   late final PageController _pc =
       PageController(initialPage: widget.initialPage.clamp(1, widget.index.pageCount) - 1);
   late final ValueNotifier<int> _page = ValueNotifier(widget.initialPage.clamp(1, widget.index.pageCount));
@@ -197,6 +202,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                         onPageChanged: (i) {
                           _page.value = i + 1;
                           _repo.visit(i + 1);
+                          UsageTracker.instance.pageRead(i + 1);
                           _prefetch();
                         },
                         // الحشوة داخل الصفحة (ضمن منطقة السحب)، فالسحب للأعلى والأسفل

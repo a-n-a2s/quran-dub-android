@@ -1,6 +1,7 @@
 // أذكار الصباح والمساء (طلب أنس 2026-12-01): بطاقة بالرئيسية، تفتح نافذة
 // منبثقة بخيارين (الصباح / المساء)، وكل خيار يفتح قائمة الأذكار بعدّاد لكل
 // ذكر وترجمته بلغة الواجهة. كل النصوص من جدول اللغات.
+import '../usage/usage_tracker.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -247,7 +248,10 @@ class AdhkarScreen extends StatefulWidget {
   State<AdhkarScreen> createState() => _AdhkarScreenState();
 }
 
-class _AdhkarScreenState extends State<AdhkarScreen> {
+class _AdhkarScreenState extends State<AdhkarScreen> with WidgetsBindingObserver, UsageTracking<AdhkarScreen> {
+  @override
+  String get usageFeature => 'adhkar';
+
   late final Future<List<Dhikr>> _items =
       widget.itemsForTest != null ? Future.value(widget.itemsForTest) : AdhkarRepository.instance.load();
   final Map<int, int> _counts = {};
