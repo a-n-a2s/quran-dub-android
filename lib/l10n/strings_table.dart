@@ -2358,5 +2358,96 @@ const Map<String, List<String>> kStrings = {
     'Dis',
     'Des',
   ],
+  // أسماء الله الحسنى (طلب أنس 2026-12-02).
+  'names.title': [
+    'أسماء الله الحسنى',
+    'Names of Allah',
+    'Asmaul Husna',
+    'Asmaul Husna',
+  ],
+  'names.cardSub': [
+    'تسعة وتسعون اسمًا بمعانيها',
+    'The 99 names with their meanings',
+    '99 nama dengan maknanya',
+    '99 nama beserta maknanya',
+  ],
+  'names.ofDay': [
+    'اسم اليوم',
+    'Name of the day',
+    'Nama hari ini',
+    'Nama hari ini',
+  ],
+  'names.hadith': [
+    '«إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة»',
+    '“Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.”',
+    '“Allah mempunyai sembilan puluh sembilan nama, seratus kurang satu; sesiapa yang menghafalnya akan masuk syurga.”',
+    '“Allah memiliki sembilan puluh sembilan nama, seratus kurang satu; siapa yang menghafalnya akan masuk surga.”',
+  ],
+  'names.hadithSource': [
+    'متفق عليه (البخاري ومسلم)',
+    'Agreed upon (al-Bukhari and Muslim)',
+    'Muttafaq alaih (al-Bukhari dan Muslim)',
+    'Muttafaq alaih (al-Bukhari dan Muslim)',
+  ],
+  'names.note': [
+    'الترتيب برواية الترمذي، والمعاني مختصرة.',
+    'The order follows the narration of al-Tirmidhi; meanings are concise.',
+    'Susunan mengikut riwayat al-Tirmizi; makna diringkaskan.',
+    'Urutan mengikuti riwayat at-Tirmidzi; makna diringkas.',
+  ],
+  'names.search': [
+    'ابحث عن اسم أو معنى',
+    'Search a name or meaning',
+    'Cari nama atau makna',
+    'Cari nama atau makna',
+  ],
+  'names.noResult': [
+    'لا توجد نتائج',
+    'No results',
+    'Tiada hasil',
+    'Tidak ada hasil',
+  ],
+  'names.counter': [
+    '{n} من {t}',
+    '{n} of {t}',
+    '{n} daripada {t}',
+    '{n} dari {t}',
+  ],
+  'names.prev': [
+    'الاسم السابق',
+    'Previous name',
+    'Nama sebelumnya',
+    'Nama sebelumnya',
+  ],
+  'names.next': [
+    'الاسم التالي',
+    'Next name',
+    'Nama seterusnya',
+    'Nama berikutnya',
+  ],
+  'names.copy': [
+    'نسخ',
+    'Copy',
+    'Salin',
+    'Salin',
+  ],
+  'names.copied': [
+    'تم النسخ',
+    'Copied',
+    'Disalin',
+    'Disalin',
+  ],
+  'names.share': [
+    'مشاركة',
+    'Share',
+    'Kongsi',
+    'Bagikan',
+  ],
+  'names.close': [
+    'إغلاق',
+    'Close',
+    'Tutup',
+    'Tutup',
+  ],
   // @@END@@
 };
