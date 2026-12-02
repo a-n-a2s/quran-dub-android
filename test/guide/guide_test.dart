@@ -123,6 +123,8 @@ void main() {
           scrollable: find.byType(Scrollable).first, maxScrolls: 30);
       await t.tap(find.byKey(const Key('guide-check-p1')));
       await t.pumpAndSettle();
+      await t.scrollUntilVisible(find.byKey(const Key('guide-progress')), -300,
+          scrollable: find.byType(Scrollable).first, maxScrolls: 40);
       expect(find.text('1 daripada 12 selesai'), findsOneWidget);
       expect(find.byKey(const Key('guide-body-p2')), findsOneWidget);
       expect(find.byKey(const Key('guide-body-p1')), findsNothing);
