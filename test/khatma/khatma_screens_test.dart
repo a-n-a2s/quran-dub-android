@@ -41,6 +41,12 @@ Widget _app(AppLang lang, Widget home) {
   );
 }
 
+/// ينزل بالقائمة حتى يظهر العنصر (القوائم كسولة)، ثم يثبّت الإطار.
+Future<void> _reveal(WidgetTester t, Finder f) async {
+  await t.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first, maxScrolls: 100);
+  await t.pumpAndSettle();
+}
+
 void main() {
   late _MemStore store;
   final repo = KhatmaRepository.instance;
@@ -116,8 +122,7 @@ void main() {
     expect(find.byKey(const Key('khatma-preview')), findsOneWidget);
 
     await t.enterText(find.byKey(const Key('khatma-name')), 'My Khatma');
-    await t.ensureVisible(find.byKey(const Key('khatma-create')));
-    await t.pumpAndSettle();
+    await _reveal(t, find.byKey(const Key('khatma-create')));
     await t.tap(find.byKey(const Key('khatma-create')));
     await t.pumpAndSettle();
 
@@ -171,6 +176,7 @@ void main() {
     await t.pumpWidget(_app(AppLang.en, const KhatmaHomeScreen()));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('khatma-empty')), findsOneWidget); // لا جارية
+    await _reveal(t, find.byKey(const Key('khatma-card-old')));
     expect(find.byKey(const Key('khatma-card-old')), findsOneWidget);
     expect(find.textContaining('Started on'), findsOneWidget);
     expect(find.textContaining('Finished on'), findsOneWidget);

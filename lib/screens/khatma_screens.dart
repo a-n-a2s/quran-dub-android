@@ -538,7 +538,10 @@ class _NewKhatmaScreenState extends State<NewKhatmaScreen> {
           Row(children: [
             Icon(Icons.event_rounded, size: 18, color: p.accentText),
             const SizedBox(width: 6),
-            Text(value, style: TextStyle(fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: p.text)),
+            Expanded(
+              child: FitText(value,
+                  style: TextStyle(fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: p.text)),
+            ),
           ]),
         ],
       ),
