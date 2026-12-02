@@ -25,6 +25,12 @@ Widget _app(AppLang lang, Widget home) {
   );
 }
 
+/// ينزل بالقائمة حتى يظهر العنصر (القوائم كسولة)، ثم يثبّت الإطار.
+Future<void> _reveal(WidgetTester t, Finder f) async {
+  await t.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first, maxScrolls: 300);
+  await t.pump();
+}
+
 void main() {
   final data = DuasData.parse(File('assets/duas/duas.json').readAsStringSync());
 
@@ -46,7 +52,7 @@ void main() {
 
     // خانة الاستخارة: فصل واحد مفتوح فيه دعاء واحد.
     final cat = find.byKey(const ValueKey('dua-cat-istikhara'));
-    await t.ensureVisible(cat);
+    await _reveal(t, cat);
     await t.tap(cat);
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('dua-group-26')), findsOneWidget);
@@ -57,7 +63,7 @@ void main() {
     expect(find.byKey(ValueKey('dua-ref-${first.id}')), findsOneWidget);
     expect(find.text('0 / 1'), findsOneWidget);
     final chip = find.byKey(ValueKey('dua-count-${first.id}'));
-    await t.ensureVisible(chip);
+    await _reveal(t, chip);
     await t.tap(chip);
     await t.pumpAndSettle();
     expect(find.text('0 / 1'), findsNothing);
@@ -86,12 +92,12 @@ void main() {
     await t.pumpAndSettle();
     if (group!.id != cat.groups.first.id) {
       final header = find.byKey(ValueKey('dua-header-g${group.id}'));
-      await t.ensureVisible(header);
+      await _reveal(t, header);
       await t.tap(header);
       await t.pumpAndSettle();
     }
     final chip = find.byKey(ValueKey('dua-count-${target!.id}'));
-    await t.ensureVisible(chip);
+    await _reveal(t, chip);
     for (var i = 1; i <= target.repeat; i++) {
       await t.tap(chip);
       await t.pump(const Duration(milliseconds: 300));
@@ -114,10 +120,13 @@ void main() {
       // الأول مفتوح، الثاني مطوي.
       expect(find.byKey(ValueKey('dua-${g1.items.first.id}')), findsOneWidget);
       expect(find.byKey(ValueKey('dua-${g2.items.first.id}')), findsNothing);
-      await t.tap(find.byKey(ValueKey('dua-header-g${g2.id}')));
+      final h2 = find.byKey(ValueKey('dua-header-g${g2.id}'));
+      await _reveal(t, h2);
+      await t.tap(h2);
       await t.pumpAndSettle();
       expect(find.byKey(ValueKey('dua-${g2.items.first.id}')), findsOneWidget);
-      await t.tap(find.byKey(ValueKey('dua-header-g${g2.id}')));
+      await _reveal(t, h2);
+      await t.tap(h2);
       await t.pumpAndSettle();
       expect(find.byKey(ValueKey('dua-${g2.items.first.id}')), findsNothing);
     }
@@ -129,12 +138,12 @@ void main() {
     await t.pumpWidget(_app(AppLang.en, DuaCategoryScreen(category: cat)));
     await t.pumpAndSettle();
     final quran = find.byKey(const ValueKey('dua-header-quran'));
-    await t.ensureVisible(quran);
+    await _reveal(t, quran);
     await t.tap(quran);
     await t.pumpAndSettle();
     final q = cat.quranItems.first;
     final ref = find.byKey(ValueKey('dua-quran-ref-${q.id}'));
-    await t.ensureVisible(ref);
+    await _reveal(t, ref);
     expect(ref, findsOneWidget);
     expect((t.widget(ref) as Text).data, contains('verse'));
   });

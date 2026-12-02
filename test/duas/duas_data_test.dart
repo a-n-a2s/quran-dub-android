@@ -34,9 +34,9 @@ void main() {
     expect(seen.toSet(), expected);
   });
 
-  test('٢٦٧ دعاءً بالعربية والإنجليزية والملايو والإندونيسية ومصدر الحديث', () {
+  test('٢٤٣ دعاءً (بعد استثناء أذكار الصباح والمساء) بالعربية والإنجليزية والملايو والإندونيسية ومصدر الحديث', () {
     final items = [for (final c in data.categories) for (final g in c.groups) ...g.items];
-    expect(items.length, 267);
+    expect(items.length, 243);
     for (final d in items) {
       expect(d.ar, isNotEmpty, reason: d.id);
       expect(d.repeat, greaterThanOrEqualTo(1));
@@ -83,9 +83,9 @@ void main() {
     }
   });
 
-  test('الأدعية المكرّرة بحسب المصدر (٣ و٧ و١٠ و١٠٠ مرة) محفوظة', () {
+  test('الأدعية المكرّرة بحسب المصدر (٣ و٧ و١٠ مرات…) محفوظة', () {
     final items = [for (final c in data.categories) for (final g in c.groups) ...g.items];
-    expect(items.where((d) => d.repeat > 1).length, greaterThan(10));
+    expect(items.where((d) => d.repeat > 1).length, greaterThanOrEqualTo(5));
     expect(items.every((d) => d.repeat <= 100), isTrue);
   });
 }
