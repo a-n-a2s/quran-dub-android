@@ -1,6 +1,7 @@
 // الختمة (طلب أنس 2026-12-02): بطاقة «ختمتي» بتبويب مصحفي، وصفحة الختمات (الجارية
 // والمكتملة)، ونموذج ختمة جديدة (اسم، مدة، تواريخ، تقسيم الورد، تذكير)، وصفحة تفاصيل
 // بجدول الأيام وتعديل نهاية كل ورد. كل النصوص من جدول اللغات.
+import '../usage/usage_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -185,7 +186,10 @@ class KhatmaHomeScreen extends StatefulWidget {
   State<KhatmaHomeScreen> createState() => _KhatmaHomeScreenState();
 }
 
-class _KhatmaHomeScreenState extends State<KhatmaHomeScreen> {
+class _KhatmaHomeScreenState extends State<KhatmaHomeScreen> with WidgetsBindingObserver, UsageTracking<KhatmaHomeScreen> {
+  @override
+  String get usageFeature => 'khatma';
+
   late final Future<void> _loaded = KhatmaRepository.instance.load();
 
   Future<void> _add() async {
@@ -350,7 +354,10 @@ class NewKhatmaScreen extends StatefulWidget {
   State<NewKhatmaScreen> createState() => _NewKhatmaScreenState();
 }
 
-class _NewKhatmaScreenState extends State<NewKhatmaScreen> {
+class _NewKhatmaScreenState extends State<NewKhatmaScreen> with WidgetsBindingObserver, UsageTracking<NewKhatmaScreen> {
+  @override
+  String get usageFeature => 'khatma';
+
   static const _presets = [7, 10, 15, 30, 40, 60, 90];
 
   late final TextEditingController _name;
@@ -779,7 +786,9 @@ class KhatmaDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
-    return ValueListenableBuilder<KhatmaList>(
+    return UsageScope(
+      feature: 'khatma',
+      child: ValueListenableBuilder<KhatmaList>(
       valueListenable: KhatmaRepository.instance.list,
       builder: (context, list, _) {
         final k = list.byId(id);
@@ -909,6 +918,7 @@ class KhatmaDetailScreen extends StatelessWidget {
           ),
         );
       },
+      ),
     );
   }
 }

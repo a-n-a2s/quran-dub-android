@@ -1,3 +1,4 @@
+import '../usage/usage_tracker.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -122,7 +123,10 @@ class OverlayEditorScreen extends StatefulWidget {
 }
 
 class _OverlayEditorScreenState extends State<OverlayEditorScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver, UsageTracking<OverlayEditorScreen> {
+  @override
+  String get usageFeature => 'editor';
+
   VideoPlayerController? _video;
 
   /// ملف تلاوة منفصل (لو مفعّل): هو الساعة الرئيسية، وصوت الفيديو مكتوم.
