@@ -30,6 +30,7 @@ import 'analysis_screen.dart';
 import 'duas_screen.dart';
 import 'mushaf/mushaf_home_page.dart';
 import 'profile_editor.dart';
+import 'names_screen.dart';
 import 'stats_screen.dart';
 import 'overlay_editor_screen.dart';
 
@@ -647,6 +648,11 @@ class HomePage extends StatelessWidget {
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
           sliver: SliverToBoxAdapter(child: StatsFeatureCard()),
+        ),
+        // ── أسماء الله الحسنى (طلب أنس 2026-12-02) ──
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
+          sliver: SliverToBoxAdapter(child: NamesFeatureCard()),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],

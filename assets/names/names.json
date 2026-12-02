@@ -1,0 +1,1094 @@
+{
+"v": 1,
+"names": [
+{
+"n": 1,
+"ar": "الله",
+"tr": "Allah",
+"m": {
+"ar": "المعبود بحق، المستحق للعبادة وحده",
+"en": "The One true God, who alone deserves all worship",
+"ms": "Tuhan Yang Esa, satu-satunya yang berhak disembah",
+"id": "Tuhan Yang Esa, satu-satunya yang berhak disembah"
+}
+},
+{
+"n": 2,
+"ar": "الرحمن",
+"tr": "Ar-Rahman",
+"m": {
+"ar": "ذو الرحمة الواسعة التي وسعت كل شيء",
+"en": "The Most Gracious, whose mercy encompasses all creation",
+"ms": "Yang Maha Pemurah, rahmat-Nya meliputi seluruh makhluk",
+"id": "Yang Maha Pengasih, rahmat-Nya meliputi seluruh makhluk"
+}
+},
+{
+"n": 3,
+"ar": "الرحيم",
+"tr": "Ar-Rahim",
+"m": {
+"ar": "ذو الرحمة بالمؤمنين، يوصلها إلى من يشاء",
+"en": "The Most Merciful, especially to the believers",
+"ms": "Yang Maha Penyayang, khususnya kepada orang beriman",
+"id": "Yang Maha Penyayang, khususnya kepada orang beriman"
+}
+},
+{
+"n": 4,
+"ar": "الملك",
+"tr": "Al-Malik",
+"m": {
+"ar": "المالك المتصرف في كل شيء",
+"en": "The King and Sovereign of all things",
+"ms": "Raja yang memiliki dan menguasai segala sesuatu",
+"id": "Raja yang memiliki dan menguasai segala sesuatu"
+}
+},
+{
+"n": 5,
+"ar": "القدوس",
+"tr": "Al-Quddus",
+"m": {
+"ar": "المنزَّه عن كل عيب ونقص",
+"en": "The Most Holy, free from every flaw",
+"ms": "Yang Maha Suci, bersih daripada segala kekurangan",
+"id": "Yang Maha Suci, bersih dari segala kekurangan"
+}
+},
+{
+"n": 6,
+"ar": "السلام",
+"tr": "As-Salam",
+"m": {
+"ar": "السالم من كل عيب، ومصدر السلامة لعباده",
+"en": "The Source of Peace, free from all defects",
+"ms": "Yang Maha Sejahtera, selamat daripada segala keaiban",
+"id": "Yang Maha Sejahtera, selamat dari segala cela"
+}
+},
+{
+"n": 7,
+"ar": "المؤمن",
+"tr": "Al-Mu'min",
+"m": {
+"ar": "المصدِّق لرسله، والمانح الأمن لعباده",
+"en": "The Granter of security, who confirms the truth of His messengers",
+"ms": "Pemberi keamanan, yang membenarkan para rasul-Nya",
+"id": "Pemberi rasa aman, yang membenarkan para rasul-Nya"
+}
+},
+{
+"n": 8,
+"ar": "المهيمن",
+"tr": "Al-Muhaymin",
+"m": {
+"ar": "الرقيب الحافظ على كل شيء",
+"en": "The Guardian who watches over all things",
+"ms": "Pengawas dan Pemelihara atas segala sesuatu",
+"id": "Pengawas dan Pemelihara atas segala sesuatu"
+}
+},
+{
+"n": 9,
+"ar": "العزيز",
+"tr": "Al-'Aziz",
+"m": {
+"ar": "الغالب الذي لا يُغلب",
+"en": "The Almighty, who is never overcome",
+"ms": "Yang Maha Perkasa, tidak dapat dikalahkan",
+"id": "Yang Maha Perkasa, tidak dapat dikalahkan"
+}
+},
+{
+"n": 10,
+"ar": "الجبار",
+"tr": "Al-Jabbar",
+"m": {
+"ar": "الذي يجبر الكسير ويقهر كل شيء بعظمته",
+"en": "The Compeller, who mends the broken and subdues all",
+"ms": "Yang Maha Memaksa, yang memperbaiki yang rapuh dan menundukkan segalanya",
+"id": "Yang Maha Memaksa, yang memperbaiki yang rapuh dan menundukkan segalanya"
+}
+},
+{
+"n": 11,
+"ar": "المتكبر",
+"tr": "Al-Mutakabbir",
+"m": {
+"ar": "المتعالي عن صفات الخلق، صاحب الكبرياء",
+"en": "The Supreme in greatness, above every flaw",
+"ms": "Yang Maha Megah, Maha Tinggi daripada segala kekurangan",
+"id": "Yang Maha Megah, Maha Tinggi dari segala kekurangan"
+}
+},
+{
+"n": 12,
+"ar": "الخالق",
+"tr": "Al-Khaliq",
+"m": {
+"ar": "الموجِد للأشياء من العدم",
+"en": "The Creator who brings all things into being",
+"ms": "Pencipta yang mengadakan segala sesuatu",
+"id": "Pencipta yang mengadakan segala sesuatu"
+}
+},
+{
+"n": 13,
+"ar": "البارئ",
+"tr": "Al-Bari'",
+"m": {
+"ar": "الذي برأ الخلق وأوجدهم على غير مثال سابق",
+"en": "The Maker who creates without a prior model",
+"ms": "Pembuat yang mencipta tanpa contoh sebelumnya",
+"id": "Pembuat yang mencipta tanpa contoh sebelumnya"
+}
+},
+{
+"n": 14,
+"ar": "المصور",
+"tr": "Al-Musawwir",
+"m": {
+"ar": "الذي صوّر المخلوقات وأعطى كلًّا صورته",
+"en": "The Fashioner who gives each creature its form",
+"ms": "Pembentuk rupa bagi setiap makhluk",
+"id": "Pembentuk rupa bagi setiap makhluk"
+}
+},
+{
+"n": 15,
+"ar": "الغفار",
+"tr": "Al-Ghaffar",
+"m": {
+"ar": "كثير المغفرة، يستر الذنوب ويتجاوز عنها",
+"en": "The Constant Forgiver of sins",
+"ms": "Yang Maha Pengampun, sentiasa mengampuni dosa",
+"id": "Yang Maha Pengampun, senantiasa mengampuni dosa"
+}
+},
+{
+"n": 16,
+"ar": "القهار",
+"tr": "Al-Qahhar",
+"m": {
+"ar": "الذي قهر كل شيء فلا يغلبه غالب",
+"en": "The Subduer, over whom none can prevail",
+"ms": "Yang Maha Menundukkan, tiada yang dapat mengalahkan-Nya",
+"id": "Yang Maha Menundukkan, tiada yang dapat mengalahkan-Nya"
+}
+},
+{
+"n": 17,
+"ar": "الوهاب",
+"tr": "Al-Wahhab",
+"m": {
+"ar": "كثير العطاء بلا عوض",
+"en": "The Bestower of gifts without being asked for return",
+"ms": "Pemberi kurnia yang berterusan tanpa mengharap balasan",
+"id": "Pemberi karunia yang terus-menerus tanpa mengharap balasan"
+}
+},
+{
+"n": 18,
+"ar": "الرزاق",
+"tr": "Ar-Razzaq",
+"m": {
+"ar": "المتكفل بأرزاق جميع الخلق",
+"en": "The Provider who sustains all creatures",
+"ms": "Pemberi rezeki kepada seluruh makhluk",
+"id": "Pemberi rezeki kepada seluruh makhluk"
+}
+},
+{
+"n": 19,
+"ar": "الفتاح",
+"tr": "Al-Fattah",
+"m": {
+"ar": "الذي يفتح أبواب الرحمة والرزق، والحاكم بين عباده",
+"en": "The Opener of doors of mercy and provision, the Judge",
+"ms": "Pembuka pintu rahmat dan rezeki, Hakim yang memutuskan",
+"id": "Pembuka pintu rahmat dan rezeki, Hakim yang memutuskan"
+}
+},
+{
+"n": 20,
+"ar": "العليم",
+"tr": "Al-'Alim",
+"m": {
+"ar": "الذي أحاط علمه بكل شيء",
+"en": "The All-Knowing, whose knowledge encompasses everything",
+"ms": "Yang Maha Mengetahui, ilmu-Nya meliputi segala sesuatu",
+"id": "Yang Maha Mengetahui, ilmu-Nya meliputi segala sesuatu"
+}
+},
+{
+"n": 21,
+"ar": "القابض",
+"tr": "Al-Qabid",
+"m": {
+"ar": "الذي يقبض الرزق والأرواح بحكمته",
+"en": "The Withholder, who restrains provision as He wills",
+"ms": "Penyempit rezeki dan jiwa menurut kehendak-Nya",
+"id": "Penyempit rezeki dan jiwa menurut kehendak-Nya"
+}
+},
+{
+"n": 22,
+"ar": "الباسط",
+"tr": "Al-Basit",
+"m": {
+"ar": "الذي يبسط الرزق ويوسّعه لمن يشاء",
+"en": "The Expander, who extends provision as He wills",
+"ms": "Pelapang rezeki dan jiwa menurut kehendak-Nya",
+"id": "Pelapang rezeki dan jiwa menurut kehendak-Nya"
+}
+},
+{
+"n": 23,
+"ar": "الخافض",
+"tr": "Al-Khafid",
+"m": {
+"ar": "الذي يخفض من يشاء بعدله",
+"en": "The Abaser, who lowers whom He wills",
+"ms": "Perendah yang menghinakan sesiapa yang Dia kehendaki",
+"id": "Perendah yang merendahkan siapa yang Dia kehendaki"
+}
+},
+{
+"n": 24,
+"ar": "الرافع",
+"tr": "Ar-Rafi'",
+"m": {
+"ar": "الذي يرفع من يشاء بفضله",
+"en": "The Exalter, who raises whom He wills",
+"ms": "Peninggi yang mengangkat sesiapa yang Dia kehendaki",
+"id": "Peninggi yang mengangkat siapa yang Dia kehendaki"
+}
+},
+{
+"n": 25,
+"ar": "المعز",
+"tr": "Al-Mu'izz",
+"m": {
+"ar": "الذي يهب العزة لمن يشاء",
+"en": "The Giver of honor and might",
+"ms": "Pemberi kemuliaan dan kekuatan",
+"id": "Pemberi kemuliaan dan kekuatan"
+}
+},
+{
+"n": 26,
+"ar": "المذل",
+"tr": "Al-Mudhill",
+"m": {
+"ar": "الذي يُنزل الذلة بمن يشاء من المتكبرين والظالمين",
+"en": "The Humbler of the arrogant and the unjust",
+"ms": "Penghina orang yang sombong dan zalim",
+"id": "Penghina orang yang sombong dan zalim"
+}
+},
+{
+"n": 27,
+"ar": "السميع",
+"tr": "As-Sami'",
+"m": {
+"ar": "الذي يسمع كل صوت وكل دعاء",
+"en": "The All-Hearing, who hears every sound and prayer",
+"ms": "Yang Maha Mendengar segala suara dan doa",
+"id": "Yang Maha Mendengar segala suara dan doa"
+}
+},
+{
+"n": 28,
+"ar": "البصير",
+"tr": "Al-Basir",
+"m": {
+"ar": "الذي يرى كل شيء",
+"en": "The All-Seeing, who sees everything",
+"ms": "Yang Maha Melihat segala sesuatu",
+"id": "Yang Maha Melihat segala sesuatu"
+}
+},
+{
+"n": 29,
+"ar": "الحكم",
+"tr": "Al-Hakam",
+"m": {
+"ar": "الفاصل بين الخلق بحكمه العدل",
+"en": "The Judge whose judgment is final",
+"ms": "Hakim yang keputusan-Nya mutlak",
+"id": "Hakim yang keputusan-Nya mutlak"
+}
+},
+{
+"n": 30,
+"ar": "العدل",
+"tr": "Al-'Adl",
+"m": {
+"ar": "الذي لا يظلم أحدًا، ويضع الأمور في مواضعها",
+"en": "The Utterly Just, who never wrongs anyone",
+"ms": "Yang Maha Adil, tidak menzalimi sesiapa pun",
+"id": "Yang Maha Adil, tidak menzalimi siapa pun"
+}
+},
+{
+"n": 31,
+"ar": "اللطيف",
+"tr": "Al-Latif",
+"m": {
+"ar": "الرفيق بعباده، العالم بدقائق الأمور",
+"en": "The Subtle and Most Kind, who knows the finest details",
+"ms": "Yang Maha Halus dan Lembut, mengetahui perkara yang paling halus",
+"id": "Yang Maha Halus dan Lembut, mengetahui hal yang paling halus"
+}
+},
+{
+"n": 32,
+"ar": "الخبير",
+"tr": "Al-Khabir",
+"m": {
+"ar": "العالم ببواطن الأشياء وخفاياها",
+"en": "The All-Aware of the inner nature of things",
+"ms": "Yang Maha Mengetahui hakikat dan rahsia segala sesuatu",
+"id": "Yang Maha Mengetahui hakikat dan rahasia segala sesuatu"
+}
+},
+{
+"n": 33,
+"ar": "الحليم",
+"tr": "Al-Halim",
+"m": {
+"ar": "الذي لا يعجل بالعقوبة على من عصاه",
+"en": "The Forbearing, who does not hasten to punish",
+"ms": "Yang Maha Penyantun, tidak tergesa-gesa menghukum",
+"id": "Yang Maha Penyantun, tidak tergesa-gesa menghukum"
+}
+},
+{
+"n": 34,
+"ar": "العظيم",
+"tr": "Al-'Azim",
+"m": {
+"ar": "الذي له العظمة في ذاته وصفاته",
+"en": "The Magnificent, great beyond measure",
+"ms": "Yang Maha Agung, kebesaran-Nya tiada tara",
+"id": "Yang Maha Agung, kebesaran-Nya tiada tara"
+}
+},
+{
+"n": 35,
+"ar": "الغفور",
+"tr": "Al-Ghafur",
+"m": {
+"ar": "كثير المغفرة، يستر الذنب ويمحوه",
+"en": "The Oft-Forgiving, who covers and pardons",
+"ms": "Yang Maha Pengampun, menutup dan memaafkan dosa",
+"id": "Yang Maha Pengampun, menutupi dan memaafkan dosa"
+}
+},
+{
+"n": 36,
+"ar": "الشكور",
+"tr": "Ash-Shakur",
+"m": {
+"ar": "الذي يجازي على القليل من العمل بالثواب الكثير",
+"en": "The Appreciative, who rewards much for little",
+"ms": "Yang Maha Mensyukuri, membalas amal sedikit dengan ganjaran besar",
+"id": "Yang Maha Mensyukuri, membalas amal sedikit dengan pahala besar"
+}
+},
+{
+"n": 37,
+"ar": "العلي",
+"tr": "Al-'Ali",
+"m": {
+"ar": "العالي بذاته وقدره وقهره فوق كل شيء",
+"en": "The Most High, above all in rank and in power",
+"ms": "Yang Maha Tinggi, di atas segala-galanya",
+"id": "Yang Maha Tinggi, di atas segala-galanya"
+}
+},
+{
+"n": 38,
+"ar": "الكبير",
+"tr": "Al-Kabir",
+"m": {
+"ar": "الذي لا أكبر منه، ذو الكبرياء",
+"en": "The Most Great, greater than everything",
+"ms": "Yang Maha Besar, lebih besar daripada segala sesuatu",
+"id": "Yang Maha Besar, lebih besar dari segala sesuatu"
+}
+},
+{
+"n": 39,
+"ar": "الحفيظ",
+"tr": "Al-Hafiz",
+"m": {
+"ar": "الذي يحفظ كل شيء من الضياع والفساد",
+"en": "The Preserver, who protects and keeps all things",
+"ms": "Pemelihara yang menjaga segala sesuatu",
+"id": "Pemelihara yang menjaga segala sesuatu"
+}
+},
+{
+"n": 40,
+"ar": "المقيت",
+"tr": "Al-Muqit",
+"m": {
+"ar": "الذي يعطي كل مخلوق قوته",
+"en": "The Sustainer, who gives every creature its nourishment",
+"ms": "Pemberi makanan dan kekuatan kepada setiap makhluk",
+"id": "Pemberi makanan dan kekuatan kepada setiap makhluk"
+}
+},
+{
+"n": 41,
+"ar": "الحسيب",
+"tr": "Al-Hasib",
+"m": {
+"ar": "الكافي لعباده، والمحاسب على الأعمال",
+"en": "The Reckoner, who suffices and takes account",
+"ms": "Pencukup dan Pengira segala amal",
+"id": "Pencukup dan Penghitung segala amal"
+}
+},
+{
+"n": 42,
+"ar": "الجليل",
+"tr": "Al-Jalil",
+"m": {
+"ar": "ذو الجلال وكمال الصفات",
+"en": "The Majestic, of perfect attributes of grandeur",
+"ms": "Yang Maha Mulia, memiliki sifat keagungan yang sempurna",
+"id": "Yang Maha Mulia, memiliki sifat keagungan yang sempurna"
+}
+},
+{
+"n": 43,
+"ar": "الكريم",
+"tr": "Al-Karim",
+"m": {
+"ar": "الواسع العطاء، الذي لا ينفد كرمه",
+"en": "The Most Generous, whose giving never ends",
+"ms": "Yang Maha Pemurah, pemberian-Nya tiada putus",
+"id": "Yang Maha Dermawan, pemberian-Nya tiada putus"
+}
+},
+{
+"n": 44,
+"ar": "الرقيب",
+"tr": "Ar-Raqib",
+"m": {
+"ar": "المطّلع على أعمال عباده في كل وقت",
+"en": "The Ever-Watchful over all that is done",
+"ms": "Pengawas yang sentiasa memerhati segala perbuatan",
+"id": "Pengawas yang senantiasa memantau segala perbuatan"
+}
+},
+{
+"n": 45,
+"ar": "المجيب",
+"tr": "Al-Mujib",
+"m": {
+"ar": "الذي يجيب دعاء من دعاه",
+"en": "The Responsive, who answers the one who calls upon Him",
+"ms": "Yang Maha Memperkenankan doa orang yang berdoa kepada-Nya",
+"id": "Yang Maha Mengabulkan doa orang yang berdoa kepada-Nya"
+}
+},
+{
+"n": 46,
+"ar": "الواسع",
+"tr": "Al-Wasi'",
+"m": {
+"ar": "الذي وسعت رحمته وعلمه وفضله كل شيء",
+"en": "The All-Encompassing in mercy, knowledge and provision",
+"ms": "Yang Maha Luas rahmat, ilmu dan kurnia-Nya",
+"id": "Yang Maha Luas rahmat, ilmu, dan karunia-Nya"
+}
+},
+{
+"n": 47,
+"ar": "الحكيم",
+"tr": "Al-Hakim",
+"m": {
+"ar": "الذي يضع كل شيء في موضعه بعلمه وحكمته",
+"en": "The All-Wise, who places everything where it belongs",
+"ms": "Yang Maha Bijaksana, meletakkan segala sesuatu pada tempatnya",
+"id": "Yang Maha Bijaksana, menempatkan segala sesuatu pada tempatnya"
+}
+},
+{
+"n": 48,
+"ar": "الودود",
+"tr": "Al-Wadud",
+"m": {
+"ar": "المحب لعباده الصالحين، والمحبوب لديهم",
+"en": "The Most Loving, who loves and is loved by His servants",
+"ms": "Yang Maha Pengasih, mencintai dan dicintai hamba-hamba-Nya",
+"id": "Yang Maha Mencintai, mencintai dan dicintai hamba-hamba-Nya"
+}
+},
+{
+"n": 49,
+"ar": "المجيد",
+"tr": "Al-Majid",
+"m": {
+"ar": "ذو المجد والكرم العظيم",
+"en": "The Glorious, of immense honor and generosity",
+"ms": "Yang Maha Mulia lagi Maha Pemurah",
+"id": "Yang Maha Mulia lagi Maha Pemurah"
+}
+},
+{
+"n": 50,
+"ar": "الباعث",
+"tr": "Al-Ba'ith",
+"m": {
+"ar": "الذي يبعث الموتى للحساب، ويبعث الرسل",
+"en": "The Resurrector, who raises the dead and sends the messengers",
+"ms": "Pembangkit yang menghidupkan semula orang mati dan mengutus para rasul",
+"id": "Pembangkit yang membangkitkan orang mati dan mengutus para rasul"
+}
+},
+{
+"n": 51,
+"ar": "الشهيد",
+"tr": "Ash-Shahid",
+"m": {
+"ar": "المطّلع على كل شيء، الشاهد على عباده",
+"en": "The Witness over all things",
+"ms": "Saksi atas segala sesuatu",
+"id": "Saksi atas segala sesuatu"
+}
+},
+{
+"n": 52,
+"ar": "الحق",
+"tr": "Al-Haqq",
+"m": {
+"ar": "الثابت الذي لا شك في وجوده ووعده",
+"en": "The Truth, whose existence and promise are certain",
+"ms": "Yang Maha Benar, wujud dan janji-Nya pasti",
+"id": "Yang Maha Benar, keberadaan dan janji-Nya pasti"
+}
+},
+{
+"n": 53,
+"ar": "الوكيل",
+"tr": "Al-Wakil",
+"m": {
+"ar": "الذي يُفوَّض إليه كل أمر ويتولى كفاية عباده",
+"en": "The Trustee on whom all affairs may be entrusted",
+"ms": "Pemegang amanah tempat bertawakal segala urusan",
+"id": "Pemegang amanah tempat berserah segala urusan"
+}
+},
+{
+"n": 54,
+"ar": "القوي",
+"tr": "Al-Qawi",
+"m": {
+"ar": "صاحب القوة الكاملة التي لا تضعف",
+"en": "The All-Strong, whose power never weakens",
+"ms": "Yang Maha Kuat, kekuatan-Nya tidak pernah lemah",
+"id": "Yang Maha Kuat, kekuatan-Nya tidak pernah lemah"
+}
+},
+{
+"n": 55,
+"ar": "المتين",
+"tr": "Al-Matin",
+"m": {
+"ar": "شديد القوة، الذي لا يلحقه ضعف",
+"en": "The Firm, of unshakable strength",
+"ms": "Yang Maha Teguh, kekuatan-Nya tidak tergugat",
+"id": "Yang Maha Teguh, kekuatan-Nya tidak tergoyahkan"
+}
+},
+{
+"n": 56,
+"ar": "الولي",
+"tr": "Al-Wali",
+"m": {
+"ar": "الذي يتولى عباده المؤمنين بالنصر والتأييد",
+"en": "The Protecting Friend of the believers",
+"ms": "Pelindung dan Penolong orang-orang beriman",
+"id": "Pelindung dan Penolong orang-orang beriman"
+}
+},
+{
+"n": 57,
+"ar": "الحميد",
+"tr": "Al-Hamid",
+"m": {
+"ar": "المحمود في ذاته وأسمائه وأفعاله",
+"en": "The Praiseworthy in His essence, names and acts",
+"ms": "Yang Maha Terpuji pada zat, nama dan perbuatan-Nya",
+"id": "Yang Maha Terpuji pada zat, nama, dan perbuatan-Nya"
+}
+},
+{
+"n": 58,
+"ar": "المحصي",
+"tr": "Al-Muhsi",
+"m": {
+"ar": "الذي أحاط علمه بعدد كل شيء",
+"en": "The Counter, who knows the number of everything",
+"ms": "Pengira yang mengetahui bilangan segala sesuatu",
+"id": "Penghitung yang mengetahui jumlah segala sesuatu"
+}
+},
+{
+"n": 59,
+"ar": "المبدئ",
+"tr": "Al-Mubdi'",
+"m": {
+"ar": "الذي ابتدأ الخلق من غير مثال",
+"en": "The Originator, who begins creation",
+"ms": "Pemula yang memulakan penciptaan",
+"id": "Pemula yang memulai penciptaan"
+}
+},
+{
+"n": 60,
+"ar": "المعيد",
+"tr": "Al-Mu'id",
+"m": {
+"ar": "الذي يعيد الخلق بعد فنائهم",
+"en": "The Restorer, who brings creation back",
+"ms": "Pengembali makhluk selepas kebinasaan",
+"id": "Pengembali makhluk setelah kebinasaan"
+}
+},
+{
+"n": 61,
+"ar": "المحيي",
+"tr": "Al-Muhyi",
+"m": {
+"ar": "الذي يهب الحياة لمن يشاء",
+"en": "The Giver of life",
+"ms": "Pemberi kehidupan",
+"id": "Pemberi kehidupan"
+}
+},
+{
+"n": 62,
+"ar": "المميت",
+"tr": "Al-Mumit",
+"m": {
+"ar": "الذي يقبض الأرواح عند آجالها",
+"en": "The Bringer of death",
+"ms": "Pemberi kematian",
+"id": "Pemberi kematian"
+}
+},
+{
+"n": 63,
+"ar": "الحي",
+"tr": "Al-Hayy",
+"m": {
+"ar": "الذي له الحياة الكاملة التي لا تزول",
+"en": "The Ever-Living, whose life has no beginning or end",
+"ms": "Yang Maha Hidup, kehidupan-Nya tiada permulaan dan penghujung",
+"id": "Yang Maha Hidup, kehidupan-Nya tiada awal dan akhir"
+}
+},
+{
+"n": 64,
+"ar": "القيوم",
+"tr": "Al-Qayyum",
+"m": {
+"ar": "القائم بنفسه، المقيم لغيره",
+"en": "The Self-Subsisting, who sustains all that exists",
+"ms": "Yang Maha Berdiri Sendiri dan mentadbir segala yang wujud",
+"id": "Yang Maha Berdiri Sendiri dan mengurus segala yang ada"
+}
+},
+{
+"n": 65,
+"ar": "الواجد",
+"tr": "Al-Wajid",
+"m": {
+"ar": "الذي لا يعوزه شيء يريده",
+"en": "The Finder, who lacks nothing He wills",
+"ms": "Yang tidak kekurangan apa yang Dia kehendaki",
+"id": "Yang tidak kekurangan apa yang Dia kehendaki"
+}
+},
+{
+"n": 66,
+"ar": "الماجد",
+"tr": "Al-Majid",
+"m": {
+"ar": "الذي له المجد الواسع والكرم",
+"en": "The Noble, of abundant glory and giving",
+"ms": "Yang Maha Mulia, luas kemuliaan dan pemberian-Nya",
+"id": "Yang Maha Mulia, luas kemuliaan dan pemberian-Nya"
+}
+},
+{
+"n": 67,
+"ar": "الواحد",
+"tr": "Al-Wahid",
+"m": {
+"ar": "المتفرد بالربوبية والألوهية والأسماء والصفات",
+"en": "The One, without partner in His essence, names or acts",
+"ms": "Yang Maha Esa pada zat, nama dan perbuatan-Nya",
+"id": "Yang Maha Esa pada zat, nama, dan perbuatan-Nya"
+}
+},
+{
+"n": 68,
+"ar": "الصمد",
+"tr": "As-Samad",
+"m": {
+"ar": "الذي يقصده الخلق في حوائجهم، وهو لا يحتاج إلى أحد",
+"en": "The Eternal Refuge, to whom all turn in need",
+"ms": "Tempat bergantung segala makhluk dalam setiap hajat",
+"id": "Tempat bergantung segala makhluk dalam setiap kebutuhan"
+}
+},
+{
+"n": 69,
+"ar": "القادر",
+"tr": "Al-Qadir",
+"m": {
+"ar": "الذي لا يعجزه شيء",
+"en": "The All-Capable, to whom nothing is impossible",
+"ms": "Yang Maha Berkuasa, tiada yang mustahil bagi-Nya",
+"id": "Yang Maha Kuasa, tiada yang mustahil bagi-Nya"
+}
+},
+{
+"n": 70,
+"ar": "المقتدر",
+"tr": "Al-Muqtadir",
+"m": {
+"ar": "الذي له القدرة التامة على كل شيء",
+"en": "The All-Powerful, whose power is perfect",
+"ms": "Yang Maha Menguasai, kekuasaan-Nya sempurna",
+"id": "Yang Maha Menguasai, kekuasaan-Nya sempurna"
+}
+},
+{
+"n": 71,
+"ar": "المقدم",
+"tr": "Al-Muqaddim",
+"m": {
+"ar": "الذي يقدّم من يشاء بحكمته",
+"en": "The Advancer, who brings forward whom He wills",
+"ms": "Pemaju yang mendahulukan sesiapa yang Dia kehendaki",
+"id": "Pemaju yang mendahulukan siapa yang Dia kehendaki"
+}
+},
+{
+"n": 72,
+"ar": "المؤخر",
+"tr": "Al-Mu'akhkhir",
+"m": {
+"ar": "الذي يؤخّر من يشاء بحكمته",
+"en": "The Delayer, who puts back whom He wills",
+"ms": "Penangguh yang mengakhirkan sesiapa yang Dia kehendaki",
+"id": "Penunda yang mengakhirkan siapa yang Dia kehendaki"
+}
+},
+{
+"n": 73,
+"ar": "الأول",
+"tr": "Al-Awwal",
+"m": {
+"ar": "الذي ليس قبله شيء",
+"en": "The First, before whom there was nothing",
+"ms": "Yang Maha Awal, tiada sesuatu sebelum-Nya",
+"id": "Yang Maha Awal, tiada sesuatu sebelum-Nya"
+}
+},
+{
+"n": 74,
+"ar": "الآخر",
+"tr": "Al-Akhir",
+"m": {
+"ar": "الذي ليس بعده شيء",
+"en": "The Last, after whom there is nothing",
+"ms": "Yang Maha Akhir, tiada sesuatu selepas-Nya",
+"id": "Yang Maha Akhir, tiada sesuatu setelah-Nya"
+}
+},
+{
+"n": 75,
+"ar": "الظاهر",
+"tr": "Az-Zahir",
+"m": {
+"ar": "الذي ليس فوقه شيء",
+"en": "The Manifest, above all things",
+"ms": "Yang Maha Zahir, di atas segala sesuatu",
+"id": "Yang Maha Zahir, di atas segala sesuatu"
+}
+},
+{
+"n": 76,
+"ar": "الباطن",
+"tr": "Al-Batin",
+"m": {
+"ar": "الذي ليس دونه شيء، القريب المطّلع على الخفايا",
+"en": "The Hidden, nearer than anything and aware of the inner",
+"ms": "Yang Maha Batin, lebih dekat daripada segala sesuatu dan mengetahui yang tersembunyi",
+"id": "Yang Maha Batin, lebih dekat dari segala sesuatu dan mengetahui yang tersembunyi"
+}
+},
+{
+"n": 77,
+"ar": "الوالي",
+"tr": "Al-Wali",
+"m": {
+"ar": "المتصرف في شؤون خلقه، المدبّر لأمورهم",
+"en": "The Governor, who manages the affairs of all creation",
+"ms": "Pentadbir yang mengurus urusan seluruh makhluk",
+"id": "Pengatur yang mengurus urusan seluruh makhluk"
+}
+},
+{
+"n": 78,
+"ar": "المتعالي",
+"tr": "Al-Muta'ali",
+"m": {
+"ar": "العالي فوق خلقه المنزّه عن صفاتهم",
+"en": "The Supremely Exalted, above all creation",
+"ms": "Yang Maha Tinggi lagi Maha Suci daripada sifat makhluk",
+"id": "Yang Maha Tinggi lagi Maha Suci dari sifat makhluk"
+}
+},
+{
+"n": 79,
+"ar": "البر",
+"tr": "Al-Barr",
+"m": {
+"ar": "المحسن إلى عباده، الواسع الإحسان",
+"en": "The Source of all goodness, kind to His servants",
+"ms": "Sumber segala kebaikan, berbuat baik kepada hamba-Nya",
+"id": "Sumber segala kebaikan, berbuat baik kepada hamba-Nya"
+}
+},
+{
+"n": 80,
+"ar": "التواب",
+"tr": "At-Tawwab",
+"m": {
+"ar": "الذي يقبل توبة عباده ويوفقهم إليها",
+"en": "The Acceptor of repentance, who turns to the repentant",
+"ms": "Penerima taubat yang sentiasa menerima kembalinya hamba",
+"id": "Penerima tobat yang senantiasa menerima kembalinya hamba"
+}
+},
+{
+"n": 81,
+"ar": "المنتقم",
+"tr": "Al-Muntaqim",
+"m": {
+"ar": "الذي ينتقم من الظالمين المصرّين على المعصية بعدله",
+"en": "The Avenger, who justly punishes the persistent wrongdoers",
+"ms": "Pemberi balasan setimpal kepada orang yang berterusan berbuat zalim",
+"id": "Pemberi balasan setimpal kepada orang yang terus berbuat zalim"
+}
+},
+{
+"n": 82,
+"ar": "العفو",
+"tr": "Al-'Afuww",
+"m": {
+"ar": "الذي يمحو الذنوب ويتجاوز عن العقوبة",
+"en": "The Pardoner, who erases sins and leaves no trace",
+"ms": "Pemaaf yang menghapuskan dosa tanpa bekas",
+"id": "Pemaaf yang menghapus dosa tanpa bekas"
+}
+},
+{
+"n": 83,
+"ar": "الرؤوف",
+"tr": "Ar-Ra'uf",
+"m": {
+"ar": "الذي يرحم عباده رحمة ولطفًا",
+"en": "The Most Compassionate and Gentle",
+"ms": "Yang Maha Belas Kasihan lagi Lembut",
+"id": "Yang Maha Santun lagi Lembut"
+}
+},
+{
+"n": 84,
+"ar": "مالك الملك",
+"tr": "Malik al-Mulk",
+"m": {
+"ar": "الذي له الملك كله يؤتيه من يشاء",
+"en": "Master of the Kingdom, who gives dominion to whom He wills",
+"ms": "Pemilik kerajaan yang memberi kekuasaan kepada sesiapa yang Dia kehendaki",
+"id": "Pemilik kerajaan yang memberi kekuasaan kepada siapa yang Dia kehendaki"
+}
+},
+{
+"n": 85,
+"ar": "ذو الجلال والإكرام",
+"tr": "Dhul-Jalali wal-Ikram",
+"m": {
+"ar": "صاحب العظمة والجلال، والمستحق للإكرام",
+"en": "The Lord of Majesty and Honor",
+"ms": "Pemilik keagungan dan kemuliaan",
+"id": "Pemilik keagungan dan kemuliaan"
+}
+},
+{
+"n": 86,
+"ar": "المقسط",
+"tr": "Al-Muqsit",
+"m": {
+"ar": "العادل في حكمه، الذي يعطي كل ذي حق حقه",
+"en": "The Equitable, who gives each their right",
+"ms": "Yang Maha Saksama, memberi setiap yang berhak akan haknya",
+"id": "Yang Maha Adil, memberi setiap yang berhak akan haknya"
+}
+},
+{
+"n": 87,
+"ar": "الجامع",
+"tr": "Al-Jami'",
+"m": {
+"ar": "الذي يجمع الخلق ليوم الحساب",
+"en": "The Gatherer of creation on the Day of Judgment",
+"ms": "Pengumpul seluruh makhluk pada hari kiamat",
+"id": "Pengumpul seluruh makhluk pada hari kiamat"
+}
+},
+{
+"n": 88,
+"ar": "الغني",
+"tr": "Al-Ghani",
+"m": {
+"ar": "الذي لا يحتاج إلى أحد وكل أحد يحتاج إليه",
+"en": "The Self-Sufficient, free of all need",
+"ms": "Yang Maha Kaya, tidak berhajat kepada sesiapa pun",
+"id": "Yang Maha Kaya, tidak membutuhkan siapa pun"
+}
+},
+{
+"n": 89,
+"ar": "المغني",
+"tr": "Al-Mughni",
+"m": {
+"ar": "الذي يغني من يشاء من عباده",
+"en": "The Enricher, who makes whom He wills self-sufficient",
+"ms": "Pemberi kekayaan kepada sesiapa yang Dia kehendaki",
+"id": "Pemberi kekayaan kepada siapa yang Dia kehendaki"
+}
+},
+{
+"n": 90,
+"ar": "المانع",
+"tr": "Al-Mani'",
+"m": {
+"ar": "الذي يمنع العطاء عمّن يشاء لحكمة",
+"en": "The Preventer, who withholds by His wisdom",
+"ms": "Penghalang yang menahan sesuatu dengan hikmah-Nya",
+"id": "Penghalang yang menahan sesuatu dengan hikmah-Nya"
+}
+},
+{
+"n": 91,
+"ar": "الضار",
+"tr": "Ad-Darr",
+"m": {
+"ar": "الذي يقدّر الضر على من يشاء لحكمة",
+"en": "The Creator of harm, by His wisdom and justice",
+"ms": "Pencipta mudarat dengan hikmah dan keadilan-Nya",
+"id": "Pencipta mudarat dengan hikmah dan keadilan-Nya"
+}
+},
+{
+"n": 92,
+"ar": "النافع",
+"tr": "An-Nafi'",
+"m": {
+"ar": "الذي يقدّر النفع لمن يشاء بفضله",
+"en": "The Creator of benefit and good",
+"ms": "Pencipta manfaat dan kebaikan",
+"id": "Pencipta manfaat dan kebaikan"
+}
+},
+{
+"n": 93,
+"ar": "النور",
+"tr": "An-Nur",
+"m": {
+"ar": "الذي نوّر السماوات والأرض، ومنوّر قلوب المؤمنين",
+"en": "The Light, who illuminates the heavens, the earth and the hearts",
+"ms": "Cahaya yang menerangi langit, bumi dan hati",
+"id": "Cahaya yang menerangi langit, bumi, dan hati"
+}
+},
+{
+"n": 94,
+"ar": "الهادي",
+"tr": "Al-Hadi",
+"m": {
+"ar": "الذي يدل خلقه على الحق ويوفقهم إليه",
+"en": "The Guide, who guides hearts to truth",
+"ms": "Pemberi petunjuk yang membimbing hati kepada kebenaran",
+"id": "Pemberi petunjuk yang membimbing hati kepada kebenaran"
+}
+},
+{
+"n": 95,
+"ar": "البديع",
+"tr": "Al-Badi'",
+"m": {
+"ar": "الذي خلق الخلق على غير مثال، فهو بديع السماوات والأرض",
+"en": "The Incomparable Originator of creation",
+"ms": "Pencipta yang tiada tolok bandingnya",
+"id": "Pencipta yang tiada tandingannya"
+}
+},
+{
+"n": 96,
+"ar": "الباقي",
+"tr": "Al-Baqi",
+"m": {
+"ar": "الذي لا يفنى ولا يزول",
+"en": "The Everlasting, who never perishes",
+"ms": "Yang Maha Kekal, tidak binasa",
+"id": "Yang Maha Kekal, tidak binasa"
+}
+},
+{
+"n": 97,
+"ar": "الوارث",
+"tr": "Al-Warith",
+"m": {
+"ar": "الذي يبقى بعد فناء الخلق ويرث الأرض ومن عليها",
+"en": "The Inheritor, to whom all returns after creation passes away",
+"ms": "Pewaris yang kepada-Nya kembali segala sesuatu",
+"id": "Pewaris yang kepada-Nya kembali segala sesuatu"
+}
+},
+{
+"n": 98,
+"ar": "الرشيد",
+"tr": "Ar-Rashid",
+"m": {
+"ar": "الذي يرشد الخلق إلى ما فيه صلاحهم، وتجري أقداره بحكمة",
+"en": "The Guide to the right path, whose decrees are all wise",
+"ms": "Pembimbing ke jalan yang lurus, segala takdir-Nya penuh hikmah",
+"id": "Pembimbing ke jalan yang lurus, segala takdir-Nya penuh hikmah"
+}
+},
+{
+"n": 99,
+"ar": "الصبور",
+"tr": "As-Sabur",
+"m": {
+"ar": "الذي لا يعجل بالعقوبة، ويتحمّل أذى خلقه",
+"en": "The Most Patient, who does not rush to punish",
+"ms": "Yang Maha Sabar, tidak tergesa-gesa menghukum",
+"id": "Yang Maha Sabar, tidak tergesa-gesa menghukum"
+}
+}
+]
+}
