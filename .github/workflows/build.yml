@@ -10,6 +10,12 @@ on:
 permissions:
   contents: write
 
+# يوم 14: commit جديد على نفس الـ PR بيلغي بناء اللي قبله (توفير دقائق).
+# على main ما بينلغي، عشان رابط debug-latest يتحدّث دايماً.
+concurrency:
+  group: build-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: Build debug APK

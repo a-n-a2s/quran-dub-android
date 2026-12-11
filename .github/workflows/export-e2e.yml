@@ -19,15 +19,13 @@ on:
       - "tool/e2e/**"
       - "pubspec.yaml"
       - ".github/workflows/export-e2e.yml"
-  push:
-    branches: [ "main" ]
-    paths:
-      - "lib/export/**"
-      - "lib/overlay/**"
-      - "android/**"
-      - "integration_test/**"
-      - ".github/workflows/export-e2e.yml"
   workflow_dispatch: {}
+
+# يوم 14: نفس التجربة على main بعد الدمج كانت تكرار لتجربة الـ PR وبتصرف دقائق،
+# فانشالت. وكل commit جديد على نفس الفرع بيلغي تجربة الـ commit اللي قبله.
+concurrency:
+  group: export-e2e-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 # لنشر صور المقارنة على فرع e2e-results (بتنشاف بالمتصفح أو git).
 permissions:
@@ -101,6 +99,16 @@ jobs:
           sudo mkswap /e2e_swap >/dev/null && sudo swapon /e2e_swap
           free -m
 
+      # يوم 14: بناء التطبيق (Gradle، أول مرة بينزّل NDK وCMake) قبل ما يشتغل
+      # المحاكي، ووقف خدمات Gradle وKotlin بعده؛ وهم شغّالين مع المحاكي كانوا
+      # بياخدوا الذاكرة فينطفي الجهاز. flutter test بعدها بيعيد بناء الجزء الصغير بس.
+      - name: بناء التطبيق قبل المحاكي
+        run: |
+          flutter build apk --debug
+          pkill -f GradleDaemon || true
+          pkill -f KotlinCompileDaemon || true
+          free -m
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -108,6 +116,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Export e2e (emulator API 34)
+        # يوم 14: مرة علّق إغلاق المحاكي بعد ما نجحت كل الحالات لحد ما خلص وقت
+        # الجهاز (75 دقيقة). السكربت صار يسكّر المحاكي بنفسه، وهاد حد احتياطي.
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -184,6 +195,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: export-e2e-${{ github.run_number }}-${{ matrix.shard }}
-          path: build/e2e_out
+          # يوم 14: بدون الفيديوهات (حصة التخزين صغيرة)، ويوم واحد بس.
+          path: |
+            build/e2e_out/**/*.png
+            build/e2e_out/*.jsonl
+            build/e2e_out/*.txt
+            build/e2e_out/*.log
           if-no-files-found: warn
-          retention-days: 3
+          retention-days: 1

@@ -76,4 +76,9 @@ adb pull /sdcard/Movies/AyahStudio "$OUT/gallery" >/dev/null 2>&1 || echo "ما 
 adb logcat -d -s AyahExport:* Transformer:* MediaCodec:* > "$OUT/logcat_export.txt" 2>/dev/null || true
 cat "$OUT/background_check.txt" 2>/dev/null || true
 grep -h "E2E_CASE" "$OUT/flutter_test.log" | sed 's/.*E2E_CASE //' > "$OUT/cases.jsonl" || true
+# يوم 14: إغلاق المحاكي من أداة GitHub علّق مرة 48 دقيقة بعد نجاح كل الحالات،
+# فبنسكّره هون بأنفسنا ومع حد زمني.
+timeout 20 adb emu kill >/dev/null 2>&1 || true
+sleep 5
+pkill -9 -f qemu-system 2>/dev/null || true
 exit $CODE
