@@ -463,7 +463,7 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
     // يوم 13: الأجزاء المحذوفة من مساري الصوت = صمت في الناتج، والمحفوظة بمستواها.
     if (c['audioKeep'] == true && plan.hasAudio) {
       final tmp = Directory('${outDir}/wavk_$name')..createSync(recursive: true);
-      final cache = <String, WavAudio>{};
+      final cache = <String, MonoAudio>{};
       Future<double> rmsK(String path, double from, double to) async {
         final a = cache[path] ??= WavAudio.decode(File(await NativeAudioDecoder.ensureWav(path, tmp)).readAsBytesSync());
         final i0 = (from * a.sampleRate).round().clamp(0, a.samples.length);
