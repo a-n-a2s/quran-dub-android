@@ -37,56 +37,30 @@ class _NamesFeatureCardState extends State<NamesFeatureCard> {
       builder: (context, snap) {
         final data = snap.data;
         final today = data?.ofDay(DateTime.now());
-        return GlassCard(
+        // يوم 14: مربّع جنب "دليل الصلاة والحج والعمرة" بدل شريط طويل.
+        return FeatureTile(
           key: const Key('home-names-card'),
           onTap: () {
             HapticFeedback.selectionClick();
             Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => NamesScreen(dataForTest: widget.dataForTest)));
           },
-          child: Row(
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: p.accent, width: 1.6),
-                  color: p.accent.withValues(alpha: 0.12),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 400),
-                    child: today == null
-                        ? Icon(Icons.auto_awesome_rounded, color: p.accentText, size: 30)
-                        : FitText(today.ar,
-                            key: Key('home-names-today-${today.n}'),
-                            alignment: Alignment.center,
-                            style: TextStyle(fontFamily: AyahFont.amiriQuran.family, fontSize: 28, color: p.accentText)),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.tr('names.title'),
-                        style: TextStyle(fontFamily: kUiFont, fontSize: 21, fontWeight: FontWeight.w700, color: p.text)),
-                    const SizedBox(height: 4),
-                    Text(
-                        today == null
-                            ? context.tr('names.cardSub')
-                            : '${context.tr('names.ofDay')}: ${context.appLang == AppLang.ar ? today.ar : today.tr}',
-                        style: TextStyle(fontFamily: kUiFont, fontSize: 13, height: 1.4, color: p.textMuted)),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: p.accentText, size: 28),
-            ],
+          emblem: Padding(
+            padding: const EdgeInsets.all(8),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              child: today == null
+                  ? Icon(Icons.auto_awesome_rounded, color: p.accentText, size: 30)
+                  : FitText(today.ar,
+                      key: Key('home-names-today-${today.n}'),
+                      alignment: Alignment.center,
+                      style: TextStyle(fontFamily: AyahFont.amiriQuran.family, fontSize: 28, color: p.accentText)),
+            ),
           ),
+          title: context.tr('names.title'),
+          subtitle: today == null
+              ? context.tr('names.cardSub')
+              : '${context.tr('names.ofDay')}: ${context.appLang == AppLang.ar ? today.ar : today.tr}',
         );
       },
     );

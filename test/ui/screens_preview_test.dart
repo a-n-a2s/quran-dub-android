@@ -682,6 +682,33 @@ void main() {
     await _shot(t, '14b_home_en_bottom');
   });
 
+  testWidgets('الرئيسية: أسماء الله الحسنى ودليل الصلاة مربّعان جنب بعض (يوم 14)', (t) async {
+    await phone(t);
+    final dir = await t.runAsync(() => Directory.systemTemp.createTemp('ui_prev_tiles'));
+    AppSettings.storeForTest = RecentProjectsStore(dir!);
+    AppSettings.profile.value = UserProfile.create(name: 'أنس', age: 27);
+    for (final lang in [AppLang.ar, AppLang.en]) {
+      AppSettings.lang.value = lang;
+      await t.pumpWidget(_app(HomeShell(key: ValueKey(lang))));
+      await _settle(t);
+      await t.scrollUntilVisible(find.byKey(const ValueKey('home-names-guide-row')), 400,
+          scrollable: find.byType(Scrollable).first);
+      await t.drag(find.byType(CustomScrollView).first, const Offset(0, -250));
+      await _settle(t);
+      final names = t.getRect(find.byKey(const Key('home-names-card')));
+      final guide = t.getRect(find.byKey(const Key('home-guide-card')));
+      // جنب بعض بنفس الصف، بنفس الحجم، وبينهم مسافة واضحة.
+      expect((names.top - guide.top).abs(), lessThan(1));
+      expect((names.width - guide.width).abs(), lessThan(1));
+      expect((names.height - guide.height).abs(), lessThan(1));
+      expect((names.center.dx - guide.center.dx).abs(), greaterThan(names.width + 10));
+      // العربي: الأسماء على اليمين (أول الصف)؛ الإنجليزي: على الشمال.
+      expect(names.center.dx > guide.center.dx, lang == AppLang.ar);
+      await _shot(t, '30_home_tiles_${lang.code}');
+    }
+    AppSettings.lang.value = null;
+  });
+
   testWidgets('الرئيسية: بطاقة الأذكار ← خياران ← أذكار الصباح بعدّاد، وبالعربي والملايو', (t) async {
     await phone(t);
     final dir = await t.runAsync(() => Directory.systemTemp.createTemp('ui_prev_adhkar'));

@@ -702,3 +702,72 @@ class StaggerReveal extends StatelessWidget {
     );
   }
 }
+
+/// بطاقة مربّعة لخيار بالرئيسية (يوم 14، طلب أنس): أسماء الله الحسنى ودليل الصلاة
+/// والحج والعمرة صارا مربّعين جنب بعض بدل شريطين طويلين. الشعار فوق بدائرة
+/// ذهبية، والعنوان بخط واضح بالنص، ووصف قصير تحته.
+class FeatureTile extends StatelessWidget {
+  final Widget emblem;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  const FeatureTile({
+    super.key,
+    required this.emblem,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return GlassCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+      child: AspectRatio(
+        aspectRatio: 0.86,
+        child: Column(
+          children: [
+            Container(
+              width: 74,
+              height: 74,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: p.accent, width: 1.6),
+                gradient: RadialGradient(colors: [
+                  p.accent.withValues(alpha: 0.22),
+                  p.accent.withValues(alpha: 0.06),
+                ]),
+                boxShadow: [BoxShadow(color: p.accent.withValues(alpha: 0.18), blurRadius: 16)],
+              ),
+              child: emblem,
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(title,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: TextStyle(
+                          fontFamily: kUiFont, fontSize: 17, height: 1.3, fontWeight: FontWeight.w700, color: p.text)),
+                  const SizedBox(height: 6),
+                  Flexible(
+                    child: Text(subtitle,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: kUiFont, fontSize: 12, height: 1.4, color: p.textMuted)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -28,40 +28,16 @@ class GuideFeatureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
-    return GlassCard(
+    // يوم 14: مربّع جنب "أسماء الله الحسنى" بدل شريط طويل.
+    return FeatureTile(
       key: const Key('home-guide-card'),
       onTap: () {
         HapticFeedback.selectionClick();
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => GuideScreen(dataForTest: dataForTest)));
       },
-      child: Row(
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: p.accent, width: 1.6),
-              color: p.accent.withValues(alpha: 0.12),
-            ),
-            child: Icon(Icons.mosque_rounded, color: p.accentText, size: 34),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.tr('guide.title'),
-                    style: TextStyle(fontFamily: kUiFont, fontSize: 20, height: 1.3, fontWeight: FontWeight.w700, color: p.text)),
-                const SizedBox(height: 4),
-                Text(context.tr('guide.cardSub'),
-                    style: TextStyle(fontFamily: kUiFont, fontSize: 13, height: 1.4, color: p.textMuted)),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: p.accentText, size: 28),
-        ],
-      ),
+      emblem: Icon(Icons.mosque_rounded, color: p.accentText, size: 34),
+      title: context.tr('guide.title'),
+      subtitle: context.tr('guide.cardSub'),
     );
   }
 }

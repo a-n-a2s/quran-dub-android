@@ -685,23 +685,25 @@ class HomePage extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
           sliver: SliverToBoxAdapter(child: StatsFeatureCard()),
         ),
-        // ── أسماء الله الحسنى (طلب أنس 2026-12-02) ──
+        // ── أسماء الله الحسنى + دليل الصلاة والحج والعمرة (يوم 14، طلب أنس): مربّعان
+        // جنب بعض تحت الإحصائيات بدل شريطين طويلين ──
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
-          sliver: SliverToBoxAdapter(child: NamesFeatureCard()),
+          sliver: SliverToBoxAdapter(
+            child: Row(
+              key: ValueKey('home-names-guide-row'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: NamesFeatureCard()),
+                SizedBox(width: 14),
+                Expanded(child: GuideFeatureCard()),
+              ],
+            ),
+          ),
         ),
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(28, 30, 28, 4),
           sliver: SliverToBoxAdapter(child: OrnamentDivider(key: ValueKey('home-divider-4'))),
-        ),
-        // ── دليل الصلاة والحج والعمرة (طلب أنس 2026-12-02) ──
-        const SliverPadding(
-          padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
-          sliver: SliverToBoxAdapter(child: GuideFeatureCard()),
-        ),
-        const SliverPadding(
-          padding: EdgeInsets.fromLTRB(28, 30, 28, 4),
-          sliver: SliverToBoxAdapter(child: OrnamentDivider(key: ValueKey('home-divider-5'))),
         ),
         // ── المسبحة الإلكترونية (طلب أنس 2026-12-02) ──
         const SliverPadding(
