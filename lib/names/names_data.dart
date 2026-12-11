@@ -9,7 +9,10 @@ class NameEntry {
   final String ar;
   final String tr;
   final Map<String, String> _meaning;
-  const NameEntry(this.n, this.ar, this.tr, this._meaning);
+
+  /// الاسم مشكولًا كاملًا (يوم 14) للعرض الكبير؛ وإلا [ar].
+  final String voc;
+  const NameEntry(this.n, this.ar, this.tr, this._meaning, {String? voc}) : voc = voc ?? ar;
 
   /// معنى الاسم بلغة [lang] (ar/en/ms/id)، وإلا الإنجليزية ثم العربية.
   String meaning(String lang) => _meaning[lang] ?? _meaning['en'] ?? _meaning['ar'] ?? '';
@@ -30,6 +33,7 @@ class NamesData {
           e['ar'] as String,
           e['tr'] as String,
           {for (final m in (e['m'] as Map).entries) m.key as String: m.value as String},
+          voc: e['v'] as String?,
         ),
     ]);
   }

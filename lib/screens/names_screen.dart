@@ -1,5 +1,7 @@
 // أسماء الله الحسنى (طلب أنس 2026-12-02): بطاقة بالرئيسية (اسم اليوم)، وصفحة شبكة
 // الأسماء مع بحث، وصفحة اسم بتقليب أفقي ومعنى بلغة الواجهة، ونسخ ومشاركة.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +11,7 @@ import '../overlay/ayah_font.dart';
 import '../platform/text_share.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
+import '../ui/name_medallion.dart';
 import '../usage/usage_tracker.dart';
 
 String namesShareText(NameEntry e, AppLang lang) => lang == AppLang.ar
@@ -51,10 +54,13 @@ class _NamesFeatureCardState extends State<NamesFeatureCard> {
               duration: const Duration(milliseconds: 400),
               child: today == null
                   ? Icon(Icons.auto_awesome_rounded, color: p.accentText, size: 30)
-                  : FitText(today.ar,
-                      key: Key('home-names-today-${today.n}'),
-                      alignment: Alignment.center,
-                      style: TextStyle(fontFamily: AyahFont.amiriQuran.family, fontSize: 28, color: p.accentText)),
+                  : NameGradient(
+                      colors: nameHue(today.n, p.dark),
+                      child: FitText(nameDisplay(today),
+                          key: Key('home-names-today-${today.n}'),
+                          alignment: Alignment.center,
+                          style: TextStyle(fontFamily: AyahFont.kfgqpcHafs.family, fontSize: 30, height: 1.6, color: Colors.white)),
+                    ),
             ),
           ),
           title: context.tr('names.title'),
@@ -180,8 +186,12 @@ class _NamesScreenState extends State<NamesScreen> with WidgetsBindingObserver, 
                               ]),
                             ),
                             const SizedBox(width: 12),
-                            Text(today.ar,
-                                style: TextStyle(fontFamily: AyahFont.amiriQuran.family, fontSize: 30, color: p.accentText)),
+                            NameGradient(
+                              colors: nameHue(today.n, p.dark),
+                              child: Text(nameDisplay(today),
+                                  style: TextStyle(
+                                      fontFamily: AyahFont.kfgqpcHafs.family, fontSize: 34, height: 1.5, color: Colors.white)),
+                            ),
                           ]),
                         ),
                       ),
@@ -220,6 +230,9 @@ class _NamesScreenState extends State<NamesScreen> with WidgetsBindingObserver, 
   }
 }
 
+/// نص الاسم بخط مصحف المدينة مشكولًا (يوم 14، طلب أنس: أكبر وبالحركات).
+String nameDisplay(NameEntry e) => AyahFont.kfgqpcHafs.prepare(e.voc);
+
 class _NameTile extends StatelessWidget {
   final NameEntry entry;
   final VoidCallback onTap;
@@ -228,6 +241,7 @@ class _NameTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
+    final hue = nameHue(entry.n, p.dark);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 260 + (entry.n % 9) * 40),
@@ -239,23 +253,44 @@ class _NameTile extends StatelessWidget {
       child: GlassCard(
         key: Key('names-tile-${entry.n}'),
         radius: 18,
-        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+        padding: EdgeInsets.zero,
+        borderColor: hue[1].withValues(alpha: 0.45),
         onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Stack(
           children: [
-            Text(AppStrings.of(context).digits('${entry.n}'),
-                style: TextStyle(fontFamily: kUiFont, fontSize: 11, color: p.textMuted)),
-            Expanded(
-              child: Center(
-                child: FitText(entry.ar,
-                    alignment: Alignment.center,
-                    style: TextStyle(fontFamily: AyahFont.amiriQuran.family, fontSize: 26, color: p.accentText)),
+            PositionedDirectional(
+              top: 6,
+              start: 8,
+              child: Text(AppStrings.of(context).digits('${entry.n}'),
+                  style: TextStyle(fontFamily: kUiFont, fontSize: 10.5, color: p.textMuted)),
+            ),
+            // الاسم بنص المربّع تمامًا (كان نازل لتحت بسبب الرقم فوقه).
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 14, 8, 18),
+                child: Center(
+                  child: Hero(
+                    tag: 'name-${entry.n}',
+                    child: NameGradient(
+                      colors: hue,
+                      child: FitText(nameDisplay(entry),
+                          key: Key('names-tile-text-${entry.n}'),
+                          alignment: Alignment.center,
+                          style: TextStyle(
+                              fontFamily: AyahFont.kfgqpcHafs.family, fontSize: 34, height: 1.6, color: Colors.white)),
+                    ),
+                  ),
+                ),
               ),
             ),
-            FitText(entry.tr,
-                alignment: Alignment.center,
-                style: TextStyle(fontFamily: kUiFont, fontSize: 11.5, color: p.textMuted)),
+            Positioned(
+              left: 4,
+              right: 4,
+              bottom: 5,
+              child: FitText(entry.tr,
+                  alignment: Alignment.center,
+                  style: TextStyle(fontFamily: kUiFont, fontSize: 10.5, color: p.textMuted)),
+            ),
           ],
         ),
       ),
@@ -270,19 +305,38 @@ class NameDetailScreen extends StatefulWidget {
   final int initial;
   const NameDetailScreen({super.key, required this.names, required this.initial});
 
+  /// الحركة الهادئة المستمرة (دوران الزخرفة ولمعة الاسم). الاختبارات اللي
+  /// بتستنى سكون الشاشة (pumpAndSettle) بتطفيها.
+  @visibleForTesting
+  static bool ambientMotion = true;
+
   @override
   State<NameDetailScreen> createState() => _NameDetailScreenState();
 }
 
-class _NameDetailScreenState extends State<NameDetailScreen> with WidgetsBindingObserver, UsageTracking<NameDetailScreen> {
+class _NameDetailScreenState extends State<NameDetailScreen>
+    with WidgetsBindingObserver, UsageTracking<NameDetailScreen>, SingleTickerProviderStateMixin {
   @override
   String get usageFeature => 'names';
+
+  static const double _medallion = 250;
+  static const double _topGap = 18;
 
   late final PageController _pc = PageController(initialPage: widget.initial);
   late int _page = widget.initial;
 
+  /// دوران بطيء (24 ثانية للدورة) يحرّك الزخرفة ولمعة الاسم.
+  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 24));
+
+  @override
+  void initState() {
+    super.initState();
+    if (NameDetailScreen.ambientMotion) _spin.repeat();
+  }
+
   @override
   void dispose() {
+    _spin.dispose();
     _pc.dispose();
     super.dispose();
   }
@@ -336,49 +390,37 @@ class _NameDetailScreenState extends State<NameDetailScreen> with WidgetsBinding
                 onPageChanged: (i) => setState(() => _page = i),
                 itemBuilder: (_, i) {
                   final n = widget.names[i];
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(28, 24, 28, 90),
-                    child: Center(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 230,
-                              height: 230,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: p.accent, width: 2),
-                                gradient: RadialGradient(colors: [p.accent.withValues(alpha: 0.22), Colors.transparent]),
-                              ),
-                              padding: const EdgeInsets.all(22),
-                              child: FitText(n.ar,
-                                  key: Key('names-big-${n.n}'),
-                                  alignment: Alignment.center,
-                                  style: TextStyle(fontFamily: AyahFont.amiriQuran.family, fontSize: 64, color: p.accentText)),
-                            ),
-                            const SizedBox(height: 20),
-                            Text(n.tr,
-                                style: TextStyle(fontFamily: kUiFont, fontSize: 22, fontWeight: FontWeight.w700, color: p.text)),
-                            const SizedBox(height: 14),
-                            GlassCard(
-                              child: Text(lang == AppLang.ar ? n.meaningAr : n.meaning(lang.code),
-                                  key: Key('names-meaning-${n.n}'),
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(fontFamily: kUiFont, fontSize: 17, height: 1.6, color: p.text)),
-                            ),
-                          ],
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, _topGap, 24, 40),
+                    child: Column(
+                      children: [
+                        _NameMedallion(
+                          key: ValueKey('names-medallion-${n.n}'),
+                          entry: n,
+                          size: _medallion,
+                          spin: _spin,
                         ),
-                      ),
+                        const SizedBox(height: 18),
+                        Text(n.tr,
+                            style: TextStyle(fontFamily: kUiFont, fontSize: 22, fontWeight: FontWeight.w700, color: p.text)),
+                        const SizedBox(height: 14),
+                        GlassCard(
+                          child: Text(lang == AppLang.ar ? n.meaningAr : n.meaning(lang.code),
+                              key: Key('names-meaning-${n.n}'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontFamily: kUiFont, fontSize: 17, height: 1.6, color: p.text)),
+                        ),
+                      ],
                     ),
                   );
                 },
               ),
+              // الأسهم بمستوى نص الزخرفة على الجانبين (يوم 14، طلب أنس: كانت نازلة لتحت).
               Positioned(
-                left: 24,
-                right: 24,
-                bottom: 20,
+                key: const Key('names-arrows'),
+                left: 6,
+                right: 6,
+                top: _topGap + _medallion / 2 - 24,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -399,6 +441,84 @@ class _NameDetailScreenState extends State<NameDetailScreen> with WidgetsBinding
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// الاسم المفتوح بزخرفة متحركة (يوم 14، بدل الدائرة البسيطة): الزخرفة تنفتح
+/// والاسم يكبر بلطف أول ما يظهر، وكل كبسة عليه تعيد الحركة مع نبضة.
+class _NameMedallion extends StatefulWidget {
+  final NameEntry entry;
+  final double size;
+  final Animation<double> spin;
+  const _NameMedallion({super.key, required this.entry, required this.size, required this.spin});
+
+  @override
+  State<_NameMedallion> createState() => _NameMedallionState();
+}
+
+class _NameMedallionState extends State<_NameMedallion> with SingleTickerProviderStateMixin {
+  late final AnimationController _open =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..forward();
+
+  @override
+  void dispose() {
+    _open.dispose();
+    super.dispose();
+  }
+
+  void _replay() {
+    HapticFeedback.lightImpact();
+    _open.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    final hue = nameHue(widget.entry.n, p.dark);
+    final n = widget.entry;
+    return GestureDetector(
+      key: Key('names-medallion-tap-${n.n}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _replay,
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_open, widget.spin]),
+          builder: (_, __) {
+            final o = _open.value;
+            final pop = Curves.easeOutBack.transform(((o - 0.15) / 0.85).clamp(0.0, 1.0));
+            // نبضة "تنفّس" خفيفة بعد الانفتاح.
+            final breath = 1 + 0.025 * math.sin(widget.spin.value * 2 * math.pi * 3);
+            return CustomPaint(
+              painter: NameMedallionPainter(open: o, spin: widget.spin.value, colors: hue, dark: p.dark),
+              child: Center(
+                child: Opacity(
+                  opacity: pop.clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scale: (0.7 + 0.3 * pop) * breath,
+                    child: Padding(
+                      padding: EdgeInsets.all(widget.size * 0.19),
+                      child: Hero(
+                        tag: 'name-${n.n}',
+                        child: NameGradient(
+                          colors: hue,
+                          shift: widget.spin.value * 4 % 1,
+                          child: FitText(nameDisplay(n),
+                              key: Key('names-big-${n.n}'),
+                              alignment: Alignment.center,
+                              style: TextStyle(
+                                  fontFamily: AyahFont.kfgqpcHafs.family, fontSize: 72, height: 1.7, color: Colors.white)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

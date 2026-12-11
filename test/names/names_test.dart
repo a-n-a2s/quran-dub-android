@@ -29,8 +29,15 @@ Widget _app(AppLang lang, Widget home) {
 void main() {
   final data = NamesData.parse(File('assets/names/names.json').readAsStringSync());
 
-  setUp(() => UsageTracker.instance.enabled = false);
-  tearDown(() => UsageTracker.instance.enabled = true);
+  setUp(() {
+    UsageTracker.instance.enabled = false;
+    // الحركة المستمرة (دوران الزخرفة) ما بتخلي الشاشة تسكن، فنطفيها هون.
+    NameDetailScreen.ambientMotion = false;
+  });
+  tearDown(() {
+    UsageTracker.instance.enabled = true;
+    NameDetailScreen.ambientMotion = true;
+  });
 
   group('البيانات', () {
     test('٩٩ اسمًا مرقّمة وفريدة وبمعانٍ بأربع لغات', () {
@@ -40,6 +47,9 @@ void main() {
         expect(e.n, i + 1);
         expect(e.ar.trim(), isNotEmpty);
         expect(e.tr.trim(), isNotEmpty);
+        // يوم 14: الاسم مشكول، وبدون التشكيل هو نفسه الاسم العادي.
+        expect(e.voc, isNot(e.ar), reason: '${e.n}');
+        expect(e.voc.replaceAll(RegExp('[\u064B-\u0652\u0670]'), ''), e.ar, reason: '${e.n}');
         for (final l in ['ar', 'en', 'ms', 'id']) {
           expect(e.meaning(l).trim().length, greaterThan(5), reason: '${e.n} $l');
         }
@@ -112,6 +122,40 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('1 of 99'), findsOneWidget);
       expect(t.widget<IconButton>(find.byKey(const Key('names-prev'))).onPressed, isNull);
+    });
+
+    testWidgets('يوم 14: الاسم بالنص وكبير، الأسهم بمستوى الزخرفة، والكبسة تعيد الحركة', (t) async {
+      await phone(t);
+      await t.pumpWidget(_app(AppLang.ar, NameDetailScreen(names: data.names, initial: 1)));
+      // أول الحركة: الزخرفة لسا عم تنفتح والاسم صغير.
+      await t.pump(const Duration(milliseconds: 120));
+      final medallion = find.byKey(const Key('names-medallion-tap-2'));
+      final big = find.byKey(const Key('names-big-2'));
+      double scale() => t
+          .widget<Transform>(find.descendant(of: medallion, matching: find.byType(Transform)).first)
+          .transform
+          .storage[0];
+      expect(scale(), lessThan(0.9));
+      await t.pumpAndSettle();
+      final m = t.getRect(medallion);
+      final name = t.getRect(big);
+      // الاسم بنص الزخرفة (مش نازل لتحت).
+      expect((name.center.dy - m.center.dy).abs(), lessThan(4));
+      expect((name.center.dx - m.center.dx).abs(), lessThan(4));
+      expect(name.width, greaterThan(120));
+      expect(scale(), closeTo(1, 0.001));
+      // الأسهم على الجانبين بمستوى نص الزخرفة.
+      for (final k in ['names-prev', 'names-next']) {
+        final r = t.getRect(find.byKey(Key(k)));
+        expect((r.center.dy - m.center.dy).abs(), lessThan(4), reason: k);
+        expect(r.overlaps(m), isFalse, reason: k);
+      }
+      // كبسة على الاسم تعيد حركة الانفتاح.
+      await t.tap(medallion);
+      await t.pump(const Duration(milliseconds: 60));
+      expect(scale(), lessThan(0.95));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
     });
 
     testWidgets('البحث يصفّي ويعرض لا نتائج', (t) async {

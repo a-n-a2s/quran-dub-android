@@ -41,6 +41,8 @@ import 'package:quran_dub/screens/onboarding_screen.dart';
 import 'package:quran_dub/screens/widgets/editor_timeline.dart';
 import 'package:quran_dub/ui/age_ruler.dart';
 import 'package:quran_dub/ui/app_settings.dart';
+import 'package:quran_dub/names/names_data.dart';
+import 'package:quran_dub/screens/names_screen.dart';
 import 'package:quran_dub/ui/app_theme.dart';
 import 'package:quran_dub/ui/theme_reveal.dart';
 import 'package:quran_dub/ui/ayah_widgets.dart';
@@ -707,6 +709,27 @@ void main() {
       await _shot(t, '30_home_tiles_${lang.code}');
     }
     AppSettings.lang.value = null;
+  });
+
+  testWidgets('أسماء الله الحسنى: الشبكة وفتح اسم بالزخرفة المتحركة (يوم 14)', (t) async {
+    await phone(t);
+    final data = NamesData.parse(File('assets/names/names.json').readAsStringSync());
+    for (final dark in [true, false]) {
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(_app(NamesScreen(key: ValueKey(dark), dataForTest: data), dark: dark));
+      await _settle(t);
+      await _shot(t, '31_names_grid_${dark ? 'dark' : 'light'}');
+      await t.tap(find.byKey(const Key('names-tile-2')));
+      for (var i = 0; i < 14; i++) {
+        await t.pump(const Duration(milliseconds: 30));
+      }
+      await _shot(t, '31b_names_opening_${dark ? 'dark' : 'light'}');
+      for (var i = 0; i < 60; i++) {
+        await t.pump(const Duration(milliseconds: 30));
+      }
+      await _shot(t, '31c_names_open_${dark ? 'dark' : 'light'}');
+      expect(t.takeException(), isNull);
+    }
   });
 
   testWidgets('الرئيسية: بطاقة الأذكار ← خياران ← أذكار الصباح بعدّاد، وبالعربي والملايو', (t) async {
