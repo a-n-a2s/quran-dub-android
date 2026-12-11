@@ -2,7 +2,6 @@
 // منبثقة بخيارين (الصباح / المساء)، وكل خيار يفتح قائمة الأذكار بعدّاد لكل
 // ذكر وترجمته بلغة الواجهة. كل النصوص من جدول اللغات.
 import '../usage/usage_tracker.dart';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +11,7 @@ import '../l10n/strings.dart';
 import '../overlay/ayah_font.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
+import '../ui/pinned_counter.dart';
 
 /// بطاقة "أذكار الصباح والمساء" بالرئيسية.
 class AdhkarFeatureCard extends StatelessWidget {
@@ -380,107 +380,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> with WidgetsBindingObserver
                     ),
                 ],
                 ),
-                Positioned(
-                  top: 6,
-                  left: 16,
-                  right: 16,
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: _pinned,
-                    builder: (context, pinned, _) => IgnorePointer(
-                      ignoring: !pinned,
-                      child: AnimatedSlide(
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutBack,
-                        offset: pinned ? Offset.zero : const Offset(0, -1.6),
-                        child: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 200),
-                          opacity: pinned ? 1 : 0,
-                          child: _PinnedCounter(
-                            done: done,
-                            total: items.length,
-                            taps: _taps,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                PinnedProgressOverlay(pinned: _pinned, done: done, total: items.length, taps: _taps),
               ]);
             },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// عدّاد ثابت شفاف بلون مختلف يظهر عند النزول، ويَنبض مع كل ضغطة.
-class _PinnedCounter extends StatelessWidget {
-  final int done;
-  final int total;
-  final int taps;
-  const _PinnedCounter({required this.done, required this.total, required this.taps});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AyahPalette.of(context);
-    const tint = Color(0xFF2BB5A0); // فيروزي شفاف يتميّز عن ذهبي البطاقة
-    final r = BorderRadius.circular(22);
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(taps),
-      tween: Tween(begin: 1, end: 0),
-      duration: const Duration(milliseconds: 420),
-      curve: Curves.easeOutCubic,
-      builder: (context, t, child) => Transform.scale(
-        scale: 1 + 0.06 * t,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: r,
-            boxShadow: [
-              BoxShadow(
-                  color: tint.withValues(alpha: 0.18 + 0.4 * t),
-                  blurRadius: 14 + 16 * t,
-                  spreadRadius: 2 * t),
-            ],
-          ),
-          child: child,
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: r,
-              color: tint.withValues(alpha: p.dark ? 0.22 : 0.20),
-              border: Border.all(color: tint.withValues(alpha: 0.55)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.tr('adhkar.progress', {'done': done, 'total': total}),
-                    style: TextStyle(
-                        fontFamily: kUiFont, fontWeight: FontWeight.w700, color: p.text)),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: total == 0 ? 0 : done / total),
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, v, _) => LinearProgressIndicator(
-                      value: v,
-                      minHeight: 6,
-                      color: tint,
-                      backgroundColor: p.cardBorder.withValues(alpha: 0.3),
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

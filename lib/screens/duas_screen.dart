@@ -12,6 +12,7 @@ import '../overlay/ayah_font.dart';
 import '../platform/text_share.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
+import '../ui/pinned_counter.dart';
 
 /// أيقونة الخانة من اسمها بملف البيانات.
 IconData duaCategoryIcon(String name) => switch (name) {
@@ -341,6 +342,10 @@ class _DuaCategoryScreenState extends State<DuaCategoryScreen>
   late final Set<String> _open;
   int _taps = 0;
 
+  /// يوم 14 (طلب أنس): عدّاد ثابت يلحقك لما تنزل، مثل أذكار الصباح والمساء.
+  final ScrollController _scroll = ScrollController();
+  final ValueNotifier<bool> _pinned = ValueNotifier(false);
+
   static const String _quranKey = 'quran';
 
   List<String> get _sectionKeys => [
@@ -354,11 +359,22 @@ class _DuaCategoryScreenState extends State<DuaCategoryScreen>
     final keys = _sectionKeys;
     // خانة بفصل واحد: مفتوح. غير ذلك: الفصل الأول مفتوح والبقية مطوية.
     _open = {if (keys.isNotEmpty) keys.first};
+    _scroll.addListener(() {
+      final far = _scroll.hasClients && _scroll.offset > 120;
+      if (far != _pinned.value) _pinned.value = far;
+    });
     if (widget.category.quranItems.isNotEmpty && !SurahNames.instance.isLoaded) {
       SurahNames.instance.ensureLoaded().then((_) {
         if (mounted) setState(() {});
       }).catchError((_) {});
     }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _pinned.dispose();
+    super.dispose();
   }
 
   List<DuaItem> get _all => [
@@ -419,7 +435,9 @@ class _DuaCategoryScreenState extends State<DuaCategoryScreen>
       ),
       body: AyahBackground(
         child: SafeArea(
-          child: ListView(
+          child: Stack(children: [
+          ListView(
+            controller: _scroll,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
@@ -485,6 +503,9 @@ class _DuaCategoryScreenState extends State<DuaCategoryScreen>
                 ),
             ],
           ),
+          // يوم 14: العدّاد الثابت (نفس أذكار الصباح والمساء).
+          PinnedProgressOverlay(pinned: _pinned, done: done, total: all.length, taps: _taps),
+          ]),
         ),
       ),
     );

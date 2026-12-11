@@ -43,6 +43,8 @@ import 'package:quran_dub/ui/age_ruler.dart';
 import 'package:quran_dub/ui/app_settings.dart';
 import 'package:quran_dub/names/names_data.dart';
 import 'package:quran_dub/screens/names_screen.dart';
+import 'package:quran_dub/duas/duas_data.dart';
+import 'package:quran_dub/screens/duas_screen.dart';
 import 'package:quran_dub/ui/app_theme.dart';
 import 'package:quran_dub/ui/theme_reveal.dart';
 import 'package:quran_dub/ui/ayah_widgets.dart';
@@ -730,6 +732,18 @@ void main() {
       await _shot(t, '31c_names_open_${dark ? 'dark' : 'light'}');
       expect(t.takeException(), isNull);
     }
+  });
+
+  testWidgets('الأدعية: العدّاد الثابت يلحقك لما تنزل (يوم 14)', (t) async {
+    await phone(t);
+    final data = DuasData.parse(File('assets/duas/duas.json').readAsStringSync());
+    final cat = data.categories.firstWhere((c) => c.id == 'sleep');
+    await t.pumpWidget(_app(DuaCategoryScreen(category: cat)));
+    await _settle(t);
+    await t.drag(find.byType(ListView).first, const Offset(0, -700));
+    await _settle(t);
+    await _shot(t, '32_duas_pinned_counter');
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('الرئيسية: بطاقة الأذكار ← خياران ← أذكار الصباح بعدّاد، وبالعربي والملايو', (t) async {

@@ -28,7 +28,10 @@ Widget _app(AppLang lang, Widget home) {
 /// ينزل بالقائمة حتى يظهر العنصر (القوائم كسولة)، ثم يثبّت الإطار.
 Future<void> _reveal(WidgetTester t, Finder f) async {
   await t.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first, maxScrolls: 300);
+  // بنص الشاشة، مش تحت العدّاد الثابت اللي بيظهر فوق لما تنزل (يوم 14).
+  await Scrollable.ensureVisible(t.element(f), alignment: 0.5);
   await t.pump();
+  await t.pump(const Duration(milliseconds: 300));
 }
 
 void main() {
@@ -106,6 +109,39 @@ void main() {
     await t.tap(chip);
     await t.pump(const Duration(milliseconds: 300));
     expect((t.widget(chip) as Text).data, '0 / ${target.repeat}');
+  });
+
+  testWidgets('يوم 14: عدّاد ثابت يلحقك لما تنزل (مثل أذكار الصباح والمساء)', (t) async {
+    await phone(t);
+    final cat = data.categories.reduce((a, b) =>
+        a.groups.fold<int>(0, (n, g) => n + g.items.length) >= b.groups.fold<int>(0, (n, g) => n + g.items.length)
+            ? a
+            : b);
+    await t.pumpWidget(_app(AppLang.ar, DuaCategoryScreen(category: cat)));
+    await t.pumpAndSettle();
+    final pinned = find.byKey(const ValueKey('pinned-progress'));
+    double opacity() => t.widget<AnimatedOpacity>(find.ancestor(of: pinned, matching: find.byType(AnimatedOpacity))).opacity;
+    expect(opacity(), 0);
+    // ننزل: العدّاد يظهر فوق.
+    await t.drag(find.byType(ListView), const Offset(0, -600));
+    await t.pumpAndSettle();
+    expect(opacity(), 1);
+    final r = t.getRect(pinned);
+    expect(r.top, lessThan(120));
+    // كبسة على دعاء تحدّث العدّاد الثابت.
+    final first = cat.groups.first.items.first;
+    final chip = find.byKey(ValueKey('dua-count-${first.id}'));
+    await t.drag(find.byType(ListView), const Offset(0, 600));
+    await t.pumpAndSettle();
+    expect(opacity(), 0);
+    await t.tap(chip);
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView), const Offset(0, -600));
+    await t.pumpAndSettle();
+    final done = first.repeat == 1 ? 1 : 0;
+    expect(find.descendant(of: pinned, matching: find.textContaining('$done'.replaceAll('0', '٠').replaceAll('1', '١'))),
+        findsWidgets);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('طيّ الفصل وفتحه، والملايو والعربية بلا أخطاء', (t) async {
