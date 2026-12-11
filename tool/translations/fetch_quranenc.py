@@ -66,6 +66,12 @@ def main():
         if ONLY and key not in ONLY:
             continue
         rows, seen, empty = [], set(), 0
+        try:
+            get(f"{BASE}/translation/sura/{key}/1")
+        except Exception as e:  # noqa: مفتاح اختفى أو تغيّر: نسجّله ونكمل الباقي بدل ما يفشل التنزيل كله.
+            report.append(f"| {key} | {lang} | — | — | — | — | غير متاح: {str(e)[:80]} |")
+            print(key, "MISSING", e, flush=True)
+            continue
         for s in range(1, 115):
             resp = get(f"{BASE}/translation/sura/{key}/{s}")
             if s == 1:
