@@ -76,6 +76,15 @@ jobs:
           sudo docker image prune --all --force >/dev/null 2>&1 || true
           df -h "$HOME" | tail -1
 
+      # يوم 14: جهاز GitHub فيه 8 جيجا ذاكرة بس؛ المحاكي (4 جيجا) مع Gradle
+      # وFlutter نزّلوا الذاكرة المتاحة لأقل من 150 ميجا فانطفى الجهاز بنص
+      # التجربة. نضيف ذاكرة تبديل على القرص احتياطاً.
+      - name: ذاكرة تبديل احتياطية
+        run: |
+          sudo fallocate -l 6G /e2e_swap && sudo chmod 600 /e2e_swap
+          sudo mkswap /e2e_swap >/dev/null && sudo swapon /e2e_swap
+          free -m
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

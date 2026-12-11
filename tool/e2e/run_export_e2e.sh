@@ -24,6 +24,12 @@ for i in $(seq 1 600); do
   if adb shell pm path $PKG 2>/dev/null | grep -q package:; then break; fi
   sleep 2
 done
+# يوم 14: بعد ما ينزل التطبيق ما عاد في داعي لخدمات Gradle وKotlin بالخلفية؛
+# بنوقفها عشان ذاكرة الجهاز تكفي المحاكي للآخر.
+[ -x android/gradlew ] && (cd android && ./gradlew --stop >/dev/null 2>&1) || true
+pkill -f GradleDaemon 2>/dev/null || true
+pkill -f KotlinCompileDaemon 2>/dev/null || true
+echo "== after stopping build daemons: $(free -m | awk '/Mem:/{print $7" MB available"}')"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell run-as $PKG mkdir -p files/e2e_in
 for f in "$CLIPS"/*; do
