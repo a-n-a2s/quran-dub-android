@@ -1,0 +1,800 @@
+[
+{
+"n": 1,
+"simple": "Al-Fatihah",
+"complex": "Al-Fātiĥah",
+"meaning": "Pembukaan",
+"meaningLang": "malay"
+},
+{
+"n": 2,
+"simple": "Al-Baqarah",
+"complex": "Al-Baqarah",
+"meaning": "Lembu Betina",
+"meaningLang": "malay"
+},
+{
+"n": 3,
+"simple": "Ali 'Imran",
+"complex": "Āli `Imrān",
+"meaning": "Keluarga Imran",
+"meaningLang": "malay"
+},
+{
+"n": 4,
+"simple": "An-Nisa",
+"complex": "An-Nisā",
+"meaning": "Wanita",
+"meaningLang": "malay"
+},
+{
+"n": 5,
+"simple": "Al-Ma'idah",
+"complex": "Al-Mā'idah",
+"meaning": "Hidangan",
+"meaningLang": "malay"
+},
+{
+"n": 6,
+"simple": "Al-An'am",
+"complex": "Al-'An`ām",
+"meaning": "Binatang Ternakan",
+"meaningLang": "malay"
+},
+{
+"n": 7,
+"simple": "Al-A'raf",
+"complex": "Al-'A`rāf",
+"meaning": "Tempat Tertinggi",
+"meaningLang": "malay"
+},
+{
+"n": 8,
+"simple": "Al-Anfal",
+"complex": "Al-'Anfāl",
+"meaning": "Rampasan Perang",
+"meaningLang": "malay"
+},
+{
+"n": 9,
+"simple": "At-Tawbah",
+"complex": "At-Tawbah",
+"meaning": "Pengampunan",
+"meaningLang": "malay"
+},
+{
+"n": 10,
+"simple": "Yunus",
+"complex": "Yūnus",
+"meaning": "Nabi Yunus a.s.",
+"meaningLang": "malay"
+},
+{
+"n": 11,
+"simple": "Hud",
+"complex": "Hūd",
+"meaning": "Nabi Hud a.s.",
+"meaningLang": "malay"
+},
+{
+"n": 12,
+"simple": "Yusuf",
+"complex": "Yūsuf",
+"meaning": "Nabi Yusuf a.s.",
+"meaningLang": "malay"
+},
+{
+"n": 13,
+"simple": "Ar-Ra'd",
+"complex": "Ar-Ra`d",
+"meaning": "Guruh \n",
+"meaningLang": "malay"
+},
+{
+"n": 14,
+"simple": "Ibrahim",
+"complex": "Ibrāhīm",
+"meaning": "Nabi Ibrahim a.s.\n",
+"meaningLang": "malay"
+},
+{
+"n": 15,
+"simple": "Al-Hijr",
+"complex": "Al-Ĥijr",
+"meaning": "Kawasan Berbatu\n",
+"meaningLang": "malay"
+},
+{
+"n": 16,
+"simple": "An-Nahl",
+"complex": "An-Naĥl",
+"meaning": "Lebah\n",
+"meaningLang": "malay"
+},
+{
+"n": 17,
+"simple": "Al-Isra",
+"complex": "Al-'Isrā",
+"meaning": "Perjalanan Malam\n",
+"meaningLang": "malay"
+},
+{
+"n": 18,
+"simple": "Al-Kahf",
+"complex": "Al-Kahf",
+"meaning": "Gua\n",
+"meaningLang": "malay"
+},
+{
+"n": 19,
+"simple": "Maryam",
+"complex": "Maryam",
+"meaning": "Siti Maryam\n",
+"meaningLang": "malay"
+},
+{
+"n": 20,
+"simple": "Taha",
+"complex": "Ţāhā",
+"meaning": "Taahaa",
+"meaningLang": "malay"
+},
+{
+"n": 21,
+"simple": "Al-Anbya",
+"complex": "Al-'Anbyā",
+"meaning": "Para Nabi \n",
+"meaningLang": "malay"
+},
+{
+"n": 22,
+"simple": "Al-Hajj",
+"complex": "Al-Ĥajj",
+"meaning": "Haji\n",
+"meaningLang": "malay"
+},
+{
+"n": 23,
+"simple": "Al-Mu'minun",
+"complex": "Al-Mu'minūn",
+"meaning": "Golongan yang Beriman\n",
+"meaningLang": "malay"
+},
+{
+"n": 24,
+"simple": "An-Nur",
+"complex": "An-Nūr",
+"meaning": "Cahaya \n",
+"meaningLang": "malay"
+},
+{
+"n": 25,
+"simple": "Al-Furqan",
+"complex": "Al-Furqān",
+"meaning": "Pembeza Kebenaran dan Kebatilan\n",
+"meaningLang": "malay"
+},
+{
+"n": 26,
+"simple": "Ash-Shu'ara",
+"complex": "Ash-Shu`arā",
+"meaning": "Para Penyair\n",
+"meaningLang": "malay"
+},
+{
+"n": 27,
+"simple": "An-Naml",
+"complex": "An-Naml",
+"meaning": "Semut\n",
+"meaningLang": "malay"
+},
+{
+"n": 28,
+"simple": "Al-Qasas",
+"complex": "Al-Qaşaş",
+"meaning": "Cerita-cerita\n",
+"meaningLang": "malay"
+},
+{
+"n": 29,
+"simple": "Al-'Ankabut",
+"complex": "Al-`Ankabūt",
+"meaning": "Labah-labah\n",
+"meaningLang": "malay"
+},
+{
+"n": 30,
+"simple": "Ar-Rum",
+"complex": "Ar-Rūm",
+"meaning": "Bangsa Rom\n",
+"meaningLang": "malay"
+},
+{
+"n": 31,
+"simple": "Luqman",
+"complex": "Luqmān",
+"meaning": "Luqman \n",
+"meaningLang": "malay"
+},
+{
+"n": 32,
+"simple": "As-Sajdah",
+"complex": "As-Sajdah",
+"meaning": "Sujud \n",
+"meaningLang": "malay"
+},
+{
+"n": 33,
+"simple": "Al-Ahzab",
+"complex": "Al-'Aĥzāb",
+"meaning": "Golongan yang Bersekutu\n",
+"meaningLang": "malay"
+},
+{
+"n": 34,
+"simple": "Saba",
+"complex": "Saba",
+"meaning": "Kaum Saba’\n",
+"meaningLang": "malay"
+},
+{
+"n": 35,
+"simple": "Fatir",
+"complex": "Fāţir",
+"meaning": "Pencipta\n",
+"meaningLang": "malay"
+},
+{
+"n": 36,
+"simple": "Ya-Sin",
+"complex": "Yā-Sīn",
+"meaning": "Yaasin",
+"meaningLang": "malay"
+},
+{
+"n": 37,
+"simple": "As-Saffat",
+"complex": "Aş-Şāffāt",
+"meaning": "Yang Teratur Berbaris \n",
+"meaningLang": "malay"
+},
+{
+"n": 38,
+"simple": "Sad",
+"complex": "Şād",
+"meaning": "Saad",
+"meaningLang": "malay"
+},
+{
+"n": 39,
+"simple": "Az-Zumar",
+"complex": "Az-Zumar",
+"meaning": "Rombongan\n",
+"meaningLang": "malay"
+},
+{
+"n": 40,
+"simple": "Ghafir",
+"complex": "Ghāfir",
+"meaning": "Orang yang Beriman",
+"meaningLang": "malay"
+},
+{
+"n": 41,
+"simple": "Fussilat",
+"complex": "Fuşşilat",
+"meaning": "Dijelaskan\n",
+"meaningLang": "malay"
+},
+{
+"n": 42,
+"simple": "Ash-Shuraa",
+"complex": "Ash-Shūraá",
+"meaning": "Permesyuaratan \n",
+"meaningLang": "malay"
+},
+{
+"n": 43,
+"simple": "Az-Zukhruf",
+"complex": "Az-Zukhruf",
+"meaning": "Perhiasan Emas\n",
+"meaningLang": "malay"
+},
+{
+"n": 44,
+"simple": "Ad-Dukhan",
+"complex": "Ad-Dukhān",
+"meaning": "Kabut / Asap\n",
+"meaningLang": "malay"
+},
+{
+"n": 45,
+"simple": "Al-Jathiyah",
+"complex": "Al-Jāthiyah",
+"meaning": "Yang Berlutut \n",
+"meaningLang": "malay"
+},
+{
+"n": 46,
+"simple": "Al-Ahqaf",
+"complex": "Al-'Aĥqāf",
+"meaning": "Bukit-bukit Pasir\n",
+"meaningLang": "malay"
+},
+{
+"n": 47,
+"simple": "Muhammad",
+"complex": "Muĥammad",
+"meaning": "Nabi Muhammad SAW\n",
+"meaningLang": "malay"
+},
+{
+"n": 48,
+"simple": "Al-Fath",
+"complex": "Al-Fatĥ",
+"meaning": "Kemenangan \n",
+"meaningLang": "malay"
+},
+{
+"n": 49,
+"simple": "Al-Hujurat",
+"complex": "Al-Ĥujurāt",
+"meaning": "Bilik-bilik\n",
+"meaningLang": "malay"
+},
+{
+"n": 50,
+"simple": "Qaf",
+"complex": "Qāf",
+"meaning": "Qaaf",
+"meaningLang": "malay"
+},
+{
+"n": 51,
+"simple": "Adh-Dhariyat",
+"complex": "Adh-Dhāriyāt",
+"meaning": "Angin yang Menerbangkan\n",
+"meaningLang": "malay"
+},
+{
+"n": 52,
+"simple": "At-Tur",
+"complex": "Aţ-Ţūr",
+"meaning": "Bukit\n",
+"meaningLang": "malay"
+},
+{
+"n": 53,
+"simple": "An-Najm",
+"complex": "An-Najm",
+"meaning": "Bintang\n",
+"meaningLang": "malay"
+},
+{
+"n": 54,
+"simple": "Al-Qamar",
+"complex": "Al-Qamar",
+"meaning": "Bulan\n",
+"meaningLang": "malay"
+},
+{
+"n": 55,
+"simple": "Ar-Rahman",
+"complex": "Ar-Raĥmān",
+"meaning": "Yang Maha Pemurah \n",
+"meaningLang": "malay"
+},
+{
+"n": 56,
+"simple": "Al-Waqi'ah",
+"complex": "Al-Wāqi`ah",
+"meaning": "Peristiwa yang Tidak Dapat Dielakkan\n",
+"meaningLang": "malay"
+},
+{
+"n": 57,
+"simple": "Al-Hadid",
+"complex": "Al-Ĥadīd",
+"meaning": "Besi\n",
+"meaningLang": "malay"
+},
+{
+"n": 58,
+"simple": "Al-Mujadila",
+"complex": "Al-Mujādila",
+"meaning": "Perempuan yang Merayu\n",
+"meaningLang": "malay"
+},
+{
+"n": 59,
+"simple": "Al-Hashr",
+"complex": "Al-Ĥashr",
+"meaning": "Pengusiran\n",
+"meaningLang": "malay"
+},
+{
+"n": 60,
+"simple": "Al-Mumtahanah",
+"complex": "Al-Mumtaĥanah",
+"meaning": "Perempuan yang Diuji\n",
+"meaningLang": "malay"
+},
+{
+"n": 61,
+"simple": "As-Saf",
+"complex": "Aş-Şaf",
+"meaning": "Barisan\n",
+"meaningLang": "malay"
+},
+{
+"n": 62,
+"simple": "Al-Jumu'ah",
+"complex": "Al-Jumu`ah",
+"meaning": "Hari Jumaat \n",
+"meaningLang": "malay"
+},
+{
+"n": 63,
+"simple": "Al-Munafiqun",
+"complex": "Al-Munāfiqūn",
+"meaning": "Golongan Munafik\n",
+"meaningLang": "malay"
+},
+{
+"n": 64,
+"simple": "At-Taghabun",
+"complex": "At-Taghābun",
+"meaning": "Dinampakkan Kesalahan \n",
+"meaningLang": "malay"
+},
+{
+"n": 65,
+"simple": "At-Talaq",
+"complex": "Aţ-Ţalāq",
+"meaning": "Cerai / Talak\n",
+"meaningLang": "malay"
+},
+{
+"n": 66,
+"simple": "At-Tahrim",
+"complex": "At-Taĥrīm",
+"meaning": "Mengharamkan \n",
+"meaningLang": "malay"
+},
+{
+"n": 67,
+"simple": "Al-Mulk",
+"complex": "Al-Mulk",
+"meaning": "Kerajaan\n",
+"meaningLang": "malay"
+},
+{
+"n": 68,
+"simple": "Al-Qalam",
+"complex": "Al-Qalam",
+"meaning": "Pena / Kalam\n",
+"meaningLang": "malay"
+},
+{
+"n": 69,
+"simple": "Al-Haqqah",
+"complex": "Al-Ĥāqqah",
+"meaning": "Keadaan Sebenar / Hari Kiamat\n",
+"meaningLang": "malay"
+},
+{
+"n": 70,
+"simple": "Al-Ma'arij",
+"complex": "Al-Ma`ārij",
+"meaning": "Tempat-tempat Naik \n",
+"meaningLang": "malay"
+},
+{
+"n": 71,
+"simple": "Nuh",
+"complex": "Nūĥ",
+"meaning": "Nabi Nuh a.s. \n",
+"meaningLang": "malay"
+},
+{
+"n": 72,
+"simple": "Al-Jinn",
+"complex": "Al-Jinn",
+"meaning": "Jin",
+"meaningLang": "malay"
+},
+{
+"n": 73,
+"simple": "Al-Muzzammil",
+"complex": "Al-Muzzammil",
+"meaning": "Yang Berselimut \n",
+"meaningLang": "malay"
+},
+{
+"n": 74,
+"simple": "Al-Muddaththir",
+"complex": "Al-Muddaththir",
+"meaning": "Yang Berselubung \n",
+"meaningLang": "malay"
+},
+{
+"n": 75,
+"simple": "Al-Qiyamah",
+"complex": "Al-Qiyāmah",
+"meaning": "Hari Kebangkitan / Kiamat \n",
+"meaningLang": "malay"
+},
+{
+"n": 76,
+"simple": "Al-Insan",
+"complex": "Al-'Insān",
+"meaning": "Manusia\n",
+"meaningLang": "malay"
+},
+{
+"n": 77,
+"simple": "Al-Mursalat",
+"complex": "Al-Mursalāt",
+"meaning": "Malaikat Yang Diutus\n",
+"meaningLang": "malay"
+},
+{
+"n": 78,
+"simple": "An-Naba",
+"complex": "An-Naba",
+"meaning": "Berita Besar\n",
+"meaningLang": "malay"
+},
+{
+"n": 79,
+"simple": "An-Nazi'at",
+"complex": "An-Nāzi`āt",
+"meaning": "Malaikat Yang Mencabut\n",
+"meaningLang": "malay"
+},
+{
+"n": 80,
+"simple": "'Abasa",
+"complex": "`Abasa",
+"meaning": "Dia Bermasam Muka\n",
+"meaningLang": "malay"
+},
+{
+"n": 81,
+"simple": "At-Takwir",
+"complex": "At-Takwīr",
+"meaning": "Menggulung\n",
+"meaningLang": "malay"
+},
+{
+"n": 82,
+"simple": "Al-Infitar",
+"complex": "Al-'Infiţār",
+"meaning": "Terpecah & Terbelah \n",
+"meaningLang": "malay"
+},
+{
+"n": 83,
+"simple": "Al-Mutaffifin",
+"complex": "Al-Muţaffifīn",
+"meaning": "Golongan yang Curang\n",
+"meaningLang": "malay"
+},
+{
+"n": 84,
+"simple": "Al-Inshiqaq",
+"complex": "Al-'Inshiqāq",
+"meaning": "Terbelah\n",
+"meaningLang": "malay"
+},
+{
+"n": 85,
+"simple": "Al-Buruj",
+"complex": "Al-Burūj",
+"meaning": "Gugusan Bintang \n",
+"meaningLang": "malay"
+},
+{
+"n": 86,
+"simple": "At-Tariq",
+"complex": "Aţ-Ţāriq",
+"meaning": "Pengunjung Malam \n",
+"meaningLang": "malay"
+},
+{
+"n": 87,
+"simple": "Al-A'la",
+"complex": "Al-'A`lá",
+"meaning": "Yang Tertinggi \n",
+"meaningLang": "malay"
+},
+{
+"n": 88,
+"simple": "Al-Ghashiyah",
+"complex": "Al-Ghāshiyah",
+"meaning": "Peristiwa Menggelisahkan/Hari Pembalasan \n",
+"meaningLang": "malay"
+},
+{
+"n": 89,
+"simple": "Al-Fajr",
+"complex": "Al-Fajr",
+"meaning": "Fajar / Sinar Mentari\n",
+"meaningLang": "malay"
+},
+{
+"n": 90,
+"simple": "Al-Balad",
+"complex": "Al-Balad",
+"meaning": "Negeri\n",
+"meaningLang": "malay"
+},
+{
+"n": 91,
+"simple": "Ash-Shams",
+"complex": "Ash-Shams",
+"meaning": "Matahari\n",
+"meaningLang": "malay"
+},
+{
+"n": 92,
+"simple": "Al-Layl",
+"complex": "Al-Layl",
+"meaning": "Malam\n",
+"meaningLang": "malay"
+},
+{
+"n": 93,
+"simple": "Ad-Duhaa",
+"complex": "Ađ-Đuĥaá",
+"meaning": "Pagi yang Cemerlang / Matahari Meninggi\n",
+"meaningLang": "malay"
+},
+{
+"n": 94,
+"simple": "Ash-Sharh",
+"complex": "Ash-Sharĥ",
+"meaning": "Melapangkan",
+"meaningLang": "malay"
+},
+{
+"n": 95,
+"simple": "At-Tin",
+"complex": "At-Tīn",
+"meaning": "Buah Tin / Buah Ara \n",
+"meaningLang": "malay"
+},
+{
+"n": 96,
+"simple": "Al-'Alaq",
+"complex": "Al-`Alaq",
+"meaning": "Segumpal Darah\n",
+"meaningLang": "malay"
+},
+{
+"n": 97,
+"simple": "Al-Qadr",
+"complex": "Al-Qadr",
+"meaning": "Kemuliaan \n",
+"meaningLang": "malay"
+},
+{
+"n": 98,
+"simple": "Al-Bayyinah",
+"complex": "Al-Bayyinah",
+"meaning": "Bukti yang Nyata\n",
+"meaningLang": "malay"
+},
+{
+"n": 99,
+"simple": "Az-Zalzalah",
+"complex": "Az-Zalzalah",
+"meaning": "Kegoncangan \n",
+"meaningLang": "malay"
+},
+{
+"n": 100,
+"simple": "Al-'Adiyat",
+"complex": "Al-`Ādiyāt",
+"meaning": "Yang Berlari Kencang\n",
+"meaningLang": "malay"
+},
+{
+"n": 101,
+"simple": "Al-Qari'ah",
+"complex": "Al-Qāri`ah",
+"meaning": "Hari Yang Hingar Bingar / Kiamat\n",
+"meaningLang": "malay"
+},
+{
+"n": 102,
+"simple": "At-Takathur",
+"complex": "At-Takāthur",
+"meaning": "Bermegah-megah\n",
+"meaningLang": "malay"
+},
+{
+"n": 103,
+"simple": "Al-'Asr",
+"complex": "Al-`Aşr",
+"meaning": "Masa\n",
+"meaningLang": "malay"
+},
+{
+"n": 104,
+"simple": "Al-Humazah",
+"complex": "Al-Humazah",
+"meaning": "Pengumpat\n",
+"meaningLang": "malay"
+},
+{
+"n": 105,
+"simple": "Al-Fil",
+"complex": "Al-Fīl",
+"meaning": "Gajah\n",
+"meaningLang": "malay"
+},
+{
+"n": 106,
+"simple": "Quraysh",
+"complex": "Quraysh",
+"meaning": "Kaum Quraisy\n",
+"meaningLang": "malay"
+},
+{
+"n": 107,
+"simple": "Al-Ma'un",
+"complex": "Al-Mā`ūn",
+"meaning": "Barangan Berguna \n",
+"meaningLang": "malay"
+},
+{
+"n": 108,
+"simple": "Al-Kawthar",
+"complex": "Al-Kawthar",
+"meaning": "Sungai Di Syurga\n",
+"meaningLang": "malay"
+},
+{
+"n": 109,
+"simple": "Al-Kafirun",
+"complex": "Al-Kāfirūn",
+"meaning": "Golongan Kafir \n",
+"meaningLang": "malay"
+},
+{
+"n": 110,
+"simple": "An-Nasr",
+"complex": "An-Naşr",
+"meaning": "Pertolongan\n",
+"meaningLang": "malay"
+},
+{
+"n": 111,
+"simple": "Al-Masad",
+"complex": "Al-Masad",
+"meaning": "Nyalaan Api\n",
+"meaningLang": "malay"
+},
+{
+"n": 112,
+"simple": "Al-Ikhlas",
+"complex": "Al-'Ikhlāş",
+"meaning": "Tulus Ikhlas / Memurnikan Keesaan Allah \n",
+"meaningLang": "malay"
+},
+{
+"n": 113,
+"simple": "Al-Falaq",
+"complex": "Al-Falaq",
+"meaning": "Waktu Subuh / Dinihari\n",
+"meaningLang": "malay"
+},
+{
+"n": 114,
+"simple": "An-Nas",
+"complex": "An-Nās",
+"meaning": "Manusia",
+"meaningLang": "malay"
+}
+]

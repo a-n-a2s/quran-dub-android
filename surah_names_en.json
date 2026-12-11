@@ -1,0 +1,800 @@
+[
+{
+"n": 1,
+"simple": "Al-Fatihah",
+"complex": "Al-Fātiĥah",
+"meaning": "The Opener",
+"meaningLang": "english"
+},
+{
+"n": 2,
+"simple": "Al-Baqarah",
+"complex": "Al-Baqarah",
+"meaning": "The Cow",
+"meaningLang": "english"
+},
+{
+"n": 3,
+"simple": "Ali 'Imran",
+"complex": "Āli `Imrān",
+"meaning": "Family of Imran",
+"meaningLang": "english"
+},
+{
+"n": 4,
+"simple": "An-Nisa",
+"complex": "An-Nisā",
+"meaning": "The Women",
+"meaningLang": "english"
+},
+{
+"n": 5,
+"simple": "Al-Ma'idah",
+"complex": "Al-Mā'idah",
+"meaning": "The Table Spread",
+"meaningLang": "english"
+},
+{
+"n": 6,
+"simple": "Al-An'am",
+"complex": "Al-'An`ām",
+"meaning": "The Cattle",
+"meaningLang": "english"
+},
+{
+"n": 7,
+"simple": "Al-A'raf",
+"complex": "Al-'A`rāf",
+"meaning": "The Heights",
+"meaningLang": "english"
+},
+{
+"n": 8,
+"simple": "Al-Anfal",
+"complex": "Al-'Anfāl",
+"meaning": "The Spoils of War",
+"meaningLang": "english"
+},
+{
+"n": 9,
+"simple": "At-Tawbah",
+"complex": "At-Tawbah",
+"meaning": "The Repentance",
+"meaningLang": "english"
+},
+{
+"n": 10,
+"simple": "Yunus",
+"complex": "Yūnus",
+"meaning": "Jonah",
+"meaningLang": "english"
+},
+{
+"n": 11,
+"simple": "Hud",
+"complex": "Hūd",
+"meaning": "Hud",
+"meaningLang": "english"
+},
+{
+"n": 12,
+"simple": "Yusuf",
+"complex": "Yūsuf",
+"meaning": "Joseph",
+"meaningLang": "english"
+},
+{
+"n": 13,
+"simple": "Ar-Ra'd",
+"complex": "Ar-Ra`d",
+"meaning": "The Thunder",
+"meaningLang": "english"
+},
+{
+"n": 14,
+"simple": "Ibrahim",
+"complex": "Ibrāhīm",
+"meaning": "Abraham",
+"meaningLang": "english"
+},
+{
+"n": 15,
+"simple": "Al-Hijr",
+"complex": "Al-Ĥijr",
+"meaning": "The Rocky Tract",
+"meaningLang": "english"
+},
+{
+"n": 16,
+"simple": "An-Nahl",
+"complex": "An-Naĥl",
+"meaning": "The Bee",
+"meaningLang": "english"
+},
+{
+"n": 17,
+"simple": "Al-Isra",
+"complex": "Al-'Isrā",
+"meaning": "The Night Journey",
+"meaningLang": "english"
+},
+{
+"n": 18,
+"simple": "Al-Kahf",
+"complex": "Al-Kahf",
+"meaning": "The Cave",
+"meaningLang": "english"
+},
+{
+"n": 19,
+"simple": "Maryam",
+"complex": "Maryam",
+"meaning": "Mary",
+"meaningLang": "english"
+},
+{
+"n": 20,
+"simple": "Taha",
+"complex": "Ţāhā",
+"meaning": "Ta-Ha",
+"meaningLang": "english"
+},
+{
+"n": 21,
+"simple": "Al-Anbya",
+"complex": "Al-'Anbyā",
+"meaning": "The Prophets",
+"meaningLang": "english"
+},
+{
+"n": 22,
+"simple": "Al-Hajj",
+"complex": "Al-Ĥajj",
+"meaning": "The Pilgrimage",
+"meaningLang": "english"
+},
+{
+"n": 23,
+"simple": "Al-Mu'minun",
+"complex": "Al-Mu'minūn",
+"meaning": "The Believers",
+"meaningLang": "english"
+},
+{
+"n": 24,
+"simple": "An-Nur",
+"complex": "An-Nūr",
+"meaning": "The Light",
+"meaningLang": "english"
+},
+{
+"n": 25,
+"simple": "Al-Furqan",
+"complex": "Al-Furqān",
+"meaning": "The Criterion",
+"meaningLang": "english"
+},
+{
+"n": 26,
+"simple": "Ash-Shu'ara",
+"complex": "Ash-Shu`arā",
+"meaning": "The Poets",
+"meaningLang": "english"
+},
+{
+"n": 27,
+"simple": "An-Naml",
+"complex": "An-Naml",
+"meaning": "The Ant",
+"meaningLang": "english"
+},
+{
+"n": 28,
+"simple": "Al-Qasas",
+"complex": "Al-Qaşaş",
+"meaning": "The Stories",
+"meaningLang": "english"
+},
+{
+"n": 29,
+"simple": "Al-'Ankabut",
+"complex": "Al-`Ankabūt",
+"meaning": "The Spider",
+"meaningLang": "english"
+},
+{
+"n": 30,
+"simple": "Ar-Rum",
+"complex": "Ar-Rūm",
+"meaning": "The Romans",
+"meaningLang": "english"
+},
+{
+"n": 31,
+"simple": "Luqman",
+"complex": "Luqmān",
+"meaning": "Luqman",
+"meaningLang": "english"
+},
+{
+"n": 32,
+"simple": "As-Sajdah",
+"complex": "As-Sajdah",
+"meaning": "The Prostration",
+"meaningLang": "english"
+},
+{
+"n": 33,
+"simple": "Al-Ahzab",
+"complex": "Al-'Aĥzāb",
+"meaning": "The Combined Forces",
+"meaningLang": "english"
+},
+{
+"n": 34,
+"simple": "Saba",
+"complex": "Saba",
+"meaning": "Sheba",
+"meaningLang": "english"
+},
+{
+"n": 35,
+"simple": "Fatir",
+"complex": "Fāţir",
+"meaning": "Originator",
+"meaningLang": "english"
+},
+{
+"n": 36,
+"simple": "Ya-Sin",
+"complex": "Yā-Sīn",
+"meaning": "Ya Sin",
+"meaningLang": "english"
+},
+{
+"n": 37,
+"simple": "As-Saffat",
+"complex": "Aş-Şāffāt",
+"meaning": "Those who set the Ranks",
+"meaningLang": "english"
+},
+{
+"n": 38,
+"simple": "Sad",
+"complex": "Şād",
+"meaning": "The Letter \"Saad\"",
+"meaningLang": "english"
+},
+{
+"n": 39,
+"simple": "Az-Zumar",
+"complex": "Az-Zumar",
+"meaning": "The Troops",
+"meaningLang": "english"
+},
+{
+"n": 40,
+"simple": "Ghafir",
+"complex": "Ghāfir",
+"meaning": "The Forgiver",
+"meaningLang": "english"
+},
+{
+"n": 41,
+"simple": "Fussilat",
+"complex": "Fuşşilat",
+"meaning": "Explained in Detail",
+"meaningLang": "english"
+},
+{
+"n": 42,
+"simple": "Ash-Shuraa",
+"complex": "Ash-Shūraá",
+"meaning": "The Consultation",
+"meaningLang": "english"
+},
+{
+"n": 43,
+"simple": "Az-Zukhruf",
+"complex": "Az-Zukhruf",
+"meaning": "The Ornaments of Gold",
+"meaningLang": "english"
+},
+{
+"n": 44,
+"simple": "Ad-Dukhan",
+"complex": "Ad-Dukhān",
+"meaning": "The Smoke",
+"meaningLang": "english"
+},
+{
+"n": 45,
+"simple": "Al-Jathiyah",
+"complex": "Al-Jāthiyah",
+"meaning": "The Crouching",
+"meaningLang": "english"
+},
+{
+"n": 46,
+"simple": "Al-Ahqaf",
+"complex": "Al-'Aĥqāf",
+"meaning": "The Wind-Curved Sandhills",
+"meaningLang": "english"
+},
+{
+"n": 47,
+"simple": "Muhammad",
+"complex": "Muĥammad",
+"meaning": "Muhammad",
+"meaningLang": "english"
+},
+{
+"n": 48,
+"simple": "Al-Fath",
+"complex": "Al-Fatĥ",
+"meaning": "The Victory",
+"meaningLang": "english"
+},
+{
+"n": 49,
+"simple": "Al-Hujurat",
+"complex": "Al-Ĥujurāt",
+"meaning": "The Rooms",
+"meaningLang": "english"
+},
+{
+"n": 50,
+"simple": "Qaf",
+"complex": "Qāf",
+"meaning": "The Letter \"Qaf\"",
+"meaningLang": "english"
+},
+{
+"n": 51,
+"simple": "Adh-Dhariyat",
+"complex": "Adh-Dhāriyāt",
+"meaning": "The Winnowing Winds",
+"meaningLang": "english"
+},
+{
+"n": 52,
+"simple": "At-Tur",
+"complex": "Aţ-Ţūr",
+"meaning": "The Mount",
+"meaningLang": "english"
+},
+{
+"n": 53,
+"simple": "An-Najm",
+"complex": "An-Najm",
+"meaning": "The Star",
+"meaningLang": "english"
+},
+{
+"n": 54,
+"simple": "Al-Qamar",
+"complex": "Al-Qamar",
+"meaning": "The Moon",
+"meaningLang": "english"
+},
+{
+"n": 55,
+"simple": "Ar-Rahman",
+"complex": "Ar-Raĥmān",
+"meaning": "The Beneficent",
+"meaningLang": "english"
+},
+{
+"n": 56,
+"simple": "Al-Waqi'ah",
+"complex": "Al-Wāqi`ah",
+"meaning": "The Inevitable",
+"meaningLang": "english"
+},
+{
+"n": 57,
+"simple": "Al-Hadid",
+"complex": "Al-Ĥadīd",
+"meaning": "The Iron",
+"meaningLang": "english"
+},
+{
+"n": 58,
+"simple": "Al-Mujadila",
+"complex": "Al-Mujādila",
+"meaning": "The Pleading Woman",
+"meaningLang": "english"
+},
+{
+"n": 59,
+"simple": "Al-Hashr",
+"complex": "Al-Ĥashr",
+"meaning": "The Exile",
+"meaningLang": "english"
+},
+{
+"n": 60,
+"simple": "Al-Mumtahanah",
+"complex": "Al-Mumtaĥanah",
+"meaning": "She that is to be examined",
+"meaningLang": "english"
+},
+{
+"n": 61,
+"simple": "As-Saf",
+"complex": "Aş-Şaf",
+"meaning": "The Ranks",
+"meaningLang": "english"
+},
+{
+"n": 62,
+"simple": "Al-Jumu'ah",
+"complex": "Al-Jumu`ah",
+"meaning": "The Congregation, Friday",
+"meaningLang": "english"
+},
+{
+"n": 63,
+"simple": "Al-Munafiqun",
+"complex": "Al-Munāfiqūn",
+"meaning": "The Hypocrites",
+"meaningLang": "english"
+},
+{
+"n": 64,
+"simple": "At-Taghabun",
+"complex": "At-Taghābun",
+"meaning": "The Mutual Disillusion",
+"meaningLang": "english"
+},
+{
+"n": 65,
+"simple": "At-Talaq",
+"complex": "Aţ-Ţalāq",
+"meaning": "The Divorce",
+"meaningLang": "english"
+},
+{
+"n": 66,
+"simple": "At-Tahrim",
+"complex": "At-Taĥrīm",
+"meaning": "The Prohibition",
+"meaningLang": "english"
+},
+{
+"n": 67,
+"simple": "Al-Mulk",
+"complex": "Al-Mulk",
+"meaning": "The Sovereignty",
+"meaningLang": "english"
+},
+{
+"n": 68,
+"simple": "Al-Qalam",
+"complex": "Al-Qalam",
+"meaning": "The Pen",
+"meaningLang": "english"
+},
+{
+"n": 69,
+"simple": "Al-Haqqah",
+"complex": "Al-Ĥāqqah",
+"meaning": "The Reality",
+"meaningLang": "english"
+},
+{
+"n": 70,
+"simple": "Al-Ma'arij",
+"complex": "Al-Ma`ārij",
+"meaning": "The Ascending Stairways",
+"meaningLang": "english"
+},
+{
+"n": 71,
+"simple": "Nuh",
+"complex": "Nūĥ",
+"meaning": "Noah",
+"meaningLang": "english"
+},
+{
+"n": 72,
+"simple": "Al-Jinn",
+"complex": "Al-Jinn",
+"meaning": "The Jinn",
+"meaningLang": "english"
+},
+{
+"n": 73,
+"simple": "Al-Muzzammil",
+"complex": "Al-Muzzammil",
+"meaning": "The Enshrouded One",
+"meaningLang": "english"
+},
+{
+"n": 74,
+"simple": "Al-Muddaththir",
+"complex": "Al-Muddaththir",
+"meaning": "The Cloaked One",
+"meaningLang": "english"
+},
+{
+"n": 75,
+"simple": "Al-Qiyamah",
+"complex": "Al-Qiyāmah",
+"meaning": "The Resurrection",
+"meaningLang": "english"
+},
+{
+"n": 76,
+"simple": "Al-Insan",
+"complex": "Al-'Insān",
+"meaning": "The Man",
+"meaningLang": "english"
+},
+{
+"n": 77,
+"simple": "Al-Mursalat",
+"complex": "Al-Mursalāt",
+"meaning": "The Emissaries",
+"meaningLang": "english"
+},
+{
+"n": 78,
+"simple": "An-Naba",
+"complex": "An-Naba",
+"meaning": "The Tidings",
+"meaningLang": "english"
+},
+{
+"n": 79,
+"simple": "An-Nazi'at",
+"complex": "An-Nāzi`āt",
+"meaning": "Those who drag forth",
+"meaningLang": "english"
+},
+{
+"n": 80,
+"simple": "'Abasa",
+"complex": "`Abasa",
+"meaning": "He Frowned",
+"meaningLang": "english"
+},
+{
+"n": 81,
+"simple": "At-Takwir",
+"complex": "At-Takwīr",
+"meaning": "The Overthrowing",
+"meaningLang": "english"
+},
+{
+"n": 82,
+"simple": "Al-Infitar",
+"complex": "Al-'Infiţār",
+"meaning": "The Cleaving",
+"meaningLang": "english"
+},
+{
+"n": 83,
+"simple": "Al-Mutaffifin",
+"complex": "Al-Muţaffifīn",
+"meaning": "The Defrauding",
+"meaningLang": "english"
+},
+{
+"n": 84,
+"simple": "Al-Inshiqaq",
+"complex": "Al-'Inshiqāq",
+"meaning": "The Sundering",
+"meaningLang": "english"
+},
+{
+"n": 85,
+"simple": "Al-Buruj",
+"complex": "Al-Burūj",
+"meaning": "The Mansions of the Stars",
+"meaningLang": "english"
+},
+{
+"n": 86,
+"simple": "At-Tariq",
+"complex": "Aţ-Ţāriq",
+"meaning": "The Nightcommer",
+"meaningLang": "english"
+},
+{
+"n": 87,
+"simple": "Al-A'la",
+"complex": "Al-'A`lá",
+"meaning": "The Most High",
+"meaningLang": "english"
+},
+{
+"n": 88,
+"simple": "Al-Ghashiyah",
+"complex": "Al-Ghāshiyah",
+"meaning": "The Overwhelming",
+"meaningLang": "english"
+},
+{
+"n": 89,
+"simple": "Al-Fajr",
+"complex": "Al-Fajr",
+"meaning": "The Dawn",
+"meaningLang": "english"
+},
+{
+"n": 90,
+"simple": "Al-Balad",
+"complex": "Al-Balad",
+"meaning": "The City",
+"meaningLang": "english"
+},
+{
+"n": 91,
+"simple": "Ash-Shams",
+"complex": "Ash-Shams",
+"meaning": "The Sun",
+"meaningLang": "english"
+},
+{
+"n": 92,
+"simple": "Al-Layl",
+"complex": "Al-Layl",
+"meaning": "The Night",
+"meaningLang": "english"
+},
+{
+"n": 93,
+"simple": "Ad-Duhaa",
+"complex": "Ađ-Đuĥaá",
+"meaning": "The Morning Hours",
+"meaningLang": "english"
+},
+{
+"n": 94,
+"simple": "Ash-Sharh",
+"complex": "Ash-Sharĥ",
+"meaning": "The Relief",
+"meaningLang": "english"
+},
+{
+"n": 95,
+"simple": "At-Tin",
+"complex": "At-Tīn",
+"meaning": "The Fig",
+"meaningLang": "english"
+},
+{
+"n": 96,
+"simple": "Al-'Alaq",
+"complex": "Al-`Alaq",
+"meaning": "The Clot",
+"meaningLang": "english"
+},
+{
+"n": 97,
+"simple": "Al-Qadr",
+"complex": "Al-Qadr",
+"meaning": "The Power",
+"meaningLang": "english"
+},
+{
+"n": 98,
+"simple": "Al-Bayyinah",
+"complex": "Al-Bayyinah",
+"meaning": "The Clear Proof",
+"meaningLang": "english"
+},
+{
+"n": 99,
+"simple": "Az-Zalzalah",
+"complex": "Az-Zalzalah",
+"meaning": "The Earthquake",
+"meaningLang": "english"
+},
+{
+"n": 100,
+"simple": "Al-'Adiyat",
+"complex": "Al-`Ādiyāt",
+"meaning": "The Courser",
+"meaningLang": "english"
+},
+{
+"n": 101,
+"simple": "Al-Qari'ah",
+"complex": "Al-Qāri`ah",
+"meaning": "The Calamity",
+"meaningLang": "english"
+},
+{
+"n": 102,
+"simple": "At-Takathur",
+"complex": "At-Takāthur",
+"meaning": "The Rivalry in world increase",
+"meaningLang": "english"
+},
+{
+"n": 103,
+"simple": "Al-'Asr",
+"complex": "Al-`Aşr",
+"meaning": "The Declining Day",
+"meaningLang": "english"
+},
+{
+"n": 104,
+"simple": "Al-Humazah",
+"complex": "Al-Humazah",
+"meaning": "The Traducer",
+"meaningLang": "english"
+},
+{
+"n": 105,
+"simple": "Al-Fil",
+"complex": "Al-Fīl",
+"meaning": "The Elephant",
+"meaningLang": "english"
+},
+{
+"n": 106,
+"simple": "Quraysh",
+"complex": "Quraysh",
+"meaning": "Quraysh",
+"meaningLang": "english"
+},
+{
+"n": 107,
+"simple": "Al-Ma'un",
+"complex": "Al-Mā`ūn",
+"meaning": "The Small kindnesses",
+"meaningLang": "english"
+},
+{
+"n": 108,
+"simple": "Al-Kawthar",
+"complex": "Al-Kawthar",
+"meaning": "The Abundance",
+"meaningLang": "english"
+},
+{
+"n": 109,
+"simple": "Al-Kafirun",
+"complex": "Al-Kāfirūn",
+"meaning": "The Disbelievers",
+"meaningLang": "english"
+},
+{
+"n": 110,
+"simple": "An-Nasr",
+"complex": "An-Naşr",
+"meaning": "The Divine Support",
+"meaningLang": "english"
+},
+{
+"n": 111,
+"simple": "Al-Masad",
+"complex": "Al-Masad",
+"meaning": "The Palm Fiber",
+"meaningLang": "english"
+},
+{
+"n": 112,
+"simple": "Al-Ikhlas",
+"complex": "Al-'Ikhlāş",
+"meaning": "The Sincerity",
+"meaningLang": "english"
+},
+{
+"n": 113,
+"simple": "Al-Falaq",
+"complex": "Al-Falaq",
+"meaning": "The Daybreak",
+"meaningLang": "english"
+},
+{
+"n": 114,
+"simple": "An-Nas",
+"complex": "An-Nās",
+"meaning": "Mankind",
+"meaningLang": "english"
+}
+]

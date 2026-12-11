@@ -1,0 +1,74 @@
+{
+ "tr:malay_basumayyah": [
+  200,
+  "{\"result\":{\"id\":\"1\",\"sura\":\"1\",\"aya\":\"1\",\"arabic_text\":\"\\u0628\\u0650\\u0633\\u06e1\\u0645\\u0650 \\u0671\\u0644\\u0644\\u0651\\u064e\\u0647\\u0650 \\u0671\\u0644\\u0631\\u0651\\u064e\\u062d\\u06e1\\u0645\\u064e\\u0670\\u0646\\u0650 \\u0671\\u0644\\u0631\\u0651\\u064e\\u062d\\u0650\\u064a\\u0645\\u0650\",\"translation\":\"Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani.\",\"footnotes\":null}}"
+ ],
+ "tr:malay_abdullah": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tr:malay_basmeih": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tr:english_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tr:indonesian_mokhtasar": [
+  200,
+  "{\"result\":{\"id\":\"1\",\"sura\":\"1\",\"aya\":\"1\",\"arabic_text\":\"\\u0628\\u0650\\u0633\\u06e1\\u0645\\u0650 \\u0671\\u0644\\u0644\\u0651\\u064e\\u0647\\u0650 \\u0671\\u0644\\u0631\\u0651\\u064e\\u062d\\u06e1\\u0645\\u064e\\u0670\\u0646\\u0650 \\u0671\\u0644\\u0631\\u0651\\u064e\\u062d\\u0650\\u064a\\u0645\\u0650\",\"translation\":\"Aku mulai membaca Al-Qur`\\u0101n ini dengan menyebut nama Allah dengan tujuan memohon pertolongan kepada-Nya dan berharap keberkahan dengan penyebutan nama-Nya. Lafal Basmalah mengandung tiga nama Allah yang sangat baik, yaitu: 1. All\\u0101h; Zat yang berhak disembah, dan nama ini merupakan nama paling istimewa bagi Allah -Ta'\\u0101l\\u0101-, sehingga siapa pun selain-Nya tidak diperkenankan menyandang nama tersebut. 2. Ar-Ra\\u1e25m\\u0101n; pemilik rahmat yang luas dan Dia adalah Zat Yang Maha Pengasih. 3. Ar-Ra\\u1e25\\u012bm; pemilik rahmat yang menyeluruh, Dia merahmati siapa pun yang dikehendaki-Nya dari makhluk-Nya, di antaranya hamba-hamba-Nya yang beriman.\",\"footnotes\":null}}"
+ ],
+ "tr:malay_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tr:english_mukhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tr:indonesian_mukhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tf:indonesian_saadi": [
+  200,
+  "{\"result\":[{\"id\":404,\"sura\":2,\"from_aya\":255,\"to_aya\":255,\"type\":\"\\u0627\\u0644\\u0645\\u0642\\u0637\\u0639\",\"text\":\"\\\"Allah, tidak ada tuhan (yang berhak disembah) melainkan Dia, Yang Hidup kekal lagi terus menerus mengurus (makhluk-Nya); tidak mengantuk dan tidak tidur. KepunyaanNya apa yang di langit dan di bumi. Tiada yang dapat memberi syafa'at di sisi Allah tanpa izinNya. Allah mengetahui apa-apa yang di hadapan mereka dan di belakang mereka, dan mereka tidak mengetahui apa-apa dari ilmu Allah melainkan apa yang dikehendakiNya. Kursi Allah meliputi langit dan bumi. Dan Allah tidak merasa berat memelihara keduanya, dan Allah Mahatinggi lagi Mahaagung.\\\" (Al-Baqarah: 255). \"},{\"id\":405,\"sura\":2,\"from_aya\":255,\"to_aya\":255,\"type\":\"\\u062a\\u0641\\u0633\\u064a\\u0631 \\u0622\\u064a\\u0629\",\"text\":\"(255) Nabi \\ufdfa mengabarkan, \\n\\u0623\\u064e\\u0646\\u0651\\u064e \\u0647\\u0670\\u0630\\u0650\\u0647\\u0650 \\u0627\\u0644\\u0652\\u0622\\u064a\\u064e\\u0629\\u064e \\u0623\\u064e\\u0639\\u0652\\u0638\\u064e\\u0645\\u064f \\u0622\\u064a\\u064e\\u0627\\u062a\\u0650 \\u0627\\u0644\\u0652\\u0642\\u064f\\u0631\\u0652\\u0622\\u0646\\u0650.\\n\\\"Bahwa ayat ini adalah ayat yang paling agung dalam al-Qur`an,\\\"[29] \\nkarena ayat ini meliputi makna tauhid, kebesaran, dan luasnya sifat Allah \\u062a\\u0639\\u0627\\u0644\\u0649, dan Allah \\u062a\\u0639\\u0627\\u0644\\u0649 mengabarkan bahwasanya Dia adalah, \\ufd3e \\u0671\\u0644\\u0644\\u0651\\u064e\\u0647\\u064f \\ufd3f   \\\"Allah\\\" yang memiliki segala makna-makna ketuhanan, dan bahwasanya tidak ada yang berhak bercitra ketuhanan dan per-ibadahan kecuali hanya Dia. \\nDipertuhankannya selainNya dan peribadahan kepada selain-Nya adalah batil, dan bahwasanya Dia \\ufd3e \\u0671\\u0644\\u06e1\\u062d\\u064e\\u064a\\u0651\\u064f \\ufd3f   \\\"Hidup kekal,\\\" yang memiliki seluruh makna-makna kehidupan yang sempurna berupa pendengaran, penglihatan, kemampuan, kehendak, dan sebagainya dari sifat-sifat fisik, sebagaimana juga Dia \\ufd3e   \\u0671\\u0644\\u06e1\\u0642\\u064e\\u064a\\u0651\\u064f\\u0648\\u0645\\u064f\\u06da \\ufd3f   \\\"terus menerus mengurus (makhlukNya),\\\" termasuk di dalamnya segala macam bentuk sifat-sifat perbuatan, karena Dia terus menerus mengurus (makhlukNya), yang sendiri saja mengurusnya, dan tidak butuh kepada bantuan seluruh makhluk-makhlukNya. Allah mengurus segala makhluk, di mana Dia menciptakan mereka, menetapkannya, memberikan segala kebutuhan mereka dalam mempertahankan keberadaan dan kelanggengan mereka. Dan di antara kesempur-naan hidup dan kepengurusanNya bahwa Dia \\ufd3e \\u0644\\u064e\\u0627  \\u062a\\u064e\\u0623\\u06e1\\u062e\\u064f\\u0630\\u064f\\u0647\\u064f\\u06e5  \\u0633\\u0650\\u0646\\u064e\\u0629\\u065e \\ufd3f   \\\"tidak mengantuk,\\\" maksudnya, tidak ingin tidur, \\ufd3e \\u0648\\u064e\\u0644\\u064e\\u0627   \\u0646\\u064e\\u0648\\u06e1\\u0645\\u065e\\u06da \\ufd3f   \\\"dan tidak tidur\\\" karena ngantuk. Tidur hanya muncul pada para makhluk yang diselubungi oleh kelemahan, ketidakmampuan, serta kekurangan, dan tidak muncul pada Dzat yang memiliki keagungan, kesom-bongan, dan kemuliaan, dan Allah juga mengabarkan bahwasanya Dia Pemilik apa yang ada di langit dan di bumi, semuanya adalah hamba-hamba Allah sebagai budak-budakNya yang tidak ada seorang pun yang keluar dari koridor tersebut,\\n  \\ufd3e \\u0625\\u0650\\u0646     \\u0643\\u064f\\u0644\\u0651\\u064f  \\u0645\\u064e\\u0646  \\u0641\\u0650\\u064a   \\u0671\\u0644\\u0633\\u0651\\u064e\\u0645\\u064e\\u0670\\u0648\\u064e\\u0670\\u062a\\u0650  \\u0648\\u064e\\u0671\\u0644\\u06e1\\u0623\\u064e\\u0631\\u06e1\\u0636\\u0650  \\u0625\\u0650\\u0644\\u0651\\u064e\\u0627\\u0653 \\u0621\\u064e\\u0627\\u062a\\u0650\\u064a  \\u0671\\u0644\\u0631\\u0651\\u064e\\u062d\\u06e1\\u0645\\u064e\\u0670\\u0646\\u0650   \\u0639\\u064e\\u0628\\u06e1\\u062f\\u0657\\u0627  93  \\ufd3f \\n\\\"Tidak ada seorang pun di langit dan di bumi, kecuali akan datang kepada Tuhan Yang Maha Pemurah selaku seorang hamba.\\\" (Maryam: 93). \\nMaka Dia-lah Raja segala raja dan Dia-lah yang memiliki segala sifat raja, pengaturan, kekuasaan, dan kesombongan, dan dari kesempurnaan kerajaanNya bahwasanya tidak ada yang dapat, \\ufd3e \\u064a\\u064e\\u0634\\u06"
+ ],
+ "tft:indonesian_saadi": [
+  200,
+  "{\"types\":[\"\\u0627\\u0633\\u0645 \\u0627\\u0644\\u0633\\u0648\\u0631\\u0629\",\"\\u0645\\u0643\\u0627\\u0646 \\u0646\\u0632\\u0648\\u0644 \\u0627\\u0644\\u0633\\u0648\\u0631\\u0629\",\"\\u0627\\u0644\\u0645\\u0642\\u0637\\u0639\",\"\\u062a\\u0641\\u0633\\u064a\\u0631 \\u0622\\u064a\\u0629\",\"\\u062a\\u0645\\u0647\\u064a\\u062f \\u0644\\u0644\\u0622\\u064a\\u0627\\u062a\",\"\\u062e\\u0627\\u062a\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0648\\u0631\\u0629\",\"\\u062a\\u0641\\u0633\\u064a\\u0631 \\u0627\\u0644\\u0628\\u0633\\u0645\\u0644\\u0629\",\"\\u062a\\u0645\\u0647\\u064a\\u062f \\u0644\\u0644\\u0645\\u0642\\u0637\\u0639\",\"\\u062a\\u0643\\u0645\\u0644\\u0629 \\u062a\\u0641\\u0633\\u064a\\u0631 \\u0627\\u0644\\u0622\\u064a\\u0629\",\"\\u0646\\u062c\\u0648\\u0645\",\"\\u0645\\u0642\\u062f\\u0645\\u0629 \\u0627\\u0644\\u0645\\u062c\\u0644\\u062f\",\"\\u0641\\u0635\\u0644\",\"\\u0627\\u0644\\u0628\\u0633\\u0645\\u0644\\u0629\",\"\\u062e\\u0627\\u062a\\u0645\\u0629 \\u0627\\u0644\\u0645\\u062c\\u0644\\u062f\",\"\\u062e\\u0627\\u062a\\u0645\\u0629 \\u0644\\u0644\\u0622\\u064a\\u0627\\u062a \\u0627\\u0644\\u0633\\u0627\\u0628\\u0642\\u0629\",\"\\u0627\\u0642\\u062a\\u0628\\u0627\\u0633\",\"\\u0641\\u0648\\u0627\\u0626\\u062f \\u0644\\u0644\\u0622\\u064a\\u0627\\u062a\",\"\\u0641\\u0648\\u0627\\u0626\\u062f \\u0644\\u0644\\u0633\\u0648\\u0631\\u0629\"]}"
+ ],
+ "tf:english_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tft:english_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tf:indonesian_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tft:indonesian_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tf:malay_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "tft:malay_mokhtasar": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ],
+ "list_ms_loc": [
+  200,
+  "{\"translations\":[]}"
+ ],
+ "lang_list": [
+  "ERR",
+  "HTTP Error 404: Not Found"
+ ]
+}

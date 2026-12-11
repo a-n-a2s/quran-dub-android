@@ -1,0 +1,19 @@
+{
+ "tafsirs": [
+  {
+   "key": "indonesian_saadi",
+   "direction": "ltr",
+   "language_iso_code": "id",
+   "version": "1.0.0",
+   "last_update": 1785148809,
+   "title": "إندونيسي",
+   "description": "",
+   "browse_url": "https://quranenc.com/en/browse/indonesian_saadi",
+   "sura_url": "https://quranenc.com/api/v1/tafsir/sura/indonesian_saadi/{sura}",
+   "aya_url": "https://quranenc.com/api/v1/tafsir/aya/indonesian_saadi/{sura}/{aya}",
+   "types_url": "https://quranenc.com/api/v1/tafsir/types/indonesian_saadi",
+   "range_url": "https://quranenc.com/api/v1/tafsir/range/indonesian_saadi/{from_sura}/{from_aya}/{to_sura}/{to_aya}",
+   "search_url": "https://quranenc.com/api/v1/tafsir/search/indonesian_saadi?term={term}"
+  }
+ ]
+}
