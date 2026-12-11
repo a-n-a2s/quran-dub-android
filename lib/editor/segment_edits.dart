@@ -149,7 +149,13 @@ SegmentEdit setBounds(List<RecitationSegment> segs, int index, double start,
     duration: duration,
   );
   final out = [...segs];
-  out[index] = segs[index].copyWith(start: b.start, end: b.end);
+  final old = segs[index];
+  // يوم 14 (بلاغ أنس 2026-12-11): النهاية التي يحرّكها المستخدم بيده هي نهاية
+  // العرض. كان نص الآية يبقى ظاهرًا بعد نهايتها الجديدة حتى بداية الآية التالية
+  // (قاعدة [OverlayTimeline])، فتقصير 1–7 إلى 1–5 لا يغيّر شيئًا في الفيديو.
+  // الآن يوضع حد العرض عند النهاية الجديدة، في المعاينة والتصدير.
+  final endMoved = (b.end - old.end).abs() > 1e-6;
+  out[index] = old.copyWith(start: b.start, end: b.end, holdUntil: endMoved ? b.end : null);
   return SegmentEdit(out, _identity(segs.length), focus: index);
 }
 
