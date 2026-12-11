@@ -460,6 +460,48 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
       }
     }
 
+    // يوم 13: الأجزاء المحذوفة من مساري الصوت = صمت في الناتج، والمحفوظة بمستواها.
+    if (c['audioKeep'] == true && plan.hasAudio) {
+      final tmp = Directory('${outDir}/wavk_$name')..createSync(recursive: true);
+      final cache = <String, WavAudio>{};
+      Future<double> rmsK(String path, double from, double to) async {
+        final a = cache[path] ??= WavAudio.decode(File(await NativeAudioDecoder.ensureWav(path, tmp)).readAsBytesSync());
+        final i0 = (from * a.sampleRate).round().clamp(0, a.samples.length);
+        final i1 = (to * a.sampleRate).round().clamp(i0, a.samples.length);
+        var acc = 0.0;
+        for (var i = i0; i < i1; i++) {
+          acc += a.samples[i] * a.samples[i];
+        }
+        return i1 > i0 ? math.sqrt(acc / (i1 - i0)) : 0;
+      }
+
+      final vg = plan.audio.videoGain, eg = plan.audio.externalGain;
+      final vKeep = plan.videoKeep, eKeep = plan.externalKeep;
+      bool inK(List<(double, double)>? k, double t) => k == null || k.any((r) => t >= r.$1 && t < r.$2);
+      final windows = <Map<String, Object?>>[];
+      for (final w in (c['audioWindows'] as List)) {
+        final a = (w[0] as num).toDouble(), b = (w[1] as num).toDouble();
+        final mid = (a + b) / 2;
+        final v = vg > 0 && inK(vKeep, mid) ? vg * await rmsK(videoPath, trimStart + a, trimStart + b) : 0.0;
+        final e = eg > 0 && inK(eKeep, mid) && input.externalAudioPath != null
+            ? eg * await rmsK(input.externalAudioPath!, trimStart + a, trimStart + b)
+            : 0.0;
+        final want = math.sqrt(v * v + e * e);
+        final got = await rmsK(out, a, b);
+        windows.add({'from': a, 'to': b, 'want': want, 'got': got});
+        if (want < 1e-4) {
+          if (got > 0.01) problems.add('صوت في جزء محذوف [$a–$b]: ${got.toStringAsFixed(4)}');
+        } else {
+          final r = got / want;
+          if (r < 0.6 || r > 1.5) {
+            problems.add('مستوى [$a–$b] ${got.toStringAsFixed(4)} بدل ${want.toStringAsFixed(4)}');
+          }
+        }
+      }
+      result['audioWindows'] = windows;
+      result['audioKeep'] = plan.toJson()['audioKeep'];
+    }
+
     if (workDir != null) {
       try {
         Directory(workDir).deleteSync(recursive: true);

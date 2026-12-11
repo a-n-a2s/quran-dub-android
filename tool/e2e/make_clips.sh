@@ -58,6 +58,7 @@ cat > cases.json <<'J'
   {"name": "audio_muted", "file": "portrait_dark.mp4", "color": "white", "tools": {"originalMuted": true}},
   {"name": "audio_low_30", "file": "portrait_dark.mp4", "color": "white", "tools": {"originalVolume": 0.3}, "audioLevel": true},
   {"name": "mix_recite_video", "file": "portrait_dark.mp4", "audio": "recite.m4a", "color": "white", "tools": {"originalVolume": 0.5, "recitationVolume": 0.8}, "audioLevel": true},
+  {"name": "tracks_trim_cut_audio", "file": "portrait_dark.mp4", "audio": "recite.m4a", "color": "white", "tools": {"trimStart": 1.0, "trimEnd": 6.5, "originalVolume": 1.0, "recitationVolume": 1.0, "originalKeep": [[0, 3], [4.5, 7]], "recitationKeep": [[0, 4], [5, 7]]}, "audioKeep": true, "audioWindows": [[0.3, 1.7], [2.2, 2.8], [3.6, 3.9], [4.2, 5.3]]},
   {"name": "darken_30_trim_mix", "file": "portrait_mid.mp4", "audio": "recite.m4a", "color": "white", "tools": {"trimStart": 0.8, "darken": 0.3, "originalVolume": 1.0, "recitationVolume": 1.0}, "audioLevel": true}
 ]
 J

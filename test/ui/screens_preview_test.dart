@@ -797,6 +797,11 @@ void main() {
       expect(find.byType(Switch), findsNothing); // أدوات المطوّر أُزيلت
       await _shot(t, '20_settings_${lang.name}');
 
+      // يوم 13: صفحة المصادر ضمن فحص "لا نص مقصوص".
+      await t.pumpWidget(_app(const SourcesScreen()));
+      await _settle(t);
+      expect(clipped(t), isEmpty, reason: 'المصادر ${lang.name}');
+
       await t.pumpWidget(_app(const AboutDeveloperScreen()));
       await _settle(t);
       expect(clipped(t), isEmpty, reason: 'صانع التطبيق ${lang.name}');

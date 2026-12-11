@@ -22,6 +22,7 @@ import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart';
 import '../ui/app_settings.dart';
 import 'sources_screen.dart';
+import '../minutes/export_minutes.dart';
 import '../platform/video_exporter.dart';
 import '../projects/project_media.dart';
 import '../ui/app_theme.dart';
@@ -641,6 +642,11 @@ class HomePage extends StatelessWidget {
               ],
             ),
           ),
+        ),
+        // يوم 13: عدّاد دقائق التصدير (مؤقت لحد يوم 16)، شريحة صغيرة.
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+          sliver: SliverToBoxAdapter(child: Align(alignment: AlignmentDirectional.centerStart, child: MinutesChip())),
         ),
         // ── الصفحة الأولى: الخياران الكبيران ──
         SliverPadding(
@@ -1333,5 +1339,103 @@ class SettingsPage extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+
+/// يوم 13: شريحة دقائق التصدير بالرئيسية (القسم 14.7: خانة تفاعلية). الكبسة تفتح
+/// خيارين: "اشترك" (قريبًا، بلا أي كود دفع حتى يوم 17) أو "تحميل ملف أو تصوير".
+/// عرض فقط: لا تمنح دقائق ولا تمنع تصديرًا.
+class MinutesChip extends StatefulWidget {
+  const MinutesChip({super.key});
+
+  @override
+  State<MinutesChip> createState() => _MinutesChipState();
+}
+
+class _MinutesChipState extends State<MinutesChip> {
+  ExportMinutesStore? _store;
+
+  @override
+  void initState() {
+    super.initState();
+    AppSettings.minutes().then((s) {
+      if (mounted) setState(() => _store = s);
+    }).catchError((_) {});
+  }
+
+  Future<void> _open() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(ctx.tr('minutes.sheetTitle'),
+                  style: const TextStyle(fontFamily: kUiFont, fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Text(ctx.tr('minutes.sheetBody'), style: const TextStyle(fontFamily: kUiFont, fontSize: 13.5, height: 1.5)),
+              const SizedBox(height: 16),
+              GoldButton(
+                key: const ValueKey('minutes-subscribe'),
+                onPressed: () => Navigator.pop(ctx, 'subscribe'),
+                icon: Icons.workspace_premium_rounded,
+                label: ctx.tr('minutes.subscribe'),
+              ),
+              const SizedBox(height: 10),
+              GoldOutlineButton(
+                key: const ValueKey('minutes-upload'),
+                onPressed: () => Navigator.pop(ctx, 'upload'),
+                icon: Icons.upload_file_rounded,
+                label: ctx.tr('minutes.upload'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'subscribe') {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('minutes.soon'))));
+    } else if (choice == 'upload') {
+      await ProjectLauncher.chooseSource(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    final st = _store;
+    Widget chip(ExportMinutes? m) {
+      final mins = m == null ? 0.0 : m.at(DateTime.now()).minutes;
+      final shown = mins < 10 ? mins.toStringAsFixed(1) : mins.round().toString();
+      return Material(
+        color: AyahColors.gold.withValues(alpha: 0.12),
+        shape: StadiumBorder(side: BorderSide(color: AyahColors.gold.withValues(alpha: 0.55))),
+        child: InkWell(
+          key: const ValueKey('home-minutes-chip'),
+          customBorder: const StadiumBorder(),
+          onTap: _open,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.timer_outlined, size: 18, color: p.accentText),
+              const SizedBox(width: 6),
+              Flexible(
+                child: FitText(context.tr('minutes.chip', {'m': context.strings.digits(shown)}),
+                    style: TextStyle(fontFamily: kUiFont, fontSize: 13, fontWeight: FontWeight.w600, color: p.text)),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    if (st == null) return chip(null);
+    return ValueListenableBuilder<ExportMinutes>(valueListenable: st.value, builder: (_, m, __) => chip(m));
   }
 }

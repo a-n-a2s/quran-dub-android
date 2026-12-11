@@ -332,6 +332,23 @@ const Map<String, List<String>> kStrings = {
     'Ruang tidak mencukupi untuk menyimpan salinan video dalam projek (kira-kira {mb} MB diperlukan). Fail asal akan digunakan, jadi simpan fail itu pada peranti anda.',
     'Ruang tidak cukup untuk menyimpan salinan video di proyek (perlu sekitar {mb} MB). File asli akan digunakan, jadi simpan file itu di perangkat Anda.',
   ],
+  // ───────────── يوم 13: عدّاد دقائق التصدير (مؤقت) ─────────────
+  'minutes.chip': ['دقائق التصدير هذا الشهر: {m}', 'Export minutes this month: {m}', 'Minit eksport bulan ini: {m}', 'Menit ekspor bulan ini: {m}'],
+  'minutes.sheetTitle': ['دقائق التصدير', 'Export minutes', 'Minit eksport', 'Menit ekspor'],
+  'minutes.sheetBody': [
+    'يُحسب وقت الفيديو الذي تصدّره فقط؛ التحليل والمعاينة مجانيان دائمًا.',
+    'Only the length of the videos you export is counted; analysis and preview are always free.',
+    'Hanya tempoh video yang anda eksport dikira; analisis dan pratonton sentiasa percuma.',
+    'Hanya durasi video yang Anda ekspor yang dihitung; analisis dan pratinjau selalu gratis.',
+  ],
+  'minutes.subscribe': ['اشترك', 'Subscribe', 'Langgan', 'Berlangganan'],
+  'minutes.upload': ['تحميل ملف أو تصوير', 'Upload a file or record', 'Muat naik fail atau rakam', 'Unggah file atau rekam'],
+  'minutes.soon': [
+    'الاشتراك عبر Google Play قريبًا.',
+    'Subscriptions through Google Play are coming soon.',
+    'Langganan melalui Google Play akan datang tidak lama lagi.',
+    'Langganan melalui Google Play segera hadir.',
+  ],
   'settings.version': ['آية ستوديو • نسخة تجريبية', 'Ayah Studio • Beta version', 'Ayah Studio • Versi beta', 'Ayah Studio • Versi beta'],
 
   // ───────────── عن صانع التطبيق ─────────────

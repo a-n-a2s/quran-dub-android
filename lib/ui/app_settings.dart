@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../l10n/app_lang.dart';
+import '../minutes/export_minutes.dart';
 import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart';
 
@@ -137,4 +138,25 @@ class AppSettings {
   }
 
   static void projectsChanged() => projectsRevision.value++;
+
+  // ───── يوم 13: عدّاد دقائق التصدير (محلي ومؤقت لحد يوم 16) ─────
+  static ExportMinutesStore? _minutes;
+  static Future<ExportMinutesStore>? _minutesLoading;
+
+  @visibleForTesting
+  static set minutesStoreForTest(ExportMinutesStore? s) {
+    _minutes = s;
+    _minutesLoading = s == null ? null : Future.value(s);
+  }
+
+  static Future<ExportMinutesStore> minutes() => _minutesLoading ??= () async {
+        final dir = await getApplicationSupportDirectory();
+        final st = ExportMinutesStore(File('${dir.path}/export_minutes.json'));
+        await st.load();
+        return _minutes = st;
+      }();
+
+  /// تسجيل تصدير ناجح (المعرّف يمنع الحساب مرتين).
+  static Future<void> recordExport(String id, double seconds) async =>
+      (await minutes()).record(id, seconds);
 }

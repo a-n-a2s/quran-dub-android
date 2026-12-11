@@ -10,6 +10,7 @@ import '../export/export_plan.dart';
 import '../export/export_request.dart';
 import '../export/export_settings.dart';
 import '../export/export_status.dart';
+import '../ui/app_settings.dart';
 import '../export/overlay_renderer.dart';
 import '../overlay/overlay_colors.dart';
 import '../overlay/overlay_metrics.dart';
@@ -101,6 +102,12 @@ class _ExportScreenState extends State<ExportScreen> {
   void _reportFinished(ExportStatus s) {
     if (_finishedReported) return;
     _finishedReported = true;
+    // يوم 13: عدّاد دقائق التصدير المحلي (عرض فقط؛ التحقق الحقيقي بالخادم يوم 16–17).
+    if (s.phase == ExportPhase.done) {
+      final secs = s.durationMs != null ? s.durationMs! / 1000 : (_plan?.durationSeconds ?? 0);
+      AppSettings.recordExport(s.id ?? _activeId ?? '${DateTime.now().microsecondsSinceEpoch}', secs)
+          .catchError((_) {});
+    }
     widget.onFinished?.call(s, _plan, _workDir);
   }
 
