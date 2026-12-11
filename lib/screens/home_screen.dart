@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/strings.dart';
 import '../profile/user_profile.dart';
+import '../projects/project_media.dart';
 import '../ui/app_settings.dart';
 import 'sources_screen.dart';
 import '../ui/app_theme.dart';
