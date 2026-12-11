@@ -28,6 +28,8 @@ import 'package:quran_dub/pipeline/recitation_segment.dart';
 import 'package:quran_dub/profile/user_profile.dart';
 import 'package:quran_dub/projects/recent_projects.dart';
 import 'package:quran_dub/screens/about_developer_screen.dart';
+import 'package:quran_dub/screens/sources_screen.dart';
+import 'package:quran_dub/editor/media_tracks.dart';
 import 'package:quran_dub/screens/adhkar_screen.dart';
 import 'package:quran_dub/screens/home_screen.dart';
 import 'package:quran_dub/screens/mushaf/ayah_actions_sheet.dart';
@@ -809,4 +811,73 @@ void main() {
       expect(clipped(t), isEmpty, reason: 'الترحيب ${lang.name}');
     });
   }
+
+  // ---------------- يوم 13 ----------------
+  for (final lang in AppLang.values) {
+    testWidgets('صفحة المصادر (${lang.code})', (t) async {
+      await phone(t);
+      AppSettings.lang.value = lang;
+      AppSettings.dark.value = true;
+      await t.pumpWidget(_app(const SourcesScreen()));
+      await _settle(t);
+      // الترجمات من TranslationCatalog: الاسم والإصدار ظاهران.
+      expect(find.textContaining('Saheeh International'), findsWidgets);
+      expect(find.textContaining('1.1.2'), findsWidgets);
+      expect(find.textContaining('QuranEnc.com'), findsWidgets);
+      if (lang == AppLang.ar || lang == AppLang.en) await _shot(t, '40_sources_${lang.code}');
+      await t.scrollUntilVisible(find.byKey(const ValueKey('sources-licenses')), 300,
+          scrollable: find.byType(Scrollable).first);
+      await _settle(t);
+      if (lang == AppLang.ar || lang == AppLang.en) await _shot(t, '40b_sources_${lang.code}_end');
+      AppSettings.lang.value = AppLang.ar;
+    });
+  }
+
+  testWidgets('الخط الزمني: مسار الفيديو ومسارا الصوت (يوم 13)', (t) async {
+    await phone(t);
+    AppSettings.lang.value = AppLang.ar;
+    final playhead = ValueNotifier<double>(5.2);
+    final peaks = WaveformPeaks([for (var i = 0; i < 400; i++) (0.2 + 0.7 * ((i * 37) % 11) / 10).clamp(0, 1).toDouble()], 0.04, 16);
+    Widget tl({MediaTrack? track, int? piece}) => Container(
+          color: const Color(0xFF071A13),
+          padding: const EdgeInsets.only(top: 6),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: EditorTimeline(
+              segments: [
+                _a(50, 27, 0.4, 2.6, 'قَالَ قَرِينُهُۥ', part: 1, parts: 2),
+                _a(50, 27, 2.6, 4.2, 'كَانَ فِي ضَلَٰلِۭ بَعِيدࣲ', part: 2, parts: 2),
+                _a(50, 28, 4.2, 7.5, 'قَالَ لَا تَخۡتَصِمُواْ'),
+              ],
+              duration: 16,
+              peaks: peaks,
+              thumbs: const [],
+              playhead: playhead,
+              selectedIndex: null,
+              onScrubStart: () {},
+              onScrub: (_) {},
+              onScrubEnd: () {},
+              onSelect: (_) {},
+              onHandleStart: (_, __) {},
+              onDragHandle: (_, __, ___) {},
+              onHandleEnd: () {},
+              onAdd: () {},
+              trimStart: 1.0,
+              trimEnd: 14,
+              originalPieces: const [(0.0, 16.0)],
+              recitationPieces: const [(0.0, 5.0), (6.5, 16.0)],
+              originalMuted: true,
+              selectedTrack: track,
+              selectedPiece: piece,
+              onSelectTrack: (_, __) {},
+            ),
+          ),
+        );
+    await t.pumpWidget(_app(Scaffold(
+      backgroundColor: const Color(0xFF020E0A),
+      body: SafeArea(child: Column(children: [const SizedBox(height: 40), tl(track: MediaTrack.recitation, piece: 1), const SizedBox(height: 30), tl(track: MediaTrack.video, piece: 0)])),
+    )));
+    await _settle(t);
+    await _shot(t, '41_timeline_tracks');
+  });
 }

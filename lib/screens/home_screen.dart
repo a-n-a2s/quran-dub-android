@@ -21,6 +21,7 @@ import '../platform/video_info.dart';
 import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart';
 import '../ui/app_settings.dart';
+import 'sources_screen.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import '../ui/language_picker.dart';
@@ -1273,10 +1274,8 @@ class SettingsPage extends StatelessWidget {
               const Divider(height: 1),
               tile(Icons.menu_book_rounded, context.tr('settings.sources'),
                   context.tr('settings.sourcesSub'),
-                  onTap: () => showLicensePage(
-                      context: context,
-                      applicationName: context.tr('app.name'),
-                      applicationVersion: '0.1.0')),
+                  onTap: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => const SourcesScreen()))),
             ],
           ),
         ),
