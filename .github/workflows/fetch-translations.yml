@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 tool/translations/fetch_surah_names.py "$RUNNER_TEMP/out"
           python3 tool/translations/fetch_quranenc.py "$RUNNER_TEMP/out"
+          python3 tool/translations/probe_quranenc.py "$RUNNER_TEMP/out" || true
       - name: نشر على فرع translation-data
         run: |
           set -e
