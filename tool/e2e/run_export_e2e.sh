@@ -12,7 +12,7 @@ flutter test integration_test/export_e2e_test.dart -d emulator-5554 --reporter e
 PID=$!
 # يوم 14: سجل التجربة ومساحة القرص والذاكرة يظهروا بسجل الـ CI أول بأول،
 # عشان لو جهاز GitHub انطفى بنص التجربة نعرف وين وصلت وليش.
-( sleep 5; tail -n +1 -F "$OUT/flutter_test.log" 2>/dev/null | grep --line-buffered -E "E2E_CASE|E2E_PROBLEM|^[0-9]+:[0-9]+ \+|Exception|Error" | cut -c1-300 ) &
+( sleep 5; tail -n +1 -F --pid=$PID "$OUT/flutter_test.log" 2>/dev/null | grep --line-buffered -E "E2E_CASE|E2E_PROBLEM|^[0-9]+:[0-9]+ \+|Exception|Error" | cut -c1-300 ) &
 TAILPID=$!
 ( while kill -0 $PID 2>/dev/null; do
     echo "== $(date -u +%H:%M:%S) disk: $(df -h "$HOME" | tail -1 | awk '{print $4" free of "$2}') mem: $(free -m | awk '/Mem:/{print $7" MB available of "$2}')"
@@ -70,7 +70,11 @@ adb shell run-as $PKG ls -la files/e2e_in
 ) &
 wait $PID
 CODE=$?
-kill $TAILPID $MONPID 2>/dev/null || true
+# يوم 14: كل عمليات الخلفية (tail وgrep والمراقبة) لازم تموت هون. tail -F كان
+# يضل شغّال بعد ما تخلص التجربة وماسك مخرج الخطوة، فأداة GitHub تستنى لحد ما
+# يخلص وقت الخطوة (45 دقيقة) مع إنه كل الحالات نجحت.
+for j in $(jobs -p) $TAILPID $MONPID; do pkill -P "$j" 2>/dev/null; kill "$j" 2>/dev/null; done
+pkill -f "tail -n [+]1 -F" 2>/dev/null || true
 cat "$OUT/flutter_test.log" | grep -v "^I/flutter.*E2E_SUMMARY" | tail -200
 adb pull /sdcard/Movies/AyahStudio "$OUT/gallery" >/dev/null 2>&1 || echo "ما في Movies/AyahStudio"
 adb logcat -d -s AyahExport:* Transformer:* MediaCodec:* > "$OUT/logcat_export.txt" 2>/dev/null || true
@@ -78,6 +82,7 @@ cat "$OUT/background_check.txt" 2>/dev/null || true
 grep -h "E2E_CASE" "$OUT/flutter_test.log" | sed 's/.*E2E_CASE //' > "$OUT/cases.jsonl" || true
 # يوم 14: إغلاق المحاكي من أداة GitHub علّق مرة 48 دقيقة بعد نجاح كل الحالات،
 # فبنسكّره هون بأنفسنا ومع حد زمني.
+for j in $(jobs -p); do pkill -P "$j" 2>/dev/null; kill "$j" 2>/dev/null; done
 timeout 20 adb emu kill >/dev/null 2>&1 || true
 sleep 5
 pkill -9 -f qemu-system 2>/dev/null || true
