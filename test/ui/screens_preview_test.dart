@@ -1,3 +1,4 @@
+import 'dart:async';
 // لقطات للواجهة الجديدة (للمراجعة البصرية، مش مقارنة golden): بترسم الشاشات
 // بالخطوط الحقيقية وبتحفظها PNG بـ build/ui_preview (بترتفع كـ artifact بالـ CI).
 // الهدف: نشوف الشكل بدون جهاز. الاختبار بينجح طالما الرسم ما فيه أخطاء.
@@ -42,6 +43,9 @@ import 'package:quran_dub/ui/age_ruler.dart';
 import 'package:quran_dub/ui/app_settings.dart';
 import 'package:quran_dub/ui/app_theme.dart';
 import 'package:quran_dub/ui/ayah_widgets.dart';
+import 'package:quran_dub/pipeline/project_input.dart';
+import 'package:quran_dub/screens/overlay_editor_screen.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 Future<void> _font(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -885,4 +889,115 @@ void main() {
     await _settle(t);
     await _shot(t, '41_timeline_tracks');
   });
+
+  // يوم 14: المحرر الحقيقي (مش تركيب) بمشغّل فيديو وهمي، بالأربع لغات:
+  // تبويب العناصر بخيارات الترجمة، ولوحة دقة التصدير.
+  for (final lang in AppLang.values) {
+    testWidgets('المحرر الحقيقي (${lang.code}): تبويب العناصر بالترجمة ودقة التصدير', (t) async {
+      await phone(t);
+      VideoPlayerPlatform.instance = _FakeVideoPlatform();
+      AppSettings.lang.value = lang;
+      final segs = [
+        _a(50, 27, 0.4, 2.9, 'قَالَ قَرِينُهُۥ رَبَّنَا مَآ أَطۡغَيۡتُهُۥ وَلَٰكِن', part: 1, parts: 2),
+        _a(50, 27, 2.9, 5.2, 'كَانَ فِي ضَلَٰلِۭ بَعِيدࣲ', part: 2, parts: 2),
+        _a(50, 28, 5.6, 9.8, 'قَالَ لَا تَخۡتَصِمُواْ لَدَيَّ وَقَدۡ قَدَّمۡتُ إِلَيۡكُم بِٱلۡوَعِيدِ'),
+      ];
+      await t.pumpWidget(_app(OverlayEditorScreen(
+        input: const ProjectInput(
+          videoPath: '/nonexistent/preview.mp4',
+          source: VideoSource.gallery,
+          videoInfo: VideoInfo(
+              width: 1080, height: 1920, rotationDegrees: 0, durationMs: 16000, fps: 30, hasAudioTrack: true),
+        ),
+        segments: segs,
+      )));
+      await _settle(t);
+      await _shot(t, '42_editor_${lang.code}');
+
+      // تبويب العناصر، وتشغيل ترجمة الآية (تظهر أزرار اللغات وخيار التقسيم).
+      final elements = find.text(AppStrings(lang).t('tool.elements'));
+      expect(elements, findsWidgets);
+      await t.tap(elements.first);
+      await _settle(t);
+      final sw = find.byKey(const ValueKey('tr-switch-ayah'));
+      await t.ensureVisible(sw);
+      await t.tap(sw);
+      await _settle(t);
+      expect(find.byKey(const ValueKey('tr-lang-en')), findsOneWidget);
+      // مفتاح ترجمة الآية أول اللوحة: أزرار اللغات وخيار التقسيم تحته.
+      Scrollable.ensureVisible(t.element(sw), alignment: 0.0);
+      await _settle(t);
+      await _shot(t, '43_elements_translation_${lang.code}');
+      expect(t.takeException(), isNull);
+
+      // لوحة دقة التصدير (زر بجانب "تصدير").
+      await t.tap(find.byIcon(Icons.check_rounded).first);
+      await _settle(t);
+      await t.tap(find.byKey(const ValueKey('ed.quality')));
+      await _settle(t);
+      expect(find.text('4K'), findsOneWidget);
+      await _shot(t, '44_export_quality_${lang.code}');
+      expect(t.takeException(), isNull);
+
+      await t.pumpWidget(const SizedBox());
+      await _settle(t);
+      AppSettings.lang.value = AppLang.ar;
+    });
+  }
+}
+
+/// مشغّل فيديو وهمي: "يجهز" فورًا بمدة 16 ثانية، والعرض تدرّج ألوان.
+class _FakeVideoPlatform extends VideoPlayerPlatform {
+  int _next = 1;
+  final _events = <int, StreamController<VideoEvent>>{};
+
+  @override
+  Future<void> init() async {}
+  @override
+  Future<int?> create(DataSource dataSource) async => _make();
+  @override
+  Future<int?> createWithOptions(VideoCreationOptions options) async => _make();
+  int _make() {
+    final id = _next++;
+    _events[id] = StreamController<VideoEvent>();
+    scheduleMicrotask(() => _events[id]!.add(VideoEvent(
+        eventType: VideoEventType.initialized,
+        duration: const Duration(seconds: 16),
+        size: const Size(1080, 1920))));
+    return id;
+  }
+
+  @override
+  Stream<VideoEvent> videoEventsFor(int playerId) => _events[playerId]!.stream;
+  @override
+  Future<void> dispose(int playerId) async => _events.remove(playerId)?.close();
+  @override
+  Future<void> setLooping(int playerId, bool looping) async {}
+  @override
+  Future<void> play(int playerId) async {}
+  @override
+  Future<void> pause(int playerId) async {}
+  @override
+  Future<void> setVolume(int playerId, double volume) async {}
+  @override
+  Future<void> seekTo(int playerId, Duration position) async {}
+  @override
+  Future<void> setPlaybackSpeed(int playerId, double speed) async {}
+  @override
+  Future<Duration> getPosition(int playerId) async => const Duration(milliseconds: 3400);
+  @override
+  Future<void> setMixWithOthers(bool mixWithOthers) async {}
+  @override
+  Widget buildView(int playerId) => _view();
+  @override
+  Widget buildViewWithOptions(VideoViewOptions options) => _view();
+  Widget _view() => const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF3A5A78), Color(0xFF9B7B5C), Color(0xFF2B2B2B)],
+          ),
+        ),
+      );
 }

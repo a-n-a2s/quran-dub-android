@@ -31,6 +31,8 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # يوم 14: مشغّل فيديو وهمي لرسم المحرر الحقيقي بلقطات الاختبار.
+  video_player_platform_interface: ^6.9.0
 
 flutter:
   uses-material-design: true

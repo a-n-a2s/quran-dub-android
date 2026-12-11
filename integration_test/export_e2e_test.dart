@@ -30,12 +30,14 @@ import 'package:quran_dub/overlay/overlay_colors.dart';
 import 'package:quran_dub/overlay/overlay_frame.dart';
 import 'package:quran_dub/overlay/overlay_layout.dart';
 import 'package:quran_dub/overlay/overlay_style.dart';
+import 'package:quran_dub/overlay/overlay_translation.dart';
 import 'package:quran_dub/pipeline/project_input.dart';
 import 'package:quran_dub/pipeline/quran_text_source.dart';
 import 'package:quran_dub/pipeline/recitation_segment.dart';
 import 'package:quran_dub/pipeline/segment_factory.dart';
 import 'package:quran_dub/platform/video_info.dart';
 import 'package:quran_dub/screens/export_screen.dart';
+import 'package:quran_dub/translations/translation_repository.dart';
 
 import '../test/export/fixtures.dart';
 
@@ -144,6 +146,9 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 45)));
 }
 
+/// عدد كتل النص بصورة أول مقطع لكل حالة (يوم 14، لمقارنة حالة الترجمة).
+final _blocksByCase = <String, int>{};
+
 Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> c,
     String inDir, String outDir) async {
   final name = c['name'] as String;
@@ -180,10 +185,21 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
     }
     // يوم 11: أدوات الفيديو (قص، صوت، دمج، تغميق) من cases.json.
     final tools = c['tools'] == null ? null : VideoTools.fromJson(c['tools']);
+    OverlayTranslationTexts? trTexts;
+    if (c['translation'] != null) {
+      trTexts = await TranslationRepository.instance.textsFor(style.translation);
+      final t = style.translation;
+      final seg = segments.firstWhere((x) => x.surah != null && x.ayah != null);
+      result['trAyah'] = t.ayah == null ? null : trTexts.ayahText(t.ayah!, seg.surah!, seg.ayah!);
+      result['trTafsir'] = t.tafsir == null ? null : trTexts.tafsirText(t.tafsir!, seg.surah!, seg.ayah!);
+      if (t.ayah != null && result['trAyah'] == null) problems.add('ترجمة الآية ما انحمّلت (${t.ayah})');
+      if (t.tafsir != null && result['trTafsir'] == null) problems.add('ترجمة التفسير ما انحمّلت (${t.tafsir})');
+    }
     final req = ExportRequest(
         input: input,
         segments: segments,
         style: style,
+        translations: trTexts,
         surahNames: _surahNames,
         keepWorkFiles: true,
         tools: tools,
@@ -264,6 +280,36 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
       final short = W < H ? W : H;
       result['quality'] = q;
       if ((short - q).abs() > 2) problems.add('الدقة: أقصر ضلع $short بدل $q');
+    }
+
+    // يوم 14: عدد كتل النص (مفصولة بأسطر فاضية) بصورة نص أول مقطع. حالة
+    // الترجمة لازم يكون فيها كتل أكثر من نفس الحالة بلا ترجمة (compareBlocks).
+    // الفحص التالي بيقارن الناتج بالصورة نفسها، فالترجمة لازم تطلع بالفيديو كمان.
+    {
+      final ov0 = await decodePngRgba(File(plan.cues.first.png).readAsBytesSync());
+      var blocks = 0, gap = 99;
+      for (var y = 0; y < plan.band.height; y++) {
+        var ink = false;
+        for (var x = 0; x < W && !ink; x++) {
+          if (ov0[(y * W + x) * 4 + 3] > 40) ink = true;
+        }
+        if (ink) {
+          if (gap >= 6) blocks++;
+          gap = 0;
+        } else {
+          gap++;
+        }
+      }
+      result['textBlocks'] = blocks;
+      _blocksByCase[name] = blocks;
+      final base = _blocksByCase[c['compareBlocks']];
+      if (c['compareBlocks'] != null) {
+        if (base == null) {
+          problems.add('حالة المقارنة ${c['compareBlocks']} ما اشتغلت قبل');
+        } else if (blocks <= base) {
+          problems.add('كتل النص $blocks مش أكثر من $base بلا ترجمة (الترجمة ما انرسمت؟)');
+        }
+      }
     }
 
     // 2) الإطارات: النص بمكانه وبشكله (منتصف كل مقطع + نص الـ fade).
@@ -587,7 +633,16 @@ OverlayStyle _styleFor(Map<String, dynamic> c) {
         if ((v as Map)[e.name] is num) e: (v[e.name] as num).toDouble()
     };
   });
+  // يوم 14: ترجمة فوق الفيديو {"ayah": "en", "tafsir": "id"} (نصوص QuranEnc من الأصول).
+  final tr = c['translation'] as Map<String, dynamic>?;
+  final translation = tr == null
+      ? const OverlayTranslation()
+      : OverlayTranslation(ayah: tr['ayah'] as String?, tafsir: tr['tafsir'] as String?);
+  if (translation.ayah != null) {
+    layout = layout.update(OverlayElement.translation, (p) => p.copyWith(enabled: true));
+  }
   return OverlayStyle(
+    translation: translation,
     segmentScales: segScales,
     color: c['color'] == 'black' ? OverlayTextColor.black : OverlayTextColor.white,
     shadowStrength: (c['shadowStrength'] as num?)?.toDouble() ??

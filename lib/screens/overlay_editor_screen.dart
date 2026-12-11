@@ -737,16 +737,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 8),
-                Center(
-                  child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                          color: Colors.white24, borderRadius: BorderRadius.circular(2))),
-                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 2),
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 2),
                   child: FitText(context.tr('eq.title'),
                       style: const TextStyle(
                           fontFamily: kUiFont,
@@ -2151,54 +2143,58 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         border: Border(top: BorderSide(color: Color(0x40DDB45C))),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: 50,
-            child: Row(
-              children: [
-                const SizedBox(width: 16),
-                Icon(t.icon, color: _gold, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(t.label(context),
-                      style: const TextStyle(
-                          fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
-                ),
-                IconButton(
-                  tooltip: context.tr('ed.done'),
-                  onPressed: _closeTool,
-                  icon: Container(
-                    width: 34,
-                    height: 34,
-                    decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AyahColors.goldVertical),
-                    child: const Icon(Icons.check_rounded, color: AyahColors.ink, size: 22),
+      // Material شفاف فوق خلفية اللوحة: أثر الضغط على مفاتيح العناصر يظهر.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 50,
+              child: Row(
+                children: [
+                  const SizedBox(width: 16),
+                  Icon(t.icon, color: _gold, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(t.label(context),
+                        style: const TextStyle(
+                            fontFamily: kUiFont, fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
-                ),
-                const SizedBox(width: 6),
-              ],
+                  IconButton(
+                    tooltip: context.tr('ed.done'),
+                    onPressed: _closeTool,
+                    icon: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AyahColors.goldVertical),
+                      child: const Icon(Icons.check_rounded, color: AyahColors.ink, size: 22),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+              ),
             ),
-          ),
-          if (_selectedSegment != null &&
-              _selectedSegment! < _segments.length &&
-              _segments[_selectedSegment!].isVisible &&
-              t != _Tool.details &&
-              t != _Tool.split &&
-              !_isVideoTool(t))
-            _scopeBar(),
-          if (!_can && t != _Tool.templates && t != _Tool.details && t != _Tool.split && !_isVideoTool(t))
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _Note(context.tr('ed.paidNote')),
+            if (_selectedSegment != null &&
+                _selectedSegment! < _segments.length &&
+                _segments[_selectedSegment!].isVisible &&
+                t != _Tool.details &&
+                t != _Tool.split &&
+                !_isVideoTool(t))
+              _scopeBar(),
+            if (!_can && t != _Tool.templates && t != _Tool.details && t != _Tool.split && !_isVideoTool(t))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _Note(context.tr('ed.paidNote')),
+              ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: body,
+              ),
             ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: body,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -2847,8 +2843,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
                 key: const ValueKey('tr-ayah-split'),
                 showSelectedIcon: false,
                 segments: [
-                  ButtonSegment(value: true, label: Text(context.tr('trn.splitParts'))),
-                  ButtonSegment(value: false, label: Text(context.tr('trn.splitFull'))),
+                  // سطر واحد يصغر عند الحاجة: لا قص بالملايوية الطويلة.
+                  ButtonSegment(
+                      value: true,
+                      label: FitText(context.tr('trn.splitParts'), alignment: Alignment.center)),
+                  ButtonSegment(
+                      value: false,
+                      label: FitText(context.tr('trn.splitFull'), alignment: Alignment.center)),
                 ],
                 selected: {t.ayahSplit},
                 onSelectionChanged:

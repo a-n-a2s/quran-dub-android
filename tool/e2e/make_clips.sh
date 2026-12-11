@@ -65,6 +65,7 @@ cat > cases.json <<'J'
   {"name": "tracks_trim_cut_audio", "file": "portrait_dark.mp4", "audio": "recite.m4a", "color": "white", "tools": {"trimStart": 1.0, "trimEnd": 6.5, "originalVolume": 1.0, "recitationVolume": 1.0, "originalKeep": [[0, 3], [4.5, 7]], "recitationKeep": [[0, 4], [5, 7]]}, "audioKeep": true, "audioWindows": [[0.3, 1.7], [2.2, 2.8], [3.6, 3.9], [4.2, 5.3]]},
   {"name": "recitation_offset_late", "file": "portrait_dark.mp4", "audio": "recite_gap.m4a", "color": "white", "tools": {"originalMuted": true, "recitationVolume": 1.0, "trimStart": 0.5, "recitationOffset": 1.5}, "audioKeep": true, "audioWindows": [[0.2, 0.8], [1.3, 3.7], [4.2, 4.8], [5.3, 6.2]]},
   {"name": "recitation_offset_early_mix", "file": "portrait_dark.mp4", "audio": "recite_gap.m4a", "color": "white", "tools": {"originalVolume": 0.5, "recitationVolume": 1.0, "recitationOffset": -2.0}, "audioKeep": true, "audioWindows": [[0.2, 0.8], [1.2, 1.8], [2.3, 4.5]]},
+  {"name": "translation_en_ayah_id_tafsir", "file": "portrait_dark.mp4", "color": "white", "translation": {"ayah": "en", "tafsir": "id"}, "compareBlocks": "portrait_white"},
   {"name": "quality_480_landscape", "file": "landscape_mid.mp4", "color": "white", "quality": 480},
   {"name": "darken_30_trim_mix", "file": "portrait_mid.mp4", "audio": "recite.m4a", "color": "white", "tools": {"trimStart": 0.8, "darken": 0.3, "originalVolume": 1.0, "recitationVolume": 1.0}, "audioLevel": true}
 ]

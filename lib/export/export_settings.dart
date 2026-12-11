@@ -69,7 +69,7 @@ int _roundEven(double v) => math.max(2, 2 * (v / 2).round());
 double effectiveFps(double fps) => fps > 0 && fps.isFinite ? fps : 30;
 
 /// bitrate للفيديو (H.264): بكسلات × fps × 0.12 بت/بكسل (~7.5Mbps لـ
-/// 1080×1920 بـ 30fps، ~3.3 لـ 720p، ~30 لـ 4K)، بحدود 1–50 Mbps. fps فوق 60
+/// 1080×1920 بـ 30fps، ~3.3 لـ 720p، ~30 لـ 4K)، بحدود 0.25–50 Mbps. fps فوق 60
 /// بينحسب 60.
 int videoBitrateFor(ExportSize size, double fps) {
   final f = math.min(effectiveFps(fps), 60.0);
@@ -78,7 +78,9 @@ int videoBitrateFor(ExportSize size, double fps) {
 }
 
 const double bitsPerPixel = 0.12;
-const int minVideoBitrate = 1000000;
+// يوم 14: الحد الأدنى 0.25 Mbps (كان 1): الدقات الصغيرة (144p–360p) من زر
+// الجودة صارت ملفاتها أصغر فعلًا، كما يتوقع المستخدم.
+const int minVideoBitrate = 250000;
 const int maxVideoBitrate = 50000000;
 
 /// AAC لما الصوت بينعاد ترميزه (ملف تلاوة منفصل، أو صوت مش AAC). صوت الفيديو
