@@ -194,9 +194,9 @@ void main() {
       final box = t.getTopLeft(find.byType(EditorTimeline));
       await t.tapAt(box + const Offset(200, TimelineMetrics.videoTop + 20));
       await t.tapAt(box + const Offset(200, TimelineMetrics.audioTop + 12));
-      // السهم عند 5ث بالنص، والتلاوة محذوف منها 6–8: نضغط عند ~9ث.
+      // السهم عند 5ث بالنص، والتلاوة محذوف منها 6–8: نضغط عند ~8.5ث.
       const pps = 400 / 7 * 0.9;
-      await t.tapAt(box + const Offset(200 + 4 * pps, TimelineMetrics.audio2Top + 12));
+      await t.tapAt(box + const Offset(200 + 3.5 * pps, TimelineMetrics.audio2Top + 12));
       expect(r.selects, [
         (MediaTrack.video, 0),
         (MediaTrack.originalAudio, 0),
