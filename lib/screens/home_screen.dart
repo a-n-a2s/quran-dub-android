@@ -22,6 +22,8 @@ import '../profile/user_profile.dart';
 import '../projects/recent_projects.dart';
 import '../ui/app_settings.dart';
 import 'sources_screen.dart';
+import '../platform/video_exporter.dart';
+import '../projects/project_media.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import '../ui/language_picker.dart';
@@ -159,7 +161,8 @@ class ProjectLauncher {
   }
 
   /// فتح مشروع قديم: مباشرة على المحرر لو نتيجة التحليل محفوظة، وإلا تحليل جديد.
-  static Future<void> openRecent(BuildContext context, RecentProject p) async {
+  static Future<void> openRecent(BuildContext context, RecentProject project) async {
+    var p = project;
     if (!File(p.videoPath).existsSync()) {
       final remove = await showAyahDialog<bool>(
         context,
@@ -180,6 +183,30 @@ class ProjectLauncher {
       return;
     }
     final store = await AppSettings.projects();
+    // يوم 13 (ترحيل): مشروع قديم يعتمد على ملف خارج مجلده → ننقله/ننسخه إليه
+    // مع ملف تعديلاته، فلا يضيع إن حُذفت نسخة cache لاحقًا.
+    if (!isInside(p.videoPath, store.mediaRoot)) {
+      try {
+        final ext = p.externalAudioPath;
+        final paths = await importProjectMedia(
+          mediaDir: store.mediaDirFor(p.id),
+          video: p.videoPath,
+          audio: ext != null && File(ext).existsSync() ? ext : null,
+          freeBytes: VideoExporter.freeBytes,
+          movable: (x) => x.contains('/cache/'),
+        );
+        await migrateEditFile(store.dir.parent, p.videoPath, paths.video);
+        await store.updatePaths(p.id, video: paths.video, audio: paths.audio);
+        p = p.copyWith(videoPath: paths.video, externalAudioPath: paths.audio);
+      } on NotEnoughSpaceException catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(context.tr('project.noSpace', {'mb': (e.neededBytes / (1024 * 1024)).ceil()}))));
+        }
+      } catch (_) {
+        // يبقى المسار الأصلي.
+      }
+    }
     final segments = await store.loadAnalysis(p.id);
     unawaited(store.touch(p.id).then((_) => AppSettings.projectsChanged()));
     if (!context.mounted) return;
@@ -1276,6 +1303,21 @@ class SettingsPage extends StatelessWidget {
                   context.tr('settings.sourcesSub'),
                   onTap: () => Navigator.of(context)
                       .push(MaterialPageRoute<void>(builder: (_) => const SourcesScreen()))),
+              const Divider(height: 1),
+              // يوم 13: المساحة التي تشغلها ملفات المشاريع المنسوخة.
+              ValueListenableBuilder<int>(
+                valueListenable: AppSettings.projectsRevision,
+                builder: (_, __, ___) => FutureBuilder<int>(
+                  future: AppSettings.projects().then((st) => dirBytes(st.mediaRoot)),
+                  builder: (context, snap) => tile(
+                    Icons.sd_storage_rounded,
+                    context.tr('settings.storage'),
+                    snap.hasData
+                        ? context.tr('settings.storageSub', {'mb': context.strings.digits((snap.data! / (1024 * 1024)).toStringAsFixed(1))})
+                        : null,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

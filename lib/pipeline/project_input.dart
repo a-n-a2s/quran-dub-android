@@ -128,6 +128,15 @@ class ProjectInput {
         useExternalAudio: use,
       );
 
+  /// يوم 13: نفس المشروع بمسارات ملفات جديدة (بعد نسخها إلى مجلد المشروع).
+  ProjectInput withPaths({required String video, String? audio}) => ProjectInput(
+        videoPath: video,
+        source: source,
+        videoInfo: videoInfo,
+        externalAudioPath: audio ?? externalAudioPath,
+        useExternalAudio: useExternalAudio,
+      );
+
   ProjectInput withoutExternalAudio() => ProjectInput(
         videoPath: videoPath,
         source: source,

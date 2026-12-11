@@ -319,6 +319,19 @@ const Map<String, List<String>> kStrings = {
     'Lesen perisian sumber terbuka',
     'Lisensi perangkat lunak sumber terbuka',
   ],
+  'settings.storage': ['مساحة المشاريع', 'Projects storage', 'Storan projek', 'Penyimpanan proyek'],
+  'settings.storageSub': [
+    'ملفات المشاريع المحفوظة تشغل {mb} ميغابايت',
+    'Saved project files use {mb} MB',
+    'Fail projek yang disimpan menggunakan {mb} MB',
+    'File proyek yang disimpan memakai {mb} MB',
+  ],
+  'project.noSpace': [
+    'لا توجد مساحة كافية لحفظ نسخة من الفيديو داخل المشروع (يلزم نحو {mb} ميغابايت). سيُستخدم الملف الأصلي، فأبقِه على جهازك.',
+    'Not enough space to keep a copy of the video in the project (about {mb} MB needed). The original file will be used, so keep it on your device.',
+    'Ruang tidak mencukupi untuk menyimpan salinan video dalam projek (kira-kira {mb} MB diperlukan). Fail asal akan digunakan, jadi simpan fail itu pada peranti anda.',
+    'Ruang tidak cukup untuk menyimpan salinan video di proyek (perlu sekitar {mb} MB). File asli akan digunakan, jadi simpan file itu di perangkat Anda.',
+  ],
   'settings.version': ['آية ستوديو • نسخة تجريبية', 'Ayah Studio • Beta version', 'Ayah Studio • Versi beta', 'Ayah Studio • Versi beta'],
 
   // ───────────── عن صانع التطبيق ─────────────

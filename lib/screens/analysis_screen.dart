@@ -8,6 +8,8 @@ import '../editor/waveform.dart';
 import '../pipeline/project_input.dart';
 import '../pipeline/recitation_pipeline.dart';
 import '../platform/media_picker.dart';
+import '../platform/video_exporter.dart';
+import '../projects/project_media.dart';
 import '../projects/recent_projects.dart';
 import '../ui/app_settings.dart';
 import '../ui/app_theme.dart';
@@ -98,7 +100,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         _result = result;
         _state = _AnalysisState.done;
       });
-      _rememberProject(result);
+      _remembering = _rememberProject(result);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -142,9 +144,32 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       } catch (_) {}
       final v = _input.videoInfo;
       final store = await AppSettings.projects();
+      // ملف داخل مجلد مشروع = نفس المشروع (لا نكرّره في القائمة).
+      final id = isInside(_input.videoPath, store.mediaRoot)
+          ? File(_input.videoPath).parent.uri.pathSegments.where((e) => e.isNotEmpty).last
+          : recentProjectId(_input.videoPath);
+      // يوم 13: الفيديو (وملف التلاوة) إلى مجلد المشروع، كي لا يضيع المشروع إن
+      // حذف النظام نسخة cache. التعديلات تُحفظ من الآن باسم المسار الجديد.
+      try {
+        final paths = await importProjectMedia(
+          mediaDir: store.mediaDirFor(id),
+          video: _input.videoPath,
+          audio: _input.externalAudioPath,
+          freeBytes: VideoExporter.freeBytes,
+          movable: (p) => p.contains('/cache/'),
+        );
+        if (mounted) setState(() => _input = _input.withPaths(video: paths.video, audio: paths.audio));
+      } on NotEnoughSpaceException catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(context.tr('project.noSpace', {'mb': (e.neededBytes / (1024 * 1024)).ceil()}))));
+        }
+      } catch (_) {
+        // يبقى المسار الأصلي.
+      }
       await store.upsert(
         RecentProject(
-          id: recentProjectId(_input.videoPath),
+          id: id,
           videoPath: _input.videoPath,
           externalAudioPath: _input.externalAudioPath,
           useExternalAudio: _input.useExternalAudio,
@@ -171,9 +196,16 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     }
   }
 
-  void _openEditor() {
+  /// حفظ المشروع (ونسخ ملفاته) الجاري، كي يفتح المحرر بالمسار النهائي.
+  Future<void>? _remembering;
+
+  Future<void> _openEditor() async {
     final r = _result;
     if (r == null) return;
+    try {
+      await _remembering;
+    } catch (_) {}
+    if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => OverlayEditorScreen(
         input: _input,

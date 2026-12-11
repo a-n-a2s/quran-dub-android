@@ -80,6 +80,27 @@ class RecentProject {
     this.lastAyah = 0,
   });
 
+  RecentProject copyWith({String? videoPath, String? externalAudioPath, DateTime? updatedAt}) => RecentProject(
+        id: id,
+        videoPath: videoPath ?? this.videoPath,
+        externalAudioPath: externalAudioPath ?? this.externalAudioPath,
+        useExternalAudio: useExternalAudio,
+        title: title,
+        subtitle: subtitle,
+        ayahCount: ayahCount,
+        durationSeconds: durationSeconds,
+        width: width,
+        height: height,
+        rotation: rotation,
+        fps: fps,
+        hasAudioTrack: hasAudioTrack,
+        updatedAt: updatedAt ?? this.updatedAt,
+        wave: wave,
+        surahs: surahs,
+        firstAyah: firstAyah,
+        lastAyah: lastAyah,
+      );
+
   Map<String, Object?> toJson() => {
         'id': id,
         'video': videoPath,
@@ -241,6 +262,19 @@ class RecentProjectsStore {
   File get _index => File('${dir.path}/recent_projects.json');
   File _analysis(String id) => File('${dir.path}/analysis_$id.json');
 
+  /// يوم 13: مجلد ملفات المشروع (الفيديو وملف التلاوة المنسوخان).
+  Directory mediaDirFor(String id) => Directory('${dir.path}/media/$id');
+
+  /// يوم 13: كل ملفات المشاريع المنسوخة.
+  Directory get mediaRoot => Directory('${dir.path}/media');
+
+  Future<void> _deleteMedia(String id) async {
+    try {
+      final d = mediaDirFor(id);
+      if (await d.exists()) await d.delete(recursive: true);
+    } catch (_) {}
+  }
+
   Future<List<RecentProject>> list() async {
     try {
       if (!await _index.exists()) return const [];
@@ -279,6 +313,7 @@ class RecentProjectsStore {
       try {
         await _analysis(r.id).delete();
       } catch (_) {}
+      await _deleteMedia(r.id);
     }
   }
 
@@ -287,24 +322,8 @@ class RecentProjectsStore {
     final all = [...await list()];
     final i = all.indexWhere((e) => e.id == id);
     if (i < 0) return;
-    final p = all[i];
-    all[i] = RecentProject(
-      id: p.id,
-      videoPath: p.videoPath,
-      externalAudioPath: p.externalAudioPath,
-      useExternalAudio: p.useExternalAudio,
-      title: p.title,
-      subtitle: p.subtitle,
-      ayahCount: p.ayahCount,
-      durationSeconds: p.durationSeconds,
-      width: p.width,
-      height: p.height,
-      rotation: p.rotation,
-      fps: p.fps,
-      hasAudioTrack: p.hasAudioTrack,
-      updatedAt: DateTime.now(),
-      wave: p.wave,
-    );
+    // يوم 13: copyWith (كانت النسخة اليدوية تُسقط السور وأول/آخر آية).
+    all[i] = all[i].copyWith(updatedAt: DateTime.now());
     all.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     await _writeAtomic(_index, jsonEncode({'v': 1, 'projects': [for (final e in all) e.toJson()]}));
   }
@@ -332,5 +351,15 @@ class RecentProjectsStore {
     try {
       await _analysis(id).delete();
     } catch (_) {}
+    await _deleteMedia(id);
+  }
+
+  /// يوم 13: تحديث مسارات ملفات مشروع (بعد نسخها إلى مجلده) دون تغيير ترتيبه.
+  Future<void> updatePaths(String id, {required String video, String? audio}) async {
+    final all = [...await list()];
+    final i = all.indexWhere((e) => e.id == id);
+    if (i < 0) return;
+    all[i] = all[i].copyWith(videoPath: video, externalAudioPath: audio);
+    await _writeAtomic(_index, jsonEncode({'v': 1, 'projects': [for (final e in all) e.toJson()]}));
   }
 }
