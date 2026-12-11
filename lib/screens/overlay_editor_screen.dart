@@ -77,6 +77,8 @@ enum _Tool {
   // يوم 11: أدوات الفيديو.
   trim(Icons.content_cut_rounded),
   audio(Icons.volume_up_rounded),
+  // يوم 14: إزاحة شريط صوت التلاوة بالزمن.
+  shift(Icons.swap_horiz_rounded),
   darken(Icons.brightness_6_rounded);
 
   final IconData icon;
@@ -135,7 +137,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
 
   /// ملف تلاوة منفصل (لو مفعّل): هو الساعة الرئيسية، وصوت الفيديو مكتوم.
   VideoPlayerController? _audio;
-  VideoPlayerController? get _master => _audio ?? _video;
+
+  /// يوم 14: مع إزاحة التلاوة تصير ساعة الفيديو هي الرئيسية، وملف التلاوة
+  /// يتبعها (موضعه = t − الإزاحة، وصامت قبل أوله وبعد آخره).
+  VideoPlayerController? get _master => _audio != null && _recOffset == 0 ? _audio : _video;
+
+  double get _recOffset => _audio == null ? 0 : _tools.recitationOffset;
+  DateTime _lastFollow = DateTime.fromMillisecondsSinceEpoch(0);
 
   final PlaybackClock _clock = PlaybackClock();
   final Stopwatch _wall = Stopwatch()..start();
@@ -264,6 +272,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       if (!_scrubbing) _time.value = _clock.now(_wallSeconds);
       _updateCue();
       _gateVolumes();
+      _followAudio();
       // يوم 11: التشغيل بيوقف عند نهاية القص (المعاينة = الناتج).
       if (_playing.value && !_scrubbing && _time.value >= _trimEnd - 0.02 && _trimEnd < _duration - 0.01) {
         _pauseAtTrimEnd();
@@ -315,7 +324,13 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       _editStore = store;
       final saved = await store.loadEdits(base: _baseSignature);
       if (saved != null && saved.segments.isNotEmpty && mounted) {
-        if (saved.tools != null) WidgetsBinding.instance.addPostFrameCallback((_) => _applyVolumes());
+        if (saved.tools != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _applyVolumes();
+            // يوم 14: إزاحة محفوظة: ملف التلاوة إلى موضعه المنزاح.
+            if (mounted && _ready && _recOffset != 0) _seekTo(_time.value, now: true);
+          });
+        }
         setState(() {
           _segments = saved.segments;
           _style = _style.copyWith(
@@ -436,12 +451,67 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         await audio.initialize();
       }
       await _applyVolumes();
-      _master!.addListener(_onPlayerUpdate);
+      video.addListener(_onVideoUpdate);
+      _audio?.addListener(_onAudioUpdate);
       if (!mounted) return;
       setState(() => _ready = true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = context.tr('ed.previewError', {'e': '$e'}));
+    }
+  }
+
+  void _onVideoUpdate() {
+    if (identical(_master, _video)) _onPlayerUpdate();
+  }
+
+  void _onAudioUpdate() {
+    if (identical(_master, _audio)) _onPlayerUpdate();
+  }
+
+  /// موضع ملف التلاوة للحظة الفيديو [t] (يوم 14: منزاح، ولا يقل عن أوله).
+  Duration _audioPosFor(double t) =>
+      Duration(microseconds: (math.max(0.0, t - _recOffset) * 1e6).round());
+
+  /// هل لملف التلاوة صوت عند لحظة الفيديو [t]؟ (بإزاحة 0 دائمًا كما كان.)
+  bool _audioInside(double t) {
+    final a = _audio;
+    if (a == null) return false;
+    if (_recOffset == 0) return true;
+    final p = t - _recOffset;
+    final dur = a.value.duration.inMicroseconds / 1e6;
+    return p >= 0 && (dur <= 0 || p < dur - 0.05);
+  }
+
+  /// تشغيل الفيديو، وملف التلاوة إن كان له صوت الآن (وإلا يبدأه [_followAudio]).
+  Future<void> _playAll() async {
+    await Future.wait([
+      _video!.play(),
+      if (_audio != null && _audioInside(_time.value)) _audio!.play(),
+    ]);
+  }
+
+  /// يوم 14: مع الإزاحة يتبع ملفُ التلاوة الفيديو: يبدأ حين تصل اللحظة إلى أوله،
+  /// ويقف قبله وبعد آخره، ويُعاد ضبطه إن ابتعد كثيرًا (موضع المشغّل يُحدَّث كل
+  /// نصف ثانية تقريبًا، فالعتبة واسعة).
+  void _followAudio() {
+    final a = _audio, v = _video;
+    if (a == null || v == null || _recOffset == 0 || _scrubbing) return;
+    if (!a.value.isInitialized || _seekTimer != null || _seekTarget != null) return;
+    final t = _time.value;
+    if (!v.value.isPlaying || !_audioInside(t)) {
+      if (a.value.isPlaying) a.pause();
+      return;
+    }
+    final now = DateTime.now();
+    if (now.difference(_lastFollow).inMilliseconds < 1200) return;
+    final want = t - _recOffset;
+    final pos = a.value.position.inMicroseconds / 1e6;
+    if (!a.value.isPlaying || (pos - want).abs() > 0.8) {
+      _lastFollow = now;
+      a.seekTo(_audioPosFor(t)).then((_) {
+        if (mounted && (_video?.value.isPlaying ?? false)) a.play();
+      }).catchError((_) {});
     }
   }
 
@@ -481,7 +551,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         // بعد سحب: المشغّل لازم يكون بنفس مكان الخط قبل ما يبلّش.
         await _seekTo(_time.value, now: true);
       }
-      await Future.wait([for (final c in all) c.play()]);
+      await _playAll();
     }
   }
 
@@ -514,7 +584,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _lastNativeSeek = DateTime.now();
     try {
       final d = Duration(microseconds: (t * 1e6).round());
-      await Future.wait([for (final c in [_video!, if (_audio != null) _audio!]) c.seekTo(d)]);
+      await Future.wait([_video!.seekTo(d), if (_audio != null) _audio!.seekTo(_audioPosFor(t))]);
     } catch (_) {
       // المشغّل انسكّر.
     }
@@ -651,7 +721,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     }
     _seekTimer?.cancel();
     _ticker.dispose();
-    _master?.removeListener(_onPlayerUpdate);
+    _video?.removeListener(_onVideoUpdate);
+    _audio?.removeListener(_onAudioUpdate);
     _video?.dispose();
     _audio?.dispose();
     _time.dispose();
@@ -1114,8 +1185,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   Future<void> _playSegment(int index) async {
     final s = _segments[index];
     await _seek(Duration(milliseconds: (s.start * 1000).round()));
-    final all = [_video!, if (_audio != null) _audio!];
-    await Future.wait([for (final c in all) c.play()]);
+    await _playAll();
   }
 
   /// إضافة مقطع يدوياً: نوعه (آية أو نص غير قرآني) + نطاق وقت (مقترح: من
@@ -1191,7 +1261,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     await _editStore?.clear();
     if (!mounted) return;
     setState(() {
-      _segments = [...widget.segments];
+      // يوم 14: الآيات تبقى مع شريط التلاوة المزاح.
+      _segments = shiftSegments([...widget.segments], _tools.recitationOffset);
       _style = _style.copyWith(segmentScales: const {}, segmentStyles: const {});
       _selectedSegment = null;
       _hasEdits = false;
@@ -1510,6 +1581,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               onTrackHandleStart: _onTrackHandleStart,
               onTrackHandleDrag: _onTrackHandleDrag,
               onTrackHandleEnd: _onTrackHandleEnd,
+              recitationOffset: _recOffset,
+              onTrackMoveStart: _hasExternal ? _onTrackMoveStart : null,
+              onTrackMove: _hasExternal ? _onTrackMove : null,
+              onTrackMoveEnd: _hasExternal ? _onTrackMoveEnd : null,
             ),
           ),
           // زر "+" ثابت عطرف مسار الآيات (زي زر الإضافة بـ CapCut).
@@ -1881,6 +1956,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
         body = _audioPanel();
       case _Tool.darken:
         body = _darkenPanel();
+      case _Tool.shift:
+        body = _shiftPanel();
       case _Tool.details:
         final sel = _selectedSegment;
         body = sel == null || sel >= _segments.length
@@ -1967,7 +2044,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
 
   // ------------------------- أدوات الفيديو (يوم 11) -------------------------
 
-  bool _isVideoTool(_Tool t) => t == _Tool.trim || t == _Tool.audio || t == _Tool.darken;
+  bool _isVideoTool(_Tool t) => t == _Tool.trim || t == _Tool.audio || t == _Tool.darken || t == _Tool.shift;
 
   double get _trimStart => _duration > 0 ? _tools.startFor(_duration) : 0;
   double get _trimEnd => _duration > 0 ? _tools.endFor(_duration) : _duration;
@@ -2048,8 +2125,139 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
 
   void _setKeep(MediaTrack track, List<TimeRange> pieces, {bool save = true}) {
     _setTools(
-        track == MediaTrack.recitation ? _tools.copyWith(recitationKeep: pieces) : _tools.copyWith(originalKeep: pieces),
+        // يوم 14: أجزاء التلاوة تُخزَّن بزمن الملف (تتحرك معه حين يُزاح).
+        track == MediaTrack.recitation
+            ? _tools.withRecitationPieces(pieces, _duration)
+            : _tools.copyWith(originalKeep: pieces),
         save: save);
+  }
+
+  // -------------------- يوم 14: إزاحة شريط التلاوة --------------------
+
+  /// إزاحة شريط التلاوة إلى [o] ثانية، والآيات تتحرك معه بالفرق نفسه. الحدّ:
+  /// يبقى من الملف ما يُسمع داخل الفيديو ([kMinTrackPiece] على الأقل).
+  void _setRecitationOffset(double o, {bool save = true}) {
+    final d = _duration, a = _audio;
+    if (a == null || d <= 0) return;
+    final aDur = a.value.duration.inMicroseconds / 1e6;
+    final lo = aDur > kMinTrackPiece ? -(aDur - kMinTrackPiece) : -kMaxRecitationLead;
+    final next =
+        _tools.withRecitationOffset(o.clamp(lo, d - kMinTrackPiece).toDouble(), d).normalized(d);
+    final delta = next.recitationOffset - _tools.recitationOffset;
+    if (delta.abs() < 1e-6) return;
+    setState(() {
+      _tools = next;
+      _segments = shiftSegments(_segments, delta);
+      _rebuildTimeline();
+    });
+    _updateCue();
+    _applyVolumes();
+    // الساعة الرئيسية قد تتغير (الإزاحة 0 ↔ غيرها)، وملف التلاوة إلى موضعه الجديد.
+    _seekTo(_time.value, now: save);
+    if (save) _saveEdits();
+  }
+
+  /// بداية سحب شريط التلاوة نفسه على الخط الزمني.
+  double _offsetAtDragStart = 0;
+
+  void _onTrackMoveStart() {
+    _checkpoint();
+    _offsetAtDragStart = _tools.recitationOffset;
+    if (_master?.value.isPlaying ?? false) {
+      for (final c in [_video!, if (_audio != null) _audio!]) {
+        c.pause();
+      }
+    }
+  }
+
+  /// [dx] ثوانٍ منذ بداية السحب. التقاط عند 0 وعند المؤشر (أول الملف عند المؤشر).
+  void _onTrackMove(double dx) {
+    var o = _offsetAtDragStart + dx;
+    final snapTo = [0.0, _time.value];
+    final tol = 0.12;
+    for (final s in snapTo) {
+      if ((o - s).abs() < tol) {
+        if ((_tools.recitationOffset - s).abs() > 1e-6) HapticFeedback.selectionClick();
+        o = s;
+        break;
+      }
+    }
+    _setRecitationOffset(o, save: false);
+  }
+
+  void _onTrackMoveEnd() {
+    _seekTo(_time.value, now: true);
+    _saveEdits(now: true);
+  }
+
+  void _nudgeOffset(double by) {
+    _checkpoint();
+    _setRecitationOffset(((_tools.recitationOffset + by) * 10).round() / 10);
+  }
+
+  Widget _shiftPanel() {
+    final o = _tools.recitationOffset;
+    final sign = o > 0 ? '+' : (o < 0 ? '−' : '');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Note(context.tr('ed.shiftHint')),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton.filledTonal(
+              tooltip: '−0.1 ${context.tr('ed.secondsSuffix')}',
+              onPressed: () => _nudgeOffset(-0.1),
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            const SizedBox(width: 12),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text('$sign${o.abs().toStringAsFixed(2)} ${context.tr('ed.secondsSuffix')}',
+                  style: const TextStyle(
+                      fontFamily: kUiFont, color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
+            ),
+            const SizedBox(width: 12),
+            IconButton.filledTonal(
+              tooltip: '+0.1 ${context.tr('ed.secondsSuffix')}',
+              onPressed: () => _nudgeOffset(0.1),
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _secondsField(context.tr('ed.shiftValue'), o, (v) {
+              _checkpoint();
+              _setRecitationOffset(v);
+            }, signed: true),
+            OutlinedButton.icon(
+              onPressed: () {
+                _checkpoint();
+                _setRecitationOffset(_time.value);
+              },
+              icon: const Icon(Icons.vertical_align_center_rounded),
+              label: Text(context.tr('ed.shiftToPlayhead')),
+            ),
+            TextButton(
+              onPressed: o == 0
+                  ? null
+                  : () {
+                      _checkpoint();
+                      _setRecitationOffset(0);
+                    },
+              child: Text(context.tr('ed.shiftReset')),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   void _splitTrack() {
@@ -2144,6 +2352,8 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             label: context.tr(muted ? 'tl.unmute' : 'tl.mute'),
             onTap: _toggleTrackMute),
         _ToolButton(icon: Icons.graphic_eq_rounded, label: context.tr('tl.volume'), onTap: () => _openTool(_Tool.audio)),
+        if (track == MediaTrack.recitation)
+          _ToolButton(icon: _Tool.shift.icon, label: context.tr('tool.shift'), onTap: () => _openTool(_Tool.shift)),
       ],
       _ToolButton(icon: Icons.restore_rounded, label: context.tr('tl.restore'), onTap: _restoreTrack, dim: true),
     ];
@@ -2161,17 +2371,17 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     await _seekTo(_trimEnd, now: true);
   }
 
-  Widget _secondsField(String label, double value, ValueChanged<double> onSubmit) {
+  Widget _secondsField(String label, double value, ValueChanged<double> onSubmit, {bool signed = false}) {
     final c = TextEditingController(text: value.toStringAsFixed(2));
     return SizedBox(
       width: 120,
       child: TextField(
         controller: c,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: TextInputType.numberWithOptions(decimal: true, signed: signed),
         textAlign: TextAlign.center,
         decoration: InputDecoration(labelText: label, suffixText: context.tr('ed.secondsSuffix'), isDense: true),
         onSubmitted: (txt) {
-          final v = parseSecondsInput(txt);
+          final v = signed ? parseSignedSecondsInput(txt) : parseSecondsInput(txt);
           if (v != null) onSubmit(v);
         },
       ),

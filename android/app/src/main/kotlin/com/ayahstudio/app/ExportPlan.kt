@@ -40,6 +40,8 @@ data class ExportPlan(
     /** يوم 13: الأجزاء المسموعة من صوت الفيديو/ملف التلاوة (µs على خط الناتج). null = كله. */
     val videoKeepUs: List<LongArray>? = null,
     val externalKeepUs: List<LongArray>? = null,
+    /** يوم 14: إزاحة ملف التلاوة (ms؛ موجب = يبدأ متأخرًا). */
+    val externalOffsetMs: Long = 0L,
 ) {
     val isTrimmed: Boolean get() = trimStartMs > 0L || trimEndMs >= 0L
 
@@ -137,6 +139,7 @@ data class ExportPlan(
                 darken = o.optDouble("darken", 0.0).toFloat(),
                 videoKeepUs = keepOf("video"),
                 externalKeepUs = keepOf("external"),
+                externalOffsetMs = o.optLong("externalOffsetMs", 0L),
             )
         }
     }

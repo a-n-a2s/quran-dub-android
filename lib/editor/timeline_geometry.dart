@@ -156,6 +156,21 @@ double? parseSecondsInput(String raw) {
   return v;
 }
 
+/// يوم 14: مثل [parseSecondsInput] مع إشارة اختيارية (− أو - أو +) لحقل
+/// الإزاحة: `-0.4` = يبدأ الصوت أبكر بـ 0.4 ث.
+double? parseSignedSecondsInput(String raw) {
+  var s = raw.trim();
+  var sign = 1.0;
+  if (s.startsWith('-') || s.startsWith('−') || s.startsWith('\u200F-')) {
+    sign = -1;
+    s = s.replaceFirst(RegExp('^\u200F?[-−]'), '');
+  } else if (s.startsWith('+')) {
+    s = s.substring(1);
+  }
+  final v = parseSecondsInput(s);
+  return v == null ? null : sign * v;
+}
+
 /// عرض ثواني بحقل البداية/النهاية: خانتين عشريتين (أدق من 0.1 المطلوبة).
 String formatSecondsInput(double v) => v.toStringAsFixed(2);
 

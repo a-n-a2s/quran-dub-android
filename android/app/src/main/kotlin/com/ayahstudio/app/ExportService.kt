@@ -291,21 +291,25 @@ class ExportService : Service() {
         val hdr = Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL
         if (p.audioKind != "external" && !mix) return Composition.Builder(videoSeq).setHdrMode(hdr).build()
 
-        // ملف التلاوة: نفس نافذة القص (توقيته = توقيت الفيديو، لأنه هو اللي
-        // انحلّل)، ومقصوص على مدة الناتج.
-        val aClip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(p.trimStartMs)
+        // ملف التلاوة: نافذة القص نفسها (توقيته = توقيت الفيديو، لأنه هو اللي
+        // انحلّل)، ومقصوص على مدة الناتج. يوم 14: منزاحة بإزاحة شريط التلاوة:
+        // نافذة الملف = نافذة القص − الإزاحة، وما يقع قبل أول الملف يصير صمتًا
+        // في أول الناتج (LeadingSilenceAudioProcessor).
         val aEnd = when {
             p.trimEndMs >= 0 -> p.trimEndMs
             p.durationMs > 0 -> p.trimStartMs + p.durationMs
             else -> -1L
         }
-        if (aEnd > 0) aClip.setEndPositionMs(aEnd)
+        val fileStartMs = p.trimStartMs - p.externalOffsetMs
+        val leadUs = if (fileStartMs < 0) -fileStartMs * 1000L else 0L
+        val aClip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(maxOf(0L, fileStartMs))
+        if (aEnd > 0) aClip.setEndPositionMs(maxOf(1L, aEnd - p.externalOffsetMs))
         val audioItem = MediaItem.Builder()
             .setUri(Uri.fromFile(File(p.audioPath!!)))
             .setClippingConfiguration(aClip.build())
             .build()
-        val extFx = if (mix || abs(p.externalGain - 1f) > 0.001f || p.externalKeepUs != null) {
-            audioChain(p.externalGain, normalize = mix, keepUs = p.externalKeepUs)
+        val extFx = if (mix || abs(p.externalGain - 1f) > 0.001f || p.externalKeepUs != null || leadUs > 0) {
+            audioChain(p.externalGain, normalize = mix, keepUs = p.externalKeepUs, leadUs = leadUs)
         } else {
             ImmutableList.of<AudioProcessor>()
         }
@@ -323,14 +327,23 @@ class ExportService : Service() {
      * للدمج ([normalize]): كل مصدر بيتحوّل لـ stereo و48kHz قبل الخلّاط، عشان
      * اختلاف الـ sample rate والقنوات بين الفيديو وملف التلاوة ما يفرق.
      */
-    private fun audioChain(gain: Float, normalize: Boolean, keepUs: List<LongArray>? = null): ImmutableList<AudioProcessor> {
+    private fun audioChain(
+        gain: Float,
+        normalize: Boolean,
+        keepUs: List<LongArray>? = null,
+        leadUs: Long = 0L,
+    ): ImmutableList<AudioProcessor> {
         val mixer = ChannelMixingAudioProcessor()
         for (inCh in 1..2) {
             val outCh = if (normalize) 2 else inCh
             mixer.putChannelMixingMatrix(ChannelMixingMatrix.create(inCh, outCh).scaleBy(gain))
         }
         // يوم 13: الأجزاء المحذوفة من مسار الصوت = صمت (أول المعالجة، بتوقيت خط الناتج).
-        val head = if (keepUs != null) listOf<AudioProcessor>(GainEnvelopeAudioProcessor(keepUs)) else emptyList()
+        // يوم 14: الصمت الأول قبل الغلاف، فعدّاد الغلاف يبقى على خط الناتج.
+        val head = buildList<AudioProcessor> {
+            if (leadUs > 0) add(LeadingSilenceAudioProcessor(leadUs))
+            if (keepUs != null) add(GainEnvelopeAudioProcessor(keepUs))
+        }
         if (!normalize) return ImmutableList.copyOf(head + mixer)
         val sonic = SonicAudioProcessor()
         sonic.setOutputSampleRateHz(48000)

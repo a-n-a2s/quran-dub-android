@@ -909,6 +909,7 @@ const Map<String, List<String>> kStrings = {
   'tool.split': ['تقسيم الآية', 'Split the verse', 'Pisahkan ayat', 'Bagi ayat'],
   'tool.trim': ['القص', 'Trim', 'Pangkas', 'Pangkas'],
   'tool.audio': ['الصوت', 'Audio', 'Audio', 'Audio'],
+  'tool.shift': ['الإزاحة', 'Shift', 'Anjak', 'Geser'],
   'tool.darken': ['التغميق', 'Darken', 'Gelapkan', 'Gelapkan'],
   'ed.lightBg': [
     'الخلفية فاتحة، فاخترنا نصًا أسود (يمكنك تغييره).',
@@ -1074,6 +1075,16 @@ const Map<String, List<String>> kStrings = {
     'Ketik trek video atau audio untuk memilihnya, kemudian seret dua pemegang emas untuk memangkasnya. Bahagian yang dipangkas tidak dipaparkan atau didengar dalam pratonton mahupun video yang dieksport; seret pemegang kembali untuk memulihkannya.',
     'Ketuk trek video atau audio untuk memilihnya, lalu geser dua pegangan emas untuk memangkasnya. Bagian yang dipangkas tidak ditampilkan atau terdengar di pratinjau maupun video yang diekspor; geser pegangan kembali untuk memulihkannya.',
   ],
+  // يوم 14: إزاحة شريط صوت التلاوة بالزمن.
+  'ed.shiftHint': [
+    'أزِح صوت التلاوة كاملًا مع آياته ليتطابق مع الفيديو. القيمة الموجبة تجعل الصوت يبدأ متأخرًا، والسالبة تجعله يبدأ مبكرًا. ويمكنك أيضًا سحب شريط التلاوة نفسه على الخط الزمني بعد تحديده.',
+    'Move the whole recitation audio, together with its verses, to line it up with the video. A positive value starts the audio later; a negative value starts it earlier. You can also select the recitation track on the timeline and drag it.',
+    'Anjakkan keseluruhan audio bacaan bersama ayat-ayatnya supaya selari dengan video. Nilai positif memulakan audio lebih lewat; nilai negatif memulakannya lebih awal. Anda juga boleh memilih trek bacaan pada garis masa dan menyeretnya.',
+    'Geser seluruh audio bacaan beserta ayat-ayatnya agar selaras dengan video. Nilai positif membuat audio mulai lebih lambat; nilai negatif membuatnya mulai lebih awal. Anda juga dapat memilih trek bacaan di linimasa lalu menggesernya.',
+  ],
+  'ed.shiftValue': ['الإزاحة', 'Shift', 'Anjakan', 'Pergeseran'],
+  'ed.shiftReset': ['بلا إزاحة', 'No shift', 'Tiada anjakan', 'Tanpa pergeseran'],
+  'ed.shiftToPlayhead': ['يبدأ عند المؤشر', 'Start at playhead', 'Mula pada penunjuk', 'Mulai di penunjuk'],
   'ed.start': ['البداية', 'Start', 'Mula', 'Awal'],
   'ed.end': ['النهاية', 'End', 'Akhir', 'Akhir'],
   'ed.startHere': ['البداية من هنا', 'Start from here', 'Mula dari sini', 'Mulai dari sini'],

@@ -36,6 +36,10 @@ rm land_for_rot.mp4
 # ملف تلاوة منفصل (أطول من الفيديو: لازم ينقص على مدته).
 ffmpeg -hide_banner -loglevel error -y -f lavfi -i "sine=f=660:sample_rate=44100:d=10" \
   -c:a aac -b:a 128k recite.m4a
+# يوم 14: ملف تلاوة بفجوة صمت معروفة (3–4ث من أول الملف) لقياس تزامن الإزاحة:
+# بإزاحة o تقع الفجوة على خط الناتج عند 3+o−بداية القص.
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i "sine=f=660:sample_rate=44100:d=10" \
+  -af "volume=enable='between(t,3,4)':volume=0" -c:a aac -b:a 128k recite_gap.m4a
 
 cat > cases.json <<'J'
 [
@@ -59,6 +63,8 @@ cat > cases.json <<'J'
   {"name": "audio_low_30", "file": "portrait_dark.mp4", "color": "white", "tools": {"originalVolume": 0.3}, "audioLevel": true},
   {"name": "mix_recite_video", "file": "portrait_dark.mp4", "audio": "recite.m4a", "color": "white", "tools": {"originalVolume": 0.5, "recitationVolume": 0.8}, "audioLevel": true},
   {"name": "tracks_trim_cut_audio", "file": "portrait_dark.mp4", "audio": "recite.m4a", "color": "white", "tools": {"trimStart": 1.0, "trimEnd": 6.5, "originalVolume": 1.0, "recitationVolume": 1.0, "originalKeep": [[0, 3], [4.5, 7]], "recitationKeep": [[0, 4], [5, 7]]}, "audioKeep": true, "audioWindows": [[0.3, 1.7], [2.2, 2.8], [3.6, 3.9], [4.2, 5.3]]},
+  {"name": "recitation_offset_late", "file": "portrait_dark.mp4", "audio": "recite_gap.m4a", "color": "white", "tools": {"originalMuted": true, "recitationVolume": 1.0, "trimStart": 0.5, "recitationOffset": 1.5}, "audioKeep": true, "audioWindows": [[0.2, 0.8], [1.3, 3.7], [4.2, 4.8], [5.3, 6.2]]},
+  {"name": "recitation_offset_early_mix", "file": "portrait_dark.mp4", "audio": "recite_gap.m4a", "color": "white", "tools": {"originalVolume": 0.5, "recitationVolume": 1.0, "recitationOffset": -2.0}, "audioKeep": true, "audioWindows": [[0.2, 0.8], [1.2, 1.8], [2.3, 4.5]]},
   {"name": "darken_30_trim_mix", "file": "portrait_mid.mp4", "audio": "recite.m4a", "color": "white", "tools": {"trimStart": 0.8, "darken": 0.3, "originalVolume": 1.0, "recitationVolume": 1.0}, "audioLevel": true}
 ]
 J

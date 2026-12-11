@@ -483,8 +483,10 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
         final a = (w[0] as num).toDouble(), b = (w[1] as num).toDouble();
         final mid = (a + b) / 2;
         final v = vg > 0 && inK(vKeep, mid) ? vg * await rmsK(videoPath, trimStart + a, trimStart + b) : 0.0;
+        // يوم 14: لحظة الناتج t = لحظة الملف trimStart + t − الإزاحة.
+        final off = plan.externalOffsetSeconds;
         final e = eg > 0 && inK(eKeep, mid) && input.externalAudioPath != null
-            ? eg * await rmsK(input.externalAudioPath!, trimStart + a, trimStart + b)
+            ? eg * await rmsK(input.externalAudioPath!, trimStart + a - off, trimStart + b - off)
             : 0.0;
         final want = math.sqrt(v * v + e * e);
         final got = await rmsK(out, a, b);
@@ -500,6 +502,7 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
       }
       result['audioWindows'] = windows;
       result['audioKeep'] = plan.toJson()['audioKeep'];
+      result['externalOffsetMs'] = plan.toJson()['externalOffsetMs'];
     }
 
     if (workDir != null) {

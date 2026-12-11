@@ -106,6 +106,15 @@ class EditorTimeline extends StatefulWidget {
   final void Function(MediaTrack track, int piece, bool isStart, double seconds)? onTrackHandleDrag;
   final VoidCallback? onTrackHandleEnd;
 
+  /// يوم 14: إزاحة شريط التلاوة (ثوانٍ): موجته تُرسم منزاحة معه.
+  final double recitationOffset;
+
+  /// يوم 14: سحب شريط التلاوة المحدد نفسه (لا مقبضيه) يحرّكه بالزمن:
+  /// البداية، ثم الفرق بالثواني منذ البداية، ثم النهاية.
+  final VoidCallback? onTrackMoveStart;
+  final ValueChanged<double>? onTrackMove;
+  final VoidCallback? onTrackMoveEnd;
+
   const EditorTimeline({
     super.key,
     required this.segments,
@@ -134,6 +143,10 @@ class EditorTimeline extends StatefulWidget {
     this.onTrackHandleStart,
     this.onTrackHandleDrag,
     this.onTrackHandleEnd,
+    this.recitationOffset = 0,
+    this.onTrackMoveStart,
+    this.onTrackMove,
+    this.onTrackMoveEnd,
   });
 
   bool get twoAudio => recitationPieces != null;
@@ -183,6 +196,9 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
   bool _zoomedThisGesture = false;
   bool _zoomInit = false;
   double _gStartT = 0, _gStartPps = 60, _gStartX = 0;
+
+  /// يوم 14: الإيماءة الحالية تحرّك شريط التلاوة (لا تمرّر الخط الزمني).
+  bool _moving = false;
   double _width = 360;
 
   // سحب المقبض.
@@ -262,9 +278,24 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
     _gStartPps = _zoom.value;
     _gStartX = d.localFocalPoint.dx;
     _zoomedThisGesture = false;
+    // يوم 14: إصبع واحد يبدأ داخل شريط التلاوة المحدد = تحريكه بالزمن.
+    _moving = d.pointerCount == 1 &&
+        widget.onTrackMove != null &&
+        widget.selectedTrack == MediaTrack.recitation &&
+        widget.trackAtY(d.localFocalPoint.dy) == MediaTrack.recitation;
+    if (_moving) {
+      _frozen = true;
+      HapticFeedback.selectionClick();
+      widget.onTrackMoveStart?.call();
+    }
   }
 
   void _onScaleUpdate(ScaleUpdateDetails d) {
+    if (_moving) {
+      if (d.pointerCount >= 2) return;
+      widget.onTrackMove!((d.localFocalPoint.dx - _gStartX) / _zoom.value);
+      return;
+    }
     if (d.pointerCount >= 2) {
       _zoomedThisGesture = true;
       _zoom.value = (_gStartPps * d.scale).clamp(_minPps, _maxPps).toDouble();
@@ -280,6 +311,12 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
   }
 
   void _onScaleEnd(ScaleEndDetails d) {
+    if (_moving) {
+      _moving = false;
+      _frozen = false;
+      widget.onTrackMoveEnd?.call();
+      return;
+    }
     if (!_scrubbing) return;
     final vx = d.velocity.pixelsPerSecond.dx;
     if (vx.abs() < 250) {
@@ -490,6 +527,7 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
                       selectedPiece: widget.selectedPiece,
                       originalMuted: widget.originalMuted,
                       recitationMuted: widget.recitationMuted,
+                      recitationOffset: widget.recitationOffset,
                     ),
                   ),
                 ),
@@ -580,6 +618,7 @@ class _TimelinePainter extends CustomPainter {
   final int? selectedPiece;
   final bool originalMuted;
   final bool recitationMuted;
+  final double recitationOffset;
 
   _TimelinePainter({
     required this.segments,
@@ -599,6 +638,7 @@ class _TimelinePainter extends CustomPainter {
     this.selectedPiece,
     this.originalMuted = false,
     this.recitationMuted = false,
+    this.recitationOffset = 0,
   }) : super(repaint: Listenable.merge([view, zoom, playhead]));
 
   static final Paint _fill = Paint();
@@ -856,7 +896,8 @@ class _TimelinePainter extends CustomPainter {
         final t = c + (x - cx) / pps;
         double v;
         if (withPeaks && pk != null && pk.peaks.isNotEmpty) {
-          v = pk.at(t).clamp(0.0, 1.0);
+          // يوم 14: موجة التلاوة بزمن ملفها (منزاحة مع الشريط).
+          v = pk.at(track == MediaTrack.recitation ? t - recitationOffset : t).clamp(0.0, 1.0);
         } else {
           v = 0.18; // لا موجة لهذا المسار: شريط ثابت يدل على وجود الصوت.
         }
@@ -896,6 +937,7 @@ class _TimelinePainter extends CustomPainter {
       old.selectedPiece != selectedPiece ||
       old.originalMuted != originalMuted ||
       old.recitationMuted != recitationMuted ||
+      old.recitationOffset != recitationOffset ||
       old.selected != selected ||
       old.peaks != peaks ||
       old.thumbs != thumbs ||

@@ -221,6 +221,10 @@ class ExportPlan {
   /// يوم 13: أجزاء ملف التلاوة المسموعة على خط الناتج. null = كله.
   final List<TimeRange>? externalKeep;
 
+  /// يوم 14: إزاحة ملف التلاوة (ثوانٍ؛ موجب = يبدأ متأخرًا): نافذته من الملف =
+  /// نافذة القص − الإزاحة، وما قبل أول الملف صمت.
+  final double externalOffsetSeconds;
+
   /// شكل النص (يوم 9): نفس [OverlayStyle.toJson] اللي انرسمت فيه الصور —
   /// للتقرير والفحص بس (الـ Kotlin ما بيقرأه، الصور جاهزة).
   final Map<String, Object?> style;
@@ -245,6 +249,7 @@ class ExportPlan {
     this.darken = 0,
     this.videoKeep,
     this.externalKeep,
+    this.externalOffsetSeconds = 0,
   });
 
   bool get hasAudio => audio is! NoAudio;
@@ -277,6 +282,7 @@ class ExportPlan {
           'endMs': trimEndSeconds == null ? null : (trimEndSeconds! * 1000).round(),
         },
         'darken': darken,
+        'externalOffsetMs': (externalOffsetSeconds * 1000).round(),
         // يوم 13: الأجزاء المسموعة (ms على خط الناتج)؛ غيابها = المسار كله.
         'audioKeep': {
           if (videoKeep != null) 'video': _keepMs(videoKeep!),

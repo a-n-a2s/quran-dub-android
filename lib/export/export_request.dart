@@ -121,6 +121,7 @@ ExportPlan planForRequest(
     audio: audio,
     videoKeep: audio.videoGain > 0 ? vKeep : null,
     externalKeep: audio.externalGain > 0 ? eKeep : null,
+    externalOffsetSeconds: audio.externalGain > 0 ? tools.recitationOffset : 0,
     trimStartSeconds: trimStart,
     trimEndSeconds: trimEnd.isFinite && trimEnd < info.durationSeconds - 0.005 ? trimEnd : null,
     darken: tools.darken,
