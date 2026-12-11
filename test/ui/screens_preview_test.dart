@@ -42,6 +42,7 @@ import 'package:quran_dub/screens/widgets/editor_timeline.dart';
 import 'package:quran_dub/ui/age_ruler.dart';
 import 'package:quran_dub/ui/app_settings.dart';
 import 'package:quran_dub/ui/app_theme.dart';
+import 'package:quran_dub/ui/theme_reveal.dart';
 import 'package:quran_dub/ui/ayah_widgets.dart';
 import 'package:quran_dub/pipeline/project_input.dart';
 import 'package:quran_dub/screens/overlay_editor_screen.dart';
@@ -94,8 +95,15 @@ Future<void> _settle(WidgetTester t) async {
   }
 }
 
+/// مثل [_app] لكن بإعداد التطبيق الحقيقي كاملًا (main.dart): الثيم من
+/// [AppSettings.dark] وتبديله يمرّ بـ [ThemeReveal] (دائرة تكشف الثيم الجديد).
+Widget _realApp(Widget home) => ValueListenableBuilder<bool>(
+      valueListenable: AppSettings.dark,
+      builder: (_, dark, __) => _app(home, dark: dark, reveal: true),
+    );
+
 /// نفس إعداد التطبيق الحقيقي (يوم 12): اللغة من [AppSettings.lang] والاتجاه منها.
-Widget _app(Widget home, {bool dark = true}) => RepaintBoundary(
+Widget _app(Widget home, {bool dark = true, bool reveal = false}) => RepaintBoundary(
       key: _key,
       child: ValueListenableBuilder<AppLang?>(
         valueListenable: AppSettings.lang,
@@ -105,6 +113,8 @@ Widget _app(Widget home, {bool dark = true}) => RepaintBoundary(
           return MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: buildAyahTheme(dark: dark),
+            themeAnimationDuration: reveal ? Duration.zero : kThemeAnimationDuration,
+            builder: reveal ? (c, child) => ThemeReveal(child: child!) : null,
             locale: lang.locale,
             supportedLocales: [for (final x in AppLang.values) x.locale],
             localizationsDelegates: const [
@@ -420,6 +430,59 @@ void main() {
     MushafRepository.instance.bookmarks.value = MushafBookmarks.empty.savePage(293);
     return mushaf!;
   }
+
+
+  // يوم 14 (خطأ من جوال أنس): تبديل الداكن/الفاتح من المصحف ومن الإعدادات كان
+  // يطلع شاشة حمرا ("really is our descendant"). نبدّل عدة مرات ونتأكد ما في خطأ.
+  Future<void> toggleTheme(WidgetTester t, {int times = 4}) async {
+    for (var i = 0; i < times; i++) {
+      final before = AppSettings.dark.value;
+      await t.tap(find.byType(ThemeModeToggle).first);
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      for (var f = 0; f < 45; f++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await _settle(t);
+      expect(AppSettings.dark.value, !before);
+      expect(t.takeException(), isNull);
+      expect(find.byKey(const ValueKey('theme-reveal-overlay')), findsNothing);
+    }
+  }
+
+  testWidgets('تبديل النمط والمصحف مفتوح بلا أخطاء', (t) async {
+    await phone(t);
+    final idx = await loadMushaf(t);
+    AppSettings.dark.value = true;
+    addTearDown(() => AppSettings.dark.value = true);
+    await t.pumpWidget(_realApp(MushafReaderScreen(index: idx, initialPage: 50)));
+    await _settle(t);
+    await toggleTheme(t);
+    // تقليب صفحة بعد التبديل كمان.
+    await t.tap(find.byTooltip('الصفحة السابقة'));
+    await t.pump(const Duration(milliseconds: 500));
+    await _settle(t);
+    await toggleTheme(t, times: 2);
+  });
+
+  testWidgets('تبديل النمط من الإعدادات بلا أخطاء', (t) async {
+    await phone(t);
+    await loadMushaf(t);
+    AppSettings.dark.value = true;
+    addTearDown(() => AppSettings.dark.value = true);
+    AppSettings.profile.value = UserProfile.create(name: 'أنس', age: 27);
+    await t.pumpWidget(_realApp(const HomeShell()));
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('nav-3')));
+    await _settle(t);
+    expect(find.text('الإعدادات'), findsWidgets);
+    await toggleTheme(t);
+    // ومن المصحف بعد التنقل بين الخانات.
+    await t.tap(find.text('مصحفي').last);
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('nav-3')));
+    await _settle(t);
+    await toggleTheme(t, times: 2);
+  });
 
   testWidgets('مصحفي: الفهرس + تابع القراءة + الشريط السفلي', (t) async {
     await phone(t);

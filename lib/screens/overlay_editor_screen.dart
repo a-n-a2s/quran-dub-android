@@ -50,6 +50,7 @@ import '../l10n/overlay_labels.dart';
 import '../l10n/surah_names.dart';
 import '../overlay/overlay_translation.dart';
 import '../translations/translation_repository.dart';
+import '../ui/text_prompt.dart';
 
 // المحرر بالتصميم الجديد (طلب أنس 2026-11-28): زي CapCut — المعاينة فوق، تحتها
 // سطر التشغيل (الوقت، تشغيل، تراجع/إعادة)، الخط الزمني بسهم ثابت بالنص، وشريط
@@ -3285,26 +3286,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     if (_hasEdits) _saveEdits();
   }
 
-  Future<String?> _askName(String title, {String initial = ''}) async {
-    final c = TextEditingController(text: initial);
-    final r = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: c,
-          autofocus: true,
-          decoration: InputDecoration(hintText: ctx.tr('ed.templateName')),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('common.cancel'))),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, c.text), child: Text(ctx.tr('common.save'))),
-        ],
-      ),
-    );
-    c.dispose();
-    return r;
+  Future<String?> _askName(String title, {String initial = ''}) {
+    // الحوار يملك الحقل ويحذفه بعد ما يختفي (يوم 14: كان ينحذف بدري).
+    return showTextPrompt(context,
+        title: title, initial: initial, hint: context.tr('ed.templateName'), filledSave: true);
   }
 
   Future<void> _saveCurrent() async {

@@ -14,6 +14,7 @@ import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import '../usage/usage_data.dart';
 import '../usage/usage_tracker.dart';
+import '../ui/text_prompt.dart';
 
 /// مسار حدّ الشكل يبدأ من منتصف الأعلى باتجاه عقارب الساعة (الدائرة: نصف قطر = نصف الضلع).
 Path tasbihOutline(Rect rc, double r) {
@@ -252,29 +253,12 @@ class _TasbihScreenState extends State<TasbihScreen>
   }
 
   Future<void> _customTarget() async {
-    final c = TextEditingController(text: '${_repo.state.value.customTarget}');
-    final n = await showDialog<int>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.tr('tasbih.customPrompt')),
-        content: TextField(
-          key: const Key('tasbih-target-field'),
-          controller: c,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('common.cancel'))),
-          TextButton(
-            key: const Key('tasbih-target-ok'),
-            onPressed: () => Navigator.pop(ctx, int.tryParse(c.text)),
-            child: Text(ctx.tr('common.save')),
-          ),
-        ],
-      ),
-    );
-    c.dispose();
+    // الحوار يملك الحقل ويحذفه بعد ما يختفي (يوم 14: كان ينحذف بدري).
+    final n = await showNumberPrompt(context,
+        title: context.tr('tasbih.customPrompt'),
+        initial: _repo.state.value.customTarget,
+        fieldKey: const Key('tasbih-target-field'),
+        saveKey: const Key('tasbih-target-ok'));
     if (n != null && n > 0) _repo.setTarget(n);
   }
 

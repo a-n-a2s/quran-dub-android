@@ -25,10 +25,20 @@ class _MemStore extends KhatmaStore {
   Future<void> save(KhatmaList l) async => saved = l;
 }
 
-Widget _app(AppLang lang, Widget home) {
+Widget _app(AppLang lang, Widget home, {ValueNotifier<bool>? dark}) {
   AppStrings.current = AppStrings(lang);
+  if (dark != null) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: dark,
+      builder: (_, d, __) => _material(lang, home, d),
+    );
+  }
+  return _material(lang, home, true);
+}
+
+Widget _material(AppLang lang, Widget home, bool dark) {
   return MaterialApp(
-    theme: buildAyahTheme(dark: true),
+    theme: buildAyahTheme(dark: dark),
     locale: lang.locale,
     supportedLocales: [for (final x in AppLang.values) x.locale],
     localizationsDelegates: const [
@@ -136,6 +146,45 @@ void main() {
     // رجعنا للصفحة وفيها البطاقة الجارية.
     expect(find.byKey(Key('khatma-card-${k.id}')), findsOneWidget);
   });
+
+
+  // يوم 14 (خطأ من جوال أنس): "عدد أيام مخصّص" ثم اختيار أي رقم كان يطلع شاشة
+  // حمرا ('_dependents.isEmpty'): الـ TextEditingController كان ينحذف والحوار
+  // لسا بيختفي (الحقل لسا مبني ومربوط فيه).
+  for (final viaKeyboard in [false, true]) {
+    testWidgets('عدد أيام مخصّص بدون خطأ (${viaKeyboard ? 'Enter' : 'حفظ'})', (t) async {
+      await phone(t);
+      final dark = ValueNotifier(true);
+      await t.pumpWidget(_app(AppLang.ar, const KhatmaHomeScreen(), dark: dark));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('khatma-add')));
+      await t.pumpAndSettle();
+      for (final n in ['45', '7', '120']) {
+        await t.tap(find.byKey(const Key('khatma-days-custom')));
+        await t.pumpAndSettle();
+        await t.enterText(find.byKey(const Key('khatma-days-field')), n);
+        if (viaKeyboard) {
+          await t.testTextInput.receiveAction(TextInputAction.done);
+        } else {
+          await t.tap(find.byKey(const Key('khatma-days-ok')));
+        }
+        // إطار إطار خلال حركة إغلاق الحوار (هون كان الخطأ).
+        for (var i = 0; i < 30; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        await t.pumpAndSettle();
+        expect(find.byKey(const Key('khatma-days-field')), findsNothing);
+      }
+      expect(find.byKey(const Key('khatma-days-custom')), findsOneWidget);
+      // الحقل المحذوف بدري كان يخرّب شجرة الواجهة، فيطلع بعدها خطأ ثاني عند
+      // تغيير الداكن/الفاتح ("really is our descendant"). نبدّل ونتأكد.
+      for (final d in [false, true, false]) {
+        dark.value = d;
+        await t.pumpAndSettle();
+      }
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('التفاصيل: ورد اليوم، إنجاز، فائت، تراجع', (t) async {
     await phone(t);

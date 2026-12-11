@@ -15,6 +15,7 @@ import '../platform/video_exporter.dart';
 import '../ui/app_theme.dart';
 import '../ui/ayah_widgets.dart';
 import 'mushaf/mushaf_reader_screen.dart';
+import '../ui/text_prompt.dart';
 
 String _num(BuildContext c, int n) => AppStrings.of(c).digits('$n');
 
@@ -433,29 +434,12 @@ class _NewKhatmaScreenState extends State<NewKhatmaScreen> with WidgetsBindingOb
   }
 
   Future<void> _customDays() async {
-    final c = TextEditingController(text: '$_days');
-    final n = await showDialog<int>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.tr('khatma.daysPrompt')),
-        content: TextField(
-          key: const Key('khatma-days-field'),
-          controller: c,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('common.cancel'))),
-          TextButton(
-            key: const Key('khatma-days-ok'),
-            onPressed: () => Navigator.pop(ctx, int.tryParse(c.text)),
-            child: Text(ctx.tr('common.save')),
-          ),
-        ],
-      ),
-    );
-    c.dispose();
+    // الحوار يملك الحقل ويحذفه بعد ما يختفي (يوم 14: كان ينحذف بدري ويطلع شاشة حمرا).
+    final n = await showNumberPrompt(context,
+        title: context.tr('khatma.daysPrompt'),
+        initial: _days,
+        fieldKey: const Key('khatma-days-field'),
+        saveKey: const Key('khatma-days-ok'));
     if (n != null && mounted) setState(() => _days = n.clamp(1, KhatmaPlan.maxDays));
   }
 
