@@ -18,6 +18,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # يوم 13: مساحة القرص بالمشغّل ما عادت تكفي لبناء release split
+      # ("No space left on device"): نحذف أدوات غير مستعملة.
+      - name: تفريغ مساحة القرص
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules \
+            /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h "$HOME" | tail -1
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
