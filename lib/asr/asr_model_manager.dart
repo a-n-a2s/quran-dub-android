@@ -60,8 +60,9 @@ class ModelSetupReport {
 /// Dart صافي: المجلد بينمرّر من برا (بالتطبيق: getApplicationSupportDirectory).
 class AsrModelManager {
   static const releaseTag = 'asr-model-v1';
+  // مستودع عام منفصل فيه ملفات النموذج فقط (MIT)، حتى يبقى مستودع الكود خاصًا.
   static const releaseBase =
-      'https://github.com/a-n-a2s/quran-dub-android/releases/download/$releaseTag/';
+      'https://raw.githubusercontent.com/a-n-a2s/ayah-studio-assets/main/$releaseTag/';
 
   /// نفس محتوى SHA256SUMS بالـ Release.
   static const files = [
