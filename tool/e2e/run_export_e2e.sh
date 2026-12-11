@@ -10,6 +10,15 @@ adb wait-for-device
 flutter test integration_test/export_e2e_test.dart -d emulator-5554 --reporter expanded \
   > "$OUT/flutter_test.log" 2>&1 &
 PID=$!
+# يوم 14: سجل التجربة ومساحة القرص والذاكرة يظهروا بسجل الـ CI أول بأول،
+# عشان لو جهاز GitHub انطفى بنص التجربة نعرف وين وصلت وليش.
+( sleep 5; tail -n +1 -F "$OUT/flutter_test.log" 2>/dev/null | grep --line-buffered -E "E2E_CASE|E2E_PROBLEM|^[0-9]+:[0-9]+ \+|Exception|Error" | cut -c1-300 ) &
+TAILPID=$!
+( while kill -0 $PID 2>/dev/null; do
+    echo "== $(date -u +%H:%M:%S) disk: $(df -h "$HOME" | tail -1 | awk '{print $4" free of "$2}') mem: $(free -m | awk '/Mem:/{print $7" MB available of "$2}')"
+    sleep 60
+  done ) &
+MONPID=$!
 echo "waiting for $PKG to be installed..."
 for i in $(seq 1 600); do
   if adb shell pm path $PKG 2>/dev/null | grep -q package:; then break; fi
@@ -55,6 +64,7 @@ adb shell run-as $PKG ls -la files/e2e_in
 ) &
 wait $PID
 CODE=$?
+kill $TAILPID $MONPID 2>/dev/null || true
 cat "$OUT/flutter_test.log" | grep -v "^I/flutter.*E2E_SUMMARY" | tail -200
 adb pull /sdcard/Movies/AyahStudio "$OUT/gallery" >/dev/null 2>&1 || echo "ما في Movies/AyahStudio"
 adb logcat -d -s AyahExport:* Transformer:* MediaCodec:* > "$OUT/logcat_export.txt" 2>/dev/null || true
