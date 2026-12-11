@@ -871,6 +871,12 @@ class _TimelinePainter extends CustomPainter {
     final tp = label(muted ? '$name • ${trNow('tl.muted')}' : name);
     final lx = math.max(x0, 4.0) + 6;
     if (lx + tp.width < size.width) {
+      // خلفية داكنة صغيرة كي يُقرأ الاسم فوق الموجة.
+      _fill.color = const Color(0xB3061A13);
+      canvas.drawRRect(
+          RRect.fromLTRBR(lx - 4, top + 2, lx + tp.width * 0.75 + 4, top + 2 + tp.height * 0.75,
+              const Radius.circular(5)),
+          _fill);
       canvas.save();
       canvas.translate(lx, top + 2);
       canvas.scale(0.75);
