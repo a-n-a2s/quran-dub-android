@@ -45,11 +45,14 @@ jobs:
       # بس معالجات الجوالات الحقيقية (arm64 + arm 32-bit)، بدون x86_64 (محاكي).
       - name: رفع لقطات الواجهة (للمراجعة)
         if: always()
+        # يوم 13: المستودع خاص وحصة تخزين artifacts محدودة؛ فشل الرفع لا يُفشل البناء.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ui-preview-${{ github.run_number }}
           path: build/ui_preview/
           if-no-files-found: ignore
+          retention-days: 2
 
       # لقطات الواجهة كمان على فرع ui-preview (بتنشاف بالمتصفح أو git).
       - name: نشر لقطات الواجهة (فرع ui-preview)
@@ -98,12 +101,14 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifact
+        # يوم 13: المستودع خاص وحصة تخزين artifacts محدودة؛ فشل الرفع لا يُفشل البناء.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ayah-studio-debug-apk-${{ github.run_number }}
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 3
 
       # رابط تحميل مباشر وثابت لآخر نسخة تجريبية (بدون زد ولا فك ضغط): الـ
       # Artifact فوق بيرجع .zip دايماً (قيد GitHub)، أما أصل Release بيتحمّل

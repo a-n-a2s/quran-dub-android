@@ -92,6 +92,8 @@ jobs:
 
       - name: Upload transcripts & results
         if: always()
+        # يوم 13: المستودع خاص وحصة تخزين artifacts محدودة؛ فشل الرفع لا يُفشل البناء.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: asr-prototype-results-${{ github.run_number }}
@@ -102,7 +104,7 @@ jobs:
             build/asr/dart_summary.md
             build/asr/dart_pipeline.md
             build/asr/clips/clips.json
-          retention-days: 30
+          retention-days: 3
 
       - name: Publish model files as GitHub Release (once)
         if: github.ref == 'refs/heads/main'
