@@ -1837,14 +1837,14 @@ const Map<String, List<String>> kStrings = {
   'khatma.title': [
     'ختمتي',
     'My Khatma',
-    'Khatam Saya',
-    'Khatam Saya',
+    'Khatam saya',
+    'Khatam saya',
   ],
   'khatma.start': [
     'ابدأ الختمة',
     'Start a Khatma',
-    'Mulakan Khatam',
-    'Mulai Khatam',
+    'Mulakan khatam',
+    'Mulai khatam',
   ],
   'khatma.entryNone': [
     'لا توجد ختمة جارية، ابدأ ختمة جديدة',

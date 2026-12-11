@@ -278,17 +278,18 @@ class _TasbihScreenState extends State<TasbihScreen>
     if (n != null && n > 0) _repo.setTarget(n);
   }
 
-  Widget _chip(String label, bool selected, VoidCallback onTap, {Key? key}) {
+  /// [scrolls]: الشريحة داخل صف يتمرّر أفقياً، فتأخذ عرض نصها كاملاً بلا قصّ.
+  Widget _chip(String label, bool selected, VoidCallback onTap, {Key? key, bool scrolls = false}) {
     final p = AyahPalette.of(context);
+    final style = TextStyle(fontFamily: kUiFont, fontSize: 13.5, color: selected ? Colors.black : p.text);
     return ChoiceChip(
       key: key,
-      label: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 280),
-        child: Text(label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontFamily: kUiFont, fontSize: 13.5, color: selected ? Colors.black : p.text)),
-      ),
+      label: scrolls
+          ? Text(label, maxLines: 1, softWrap: false, style: style)
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+            ),
       selected: selected,
       selectedColor: p.accent,
       onSelected: (_) {
@@ -348,7 +349,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       children: [
                         for (final pr in kTasbihPresets) ...[
                           _chip(context.tr('tasbih.preset.${pr.id}'), s.presetId == pr.id, () => _repo.selectPreset(pr.id),
-                              key: Key('tasbih-preset-${pr.id}')),
+                              key: Key('tasbih-preset-${pr.id}'), scrolls: true),
                           const SizedBox(width: 8),
                         ],
                       ],
