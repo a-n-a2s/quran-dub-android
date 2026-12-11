@@ -27,7 +27,6 @@ import 'package:quran_dub/profile/user_profile.dart';
 import 'package:quran_dub/projects/recent_projects.dart';
 import 'package:quran_dub/screens/about_developer_screen.dart';
 import 'package:quran_dub/screens/adhkar_screen.dart';
-import 'package:quran_dub/screens/auto_transcribe_screen.dart';
 import 'package:quran_dub/screens/duas_screen.dart';
 import 'package:quran_dub/screens/guide_screen.dart';
 import 'package:quran_dub/screens/home_screen.dart';
@@ -236,7 +235,7 @@ void main() {
         await check(name);
       }
 
-      // الرئيسية (فيها شريحة الدقائق، يوم 13) ثم أسفلها، ثم مصحفي والإعدادات.
+      // الرئيسية (نسخة worship-lite) ثم أسفلها، ثم مصحفي والإعدادات.
       await t.pumpWidget(_app(const HomeShell()));
       await t.runAsync(() async {
         final ctx = _key.currentContext!;
@@ -245,7 +244,6 @@ void main() {
       });
       await t.pump(const Duration(milliseconds: 900));
       await check('50_home');
-      expect(find.byKey(const ValueKey('home-minutes-chip')), findsOneWidget);
       await t.drag(find.byType(CustomScrollView).first, const Offset(0, -2400));
       await check('50b_home_bottom');
       await t.tap(find.byIcon(Icons.menu_book_outlined));
@@ -265,12 +263,8 @@ void main() {
       await open(const StatsScreen(), '60_stats');
       await open(const SourcesScreen(), '61_sources');
       await open(const AboutDeveloperScreen(), '62_about');
-      // يوم 14: صفحة النسخ التلقائي (الأزرار، الدقائق، الاشتراكات، المجانية).
-      await open(const AutoTranscribeScreen(), '63_auto');
-      await t.drag(find.byKey(const Key('auto-list')), const Offset(0, -900));
-      await check('63b_auto_plans');
-      await t.drag(find.byKey(const Key('auto-list')), const Offset(0, -2400));
-      await check('63c_auto_free');
+      // نسخة worship-lite: خانة "النسخ التلقائي" محذوفة من الواجهة تمامًا، فلا داعي
+      // لاختبار شاشتها هنا.
 
       // يوم 13: الخط الزمني بمساراته (الخط الزمني نفسه LTR دائماً مثل CapCut).
       final playhead = ValueNotifier<double>(5.2);
