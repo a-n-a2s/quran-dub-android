@@ -61,7 +61,7 @@ jobs:
           name: ui-preview-${{ github.run_number }}
           path: build/ui_preview/
           if-no-files-found: ignore
-          retention-days: 2
+          retention-days: 1
 
       # لقطات الواجهة كمان على فرع ui-preview (بتنشاف بالمتصفح أو git).
       - name: نشر لقطات الواجهة (فرع ui-preview)
@@ -109,15 +109,29 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload APK artifact
-        # يوم 13: المستودع خاص وحصة تخزين artifacts محدودة؛ فشل الرفع لا يُفشل البناء.
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: ayah-studio-debug-apk-${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-          retention-days: 3
+      # يوم 14: ملف الـ APK (~95 ميجا) ما عاد ينرفع كـ artifact: حصة تخزين
+      # الـ artifacts للمستودع الخاص صغيرة وكانت تمتلي من نسخ الـ APK. نسخة الـ PR
+      # بتنحط بدالها على إصدار تجريبي ثابت debug-pr (أصول الإصدارات مش من حصة
+      # الـ artifacts)، وكل بناء بيبدّل اللي قبله، فما بتتراكم.
+      - name: نسخة الفرع للتجربة قبل الدمج (debug-pr)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cp build/app/outputs/flutter-apk/app-debug.apk ayah-studio-debug-pr.apk
+          title="نسخة تجريبية قبل الدمج (PR #${{ github.event.pull_request.number }}، Run #${{ github.run_number }})"
+          notes="نسخة للتجربة من فرع \`${{ github.head_ref }}\` قبل دمجه في main. النسخة الثابتة هي debug-latest.
+
+          - Commit: \`${{ github.event.pull_request.head.sha }}\`
+          - Run: #${{ github.run_number }}"
+          if gh release view debug-pr >/dev/null 2>&1; then
+            gh release upload debug-pr ayah-studio-debug-pr.apk --clobber
+            gh release edit debug-pr --title "$title" --notes "$notes" --prerelease
+          else
+            gh release create debug-pr ayah-studio-debug-pr.apk \
+              --title "$title" --notes "$notes" --prerelease --target "${{ github.event.pull_request.head.sha }}"
+          fi
 
       # رابط تحميل مباشر وثابت لآخر نسخة تجريبية (بدون زد ولا فك ضغط): الـ
       # Artifact فوق بيرجع .zip دايماً (قيد GitHub)، أما أصل Release بيتحمّل
