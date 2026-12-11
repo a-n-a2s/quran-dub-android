@@ -19,11 +19,15 @@ class EditorCapabilities {
   /// الترجمة فوق الفيديو (المواصفات القسم 7: بالخطط المدفوعة فقط). يوم 12
   /// جهّز العلم فقط؛ ربطه بالخطة الفعلية يوم 18.
   final bool canTranslate;
-  const EditorCapabilities({this.canCustomize = true, this.canTranslate = true});
 
-  /// الخطة المجانية (المواصفات القسم 7).
+  /// يوم 14: أعلى دقة تصدير تسمح بها الخطة (أقصر ضلع، `planMaxShortSide`).
+  /// null = بلا سقف (حتى يربطه يوم 18 بالخطة الفعلية من Google Play).
+  final int? maxExportShortSide;
+  const EditorCapabilities({this.canCustomize = true, this.canTranslate = true, this.maxExportShortSide});
+
+  /// الخطة المجانية (المواصفات القسم 7: حتى 720p).
   static const EditorCapabilities free =
-      EditorCapabilities(canCustomize: false, canTranslate: false);
+      EditorCapabilities(canCustomize: false, canTranslate: false, maxExportShortSide: 720);
   static const EditorCapabilities full = EditorCapabilities();
 }
 

@@ -49,6 +49,14 @@ class AppSettings {
     await _persist();
   }
 
+  /// يوم 14: آخر دقة تصدير اختارها المستخدم (أقصر ضلع). null = أعلى المتاح.
+  static final ValueNotifier<int?> exportShortSide = ValueNotifier<int?>(null);
+
+  static Future<void> setExportShortSide(int v) async {
+    exportShortSide.value = v;
+    await _persist();
+  }
+
   static Future<void> setLang(AppLang l) async {
     lang.value = l;
     await _persist();
@@ -99,6 +107,7 @@ class AppSettings {
       if (j is Map && j['mushafTr'] is String) mushafTranslationLang.value = j['mushafTr'] as String;
       if (j is Map && j['mushafZoomP'] is num) mushafZoomPortrait.value = (j['mushafZoomP'] as num).toDouble();
       if (j is Map && j['mushafZoomL'] is num) mushafZoomLandscape.value = (j['mushafZoomL'] as num).toDouble();
+      if (j is Map && j['exportQ'] is int) exportShortSide.value = j['exportQ'] as int;
     } catch (_) {
       // ملف تالف: الافتراضي.
     }
@@ -119,6 +128,7 @@ class AppSettings {
             if (mushafTranslationLang.value.isNotEmpty) 'mushafTr': mushafTranslationLang.value,
             'mushafZoomP': mushafZoomPortrait.value,
             'mushafZoomL': mushafZoomLandscape.value,
+            if (exportShortSide.value != null) 'exportQ': exportShortSide.value,
           }),
           flush: true);
     } catch (_) {}

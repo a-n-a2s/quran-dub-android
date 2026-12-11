@@ -20,6 +20,9 @@ import '../editor/segment_edits.dart';
 import '../editor/timeline_geometry.dart';
 import '../editor/waveform.dart';
 import '../export/export_request.dart';
+import '../export/export_quality.dart';
+import '../export/export_settings.dart';
+import '../ui/app_settings.dart';
 import '../overlay/ayah_font.dart';
 import '../overlay/overlay_frame.dart';
 import '../overlay/overlay_layout.dart';
@@ -700,9 +703,151 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
           surahNames: _surahNames,
           tools: _tools,
           translations: _trTexts,
+          quality: _quality.quality,
         ),
       ),
     ));
+  }
+
+  // ------------------------- دقة التصدير (يوم 14) -------------------------
+
+  List<QualityOption> get _qualityOptions => qualityOptions(
+      width: _w, height: _h, planCap: widget.capabilities.maxExportShortSide);
+
+  QualityOption get _quality =>
+      pickQuality(_qualityOptions, preferred: AppSettings.exportShortSide.value);
+
+  Future<void> _openQuality() async {
+    final opts = _qualityOptions;
+    final current = _quality;
+    final fps = widget.input.videoInfo.fps;
+    final dur = _duration > 0 ? _tools.trimmedDuration(_duration) : 0.0;
+    final picked = await showModalBottomSheet<QualityOption>(
+      context: context,
+      backgroundColor: _panelBg,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (ctx) {
+        final maxH = MediaQuery.of(ctx).size.height * 0.8;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxH),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
+                Center(
+                  child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                          color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 2),
+                  child: FitText(context.tr('eq.title'),
+                      style: const TextStyle(
+                          fontFamily: kUiFont,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 2, 18, 8),
+                  child: Text(
+                      context.tr('eq.source', {'res': '\u2066$_w×$_h\u2069'}),
+                      style: const TextStyle(
+                          fontFamily: kUiFont, fontSize: 13, color: Colors.white60)),
+                ),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final o in opts.reversed)
+                        _qualityRow(ctx, o, o.shortSide == current.shortSide, fps, dur),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+                  child: Text(context.tr('eq.hint'),
+                      style: const TextStyle(
+                          fontFamily: kUiFont, fontSize: 12, color: Colors.white54)),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked == null || !picked.enabled || !mounted) return;
+    await AppSettings.setExportShortSide(picked.shortSide);
+    if (mounted) setState(() {});
+  }
+
+  Widget _qualityRow(BuildContext ctx, QualityOption o, bool selected, double fps, double dur) {
+    final String sub;
+    if (o.state == QualityState.aboveSource) {
+      sub = ctx.tr('eq.aboveSource');
+    } else if (o.state == QualityState.abovePlan) {
+      sub = ctx.tr('eq.abovePlan');
+    } else {
+      final size = exportSizeFor(_w, _h, quality: o.quality);
+      final bytes = estimateOutputBytes(videoBitrateFor(size, fps), dur,
+          hasAudio: widget.input.videoInfo.hasAudioTrack || _hasExternal);
+      final mb = (bytes / (1024 * 1024));
+      sub = ctx.tr('eq.estimate', {
+        'size': '\u2066${size.width}×${size.height}\u2069',
+        'mb': mb < 10 ? mb.toStringAsFixed(1) : mb.round().toString(),
+      });
+    }
+    final enabled = o.enabled;
+    final label = o.isOriginal ? '${ctx.tr('eq.original')} · ${o.label}' : o.label;
+    return InkWell(
+      onTap: enabled ? () => Navigator.of(ctx).pop(o) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        child: Row(
+          children: [
+            Icon(
+              !enabled
+                  ? (o.state == QualityState.abovePlan
+                      ? Icons.lock_outline_rounded
+                      : Icons.block_rounded)
+                  : (selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded),
+              size: 22,
+              color: selected ? _gold : (enabled ? Colors.white70 : Colors.white30),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FitText(label,
+                      style: TextStyle(
+                          fontFamily: kUiFont,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: selected
+                              ? _gold
+                              : (enabled ? Colors.white : Colors.white38))),
+                  const SizedBox(height: 2),
+                  Text(sub,
+                      style: TextStyle(
+                          fontFamily: kUiFont,
+                          fontSize: 12,
+                          color: enabled ? Colors.white60 : Colors.white38)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -1311,8 +1456,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
       );
 
   Widget _topBar() {
-    final q = math.min(_w, _h);
-    final res = q >= 2000 ? '4K' : '${q}P';
+    final q = _quality;
     return SizedBox(
       height: 54,
       child: Row(
@@ -1323,16 +1467,33 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
             icon: const Icon(Icons.close_rounded, size: 28, color: Colors.white),
           ),
           const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
+          Tooltip(
+            message: context.tr('eq.button'),
+            child: Material(
               color: const Color(0x1AFFFFFF),
+              borderRadius: BorderRadius.circular(8),
+              child: InkWell(
+                key: const ValueKey('ed.quality'),
+                borderRadius: BorderRadius.circular(8),
+                onTap: _ready ? _openQuality : null,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 4, 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(q.label,
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                              fontFamily: kUiFont,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white)),
+                      const Icon(Icons.arrow_drop_down_rounded, size: 20, color: Colors.white70),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            child: Text(res,
-                textDirection: TextDirection.ltr,
-                style: const TextStyle(
-                    fontFamily: kUiFont, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white70)),
           ),
           const SizedBox(width: 10),
           Padding(

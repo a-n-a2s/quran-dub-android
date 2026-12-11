@@ -22,6 +22,7 @@ import 'package:quran_dub/asr/wav_audio.dart';
 import 'package:quran_dub/editor/segment_edits.dart';
 import 'package:quran_dub/export/export_plan.dart';
 import 'package:quran_dub/export/export_request.dart';
+import 'package:quran_dub/export/export_settings.dart';
 import 'package:quran_dub/export/export_status.dart';
 import 'package:quran_dub/export/video_tools.dart';
 import 'package:quran_dub/overlay/ayah_font.dart';
@@ -185,7 +186,11 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
         style: style,
         surahNames: _surahNames,
         keepWorkFiles: true,
-        tools: tools);
+        tools: tools,
+        // يوم 14: دقة التصدير المختارة من زر الجودة بالمحرر.
+        quality: c['quality'] is int
+            ? ExportQuality(maxShortSide: c['quality'] as int)
+            : ExportQuality.original);
     final (trimStart, _) = req.trimWindow;
     final darken = req.effectiveTools.darken;
 
@@ -254,6 +259,12 @@ Future<Map<String, Object?>> _runCase(WidgetTester tester, Map<String, dynamic> 
     result['audioKind'] = plan.audio.kind;
     if (oi.hasAudioTrack != wantAudio) problems.add('الصوت: ${oi.hasAudioTrack}');
     if (W.isOdd || H.isOdd) problems.add('أبعاد فردية');
+    if (c['quality'] is int) {
+      final q = c['quality'] as int;
+      final short = W < H ? W : H;
+      result['quality'] = q;
+      if ((short - q).abs() > 2) problems.add('الدقة: أقصر ضلع $short بدل $q');
+    }
 
     // 2) الإطارات: النص بمكانه وبشكله (منتصف كل مقطع + نص الـ fade).
     final tl = req.timeline;

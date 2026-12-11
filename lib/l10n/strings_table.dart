@@ -1075,6 +1075,30 @@ const Map<String, List<String>> kStrings = {
     'Ketik trek video atau audio untuk memilihnya, kemudian seret dua pemegang emas untuk memangkasnya. Bahagian yang dipangkas tidak dipaparkan atau didengar dalam pratonton mahupun video yang dieksport; seret pemegang kembali untuk memulihkannya.',
     'Ketuk trek video atau audio untuk memilihnya, lalu geser dua pegangan emas untuk memangkasnya. Bagian yang dipangkas tidak ditampilkan atau terdengar di pratinjau maupun video yang diekspor; geser pegangan kembali untuk memulihkannya.',
   ],
+  // يوم 14: دقة التصدير (زر بجانب «تصدير»).
+  'eq.title': ['دقة التصدير', 'Export resolution', 'Resolusi eksport', 'Resolusi ekspor'],
+  'eq.button': ['تغيير دقة التصدير', 'Change export resolution', 'Tukar resolusi eksport', 'Ubah resolusi ekspor'],
+  'eq.source': ['دقة المقطع الأصلي: {res}', 'Original clip: {res}', 'Klip asal: {res}', 'Klip asli: {res}'],
+  'eq.original': ['الأصل', 'Original', 'Asal', 'Asli'],
+  'eq.aboveSource': [
+    'أعلى من دقة المقطع الأصلي',
+    'Higher than the original clip',
+    'Lebih tinggi daripada klip asal',
+    'Lebih tinggi daripada klip asli',
+  ],
+  'eq.abovePlan': [
+    'متاحة في خطة أعلى، والاشتراك قريبًا',
+    'Available on a higher plan; subscriptions are coming soon',
+    'Tersedia dalam pelan yang lebih tinggi; langganan akan datang tidak lama lagi',
+    'Tersedia di paket yang lebih tinggi; langganan segera hadir',
+  ],
+  'eq.estimate': ['{size} • نحو {mb} ميغابايت', '{size} • about {mb} MB', '{size} • kira-kira {mb} MB', '{size} • sekitar {mb} MB'],
+  'eq.hint': [
+    'الدقة الأعلى أوضح، لكن الملف أكبر والتصدير أبطأ.',
+    'A higher resolution is sharper, but the file is larger and exporting takes longer.',
+    'Resolusi yang lebih tinggi lebih tajam, tetapi fail lebih besar dan eksport mengambil masa lebih lama.',
+    'Resolusi yang lebih tinggi lebih tajam, tetapi file lebih besar dan ekspor memerlukan waktu lebih lama.',
+  ],
   // يوم 14: إزاحة شريط صوت التلاوة بالزمن.
   'ed.shiftHint': [
     'أزِح صوت التلاوة كاملًا مع آياته ليتطابق مع الفيديو. القيمة الموجبة تجعل الصوت يبدأ متأخرًا، والسالبة تجعله يبدأ مبكرًا. ويمكنك أيضًا سحب شريط التلاوة نفسه على الخط الزمني بعد تحديده.',
