@@ -725,9 +725,12 @@ class FeatureTile extends StatelessWidget {
     return GlassCard(
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
-      child: AspectRatio(
-        aspectRatio: 0.86,
+      // ارتفاع أدنى يقارب المربّع، ويطول إن طال النص (الإنجليزية والملايو)، فلا
+      // يُقصّ شيء؛ والصف يساوي بين المربّعين (IntrinsicHeight بالرئيسية).
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 176),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 74,
@@ -745,26 +748,14 @@ class FeatureTile extends StatelessWidget {
               child: emblem,
             ),
             const SizedBox(height: 12),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(title,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: TextStyle(
-                          fontFamily: kUiFont, fontSize: 17, height: 1.3, fontWeight: FontWeight.w700, color: p.text)),
-                  const SizedBox(height: 6),
-                  Flexible(
-                    child: Text(subtitle,
-                        textAlign: TextAlign.center,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontFamily: kUiFont, fontSize: 12, height: 1.4, color: p.textMuted)),
-                  ),
-                ],
-              ),
-            ),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: kUiFont, fontSize: 17, height: 1.3, fontWeight: FontWeight.w700, color: p.text)),
+            const SizedBox(height: 6),
+            Text(subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: kUiFont, fontSize: 12, height: 1.4, color: p.textMuted)),
           ],
         ),
       ),

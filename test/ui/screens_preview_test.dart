@@ -33,6 +33,8 @@ import 'package:quran_dub/screens/sources_screen.dart';
 import 'package:quran_dub/editor/media_tracks.dart';
 import 'package:quran_dub/screens/adhkar_screen.dart';
 import 'package:quran_dub/screens/home_screen.dart';
+import 'package:quran_dub/screens/auto_transcribe_screen.dart';
+import 'package:quran_dub/minutes/export_minutes.dart';
 import 'package:quran_dub/screens/mushaf/ayah_actions_sheet.dart';
 import 'package:quran_dub/screens/mushaf/mushaf_home_page.dart';
 import 'package:quran_dub/screens/mushaf/mushaf_reader_screen.dart';
@@ -673,15 +675,19 @@ void main() {
     expect(find.byKey(const ValueKey('home-mushaf-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-divider-1')), findsOneWidget);
     expect(Directionality.of(t.element(find.text('Home'))), TextDirection.ltr);
-    // "النسخ التلقائي" أكبر قليلًا من "مصحفي".
-    final mushafH = t.getSize(find.byKey(const ValueKey('home-mushaf-card'))).height;
-    final autoH = t.getSize(find.byKey(const ValueKey('home-auto-card'))).height;
-    expect(autoH, greaterThan(mushafH));
+    // يوم 14: "النسخ التلقائي" زر تحت "مصحفي" مباشرة يفتح صفحته (الرفع والتصوير هناك).
+    final mushaf = t.getRect(find.byKey(const ValueKey('home-mushaf-card')));
+    final auto = t.getRect(find.byKey(const ValueKey('home-auto-card')));
+    expect(auto.top, greaterThan(mushaf.bottom));
+    expect(auto.top - mushaf.bottom, lessThan(30));
+    expect(find.text('Upload a file'), findsNothing);
     await _shot(t, '14_home_en_ltr');
     // تحت: الفاصل الثاني وبطاقة الأدعية.
-    await t.drag(find.byType(CustomScrollView).first, const Offset(0, -900));
-    await _settle(t);
+    final home = find.descendant(of: find.byType(CustomScrollView).first, matching: find.byType(Scrollable)).first;
+    await t.scrollUntilVisible(find.byKey(const ValueKey('home-divider-2')), 200, scrollable: home);
     expect(find.byKey(const ValueKey('home-divider-2')), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const ValueKey('home-duas-card')), 120, scrollable: home);
+    await _settle(t);
     expect(find.byKey(const ValueKey('home-duas-card')), findsOneWidget);
     await _shot(t, '14b_home_en_bottom');
   });
@@ -1071,6 +1077,62 @@ void main() {
       AppSettings.lang.value = AppLang.ar;
     });
   }
+
+  testWidgets('يوم 14: صفحة النسخ التلقائي (زر تحت مصحفي، أزرار، دقائق، اشتراكات، مجانية)', (t) async {
+    await phone(t);
+    final dir = await t.runAsync(() => Directory.systemTemp.createTemp('ui_prev_auto'));
+    AppSettings.storeForTest = RecentProjectsStore(dir!);
+    AppSettings.profile.value = UserProfile.create(name: 'أنس', age: 27);
+    final store = ExportMinutesStore(File('${dir.path}/m.json'));
+    await t.runAsync(() => store.record('e1', 3 * 60 + 2));
+    AppSettings.minutesStoreForTest = store;
+    addTearDown(() => AppSettings.minutesStoreForTest = null);
+    for (final lang in [AppLang.ar, AppLang.en]) {
+      AppSettings.lang.value = lang;
+      await t.pumpWidget(_app(HomeShell(key: ValueKey(lang))));
+      await t.runAsync(() => AppSettings.minutes());
+      await _settle(t);
+      // الشريحة بوحداتها.
+      final chip = lang == AppLang.ar
+          ? 'دقائق التصدير: ٣ دقائق وثانيتان من ٢٠ دقيقة'
+          : 'Export minutes: 3 minutes 2 seconds of 20 minutes';
+      expect(find.text(chip), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('home-auto-card')));
+      await _settle(t);
+      expect(find.byType(AutoTranscribeScreen), findsOneWidget);
+      // الترتيب: الأزرار ثم الدقائق ثم الاشتراكات ثم المجانية.
+      await _shot(t, '33_auto_top_${lang.code}');
+      final up = t.getRect(find.byKey(const Key('auto-upload')));
+      final rec = t.getRect(find.byKey(const Key('auto-record')));
+      final mins = t.getRect(find.byKey(const Key('auto-minutes')));
+      expect(rec.top, greaterThan(up.bottom));
+      expect(mins.top, greaterThan(rec.bottom));
+      final left = lang == AppLang.ar ? '١٦ دقيقة و٥٨ ثانية' : '16 minutes 58 seconds';
+      expect(find.descendant(of: find.byKey(const Key('auto-left')), matching: find.text(left)), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await _shot(t, '33_auto_top_${lang.code}');
+      await t.scrollUntilVisible(find.byKey(const Key('auto-subscribe-0')), 300,
+          scrollable: find.byType(Scrollable).last);
+      await _settle(t);
+      // الاشتراكات بعد الدقائق (الدقائق صعدت فوق).
+      expect(find.byKey(const Key('auto-plan-2')), findsOneWidget);
+      await _shot(t, '33b_auto_plans_${lang.code}');
+      // زر الاشتراك: "قريبًا" فقط، بلا أي دفع.
+      await t.tap(find.byKey(const Key('auto-subscribe-0')));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(lang == AppLang.ar ? 'الاشتراك عبر Google Play قريبًا.' : 'Subscriptions through Google Play are coming soon.'),
+          findsOneWidget);
+      await t.scrollUntilVisible(find.byKey(const Key('auto-free-usage')), 300,
+          scrollable: find.byType(Scrollable).last);
+      await _settle(t);
+      expect(t.getRect(find.byKey(const Key('auto-free'))).top,
+          greaterThan(t.getRect(find.byKey(const Key('auto-topup'))).bottom));
+      expect(t.takeException(), isNull);
+      await _shot(t, '33c_auto_free_${lang.code}');
+      await t.pumpWidget(const SizedBox());
+    }
+    AppSettings.lang.value = null;
+  });
 }
 
 /// مشغّل فيديو وهمي: "يجهز" فورًا بمدة 16 ثانية، والعرض تدرّج ألوان.

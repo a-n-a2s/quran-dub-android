@@ -23,6 +23,7 @@ import '../projects/recent_projects.dart';
 import '../ui/app_settings.dart';
 import 'sources_screen.dart';
 import '../minutes/export_minutes.dart';
+import '../minutes/plans.dart';
 import '../platform/video_exporter.dart';
 import '../projects/project_media.dart';
 import '../ui/app_theme.dart';
@@ -30,6 +31,7 @@ import '../ui/ayah_widgets.dart';
 import '../ui/language_picker.dart';
 import 'about_developer_screen.dart';
 import 'adhkar_screen.dart';
+import 'auto_transcribe_screen.dart';
 import 'analysis_screen.dart';
 import 'duas_screen.dart';
 import 'mushaf/mushaf_home_page.dart';
@@ -690,14 +692,16 @@ class HomePage extends StatelessWidget {
         const SliverPadding(
           padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
           sliver: SliverToBoxAdapter(
-            child: Row(
-              key: ValueKey('home-names-guide-row'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: NamesFeatureCard()),
-                SizedBox(width: 14),
-                Expanded(child: GuideFeatureCard()),
-              ],
+            child: IntrinsicHeight(
+              child: Row(
+                key: ValueKey('home-names-guide-row'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: NamesFeatureCard()),
+                  SizedBox(width: 14),
+                  Expanded(child: GuideFeatureCard()),
+                ],
+              ),
             ),
           ),
         ),
@@ -767,71 +771,47 @@ class MushafFeatureCard extends StatelessWidget {
   }
 }
 
-/// خيار "النسخ التلقائي لآيات القرآن" (أكبر قليلًا من "مصحفي"): شعار موجة
-/// صوت تتحول إلى أسطر نص، ووصف، وزر "تحميل الملف" ورابط التصوير.
+/// زر "النسخ التلقائي لآيات القرآن" تحت "مصحفي" (يوم 14، طلب أنس): يفتح صفحة
+/// فيها تحميل ملف أو تصوير، ودقائق التصدير، والاشتراكات، والخطة المجانية.
 class AutoTranscribeCard extends StatelessWidget {
   const AutoTranscribeCard({super.key});
+
+  static void open(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AutoTranscribeScreen()));
 
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
-    return CustomPaint(
+    return GlassCard(
       key: const ValueKey('home-auto-card'),
-      painter: DashedBorderPainter(color: p.accent.withValues(alpha: 0.75)),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: p.dark
-                ? [const Color(0x1AFFFFFF), const Color(0x06FFFFFF)]
-                : [const Color(0x99FFFFFF), const Color(0x55FFFFFF)],
-          ),
-        ),
-        child: Column(
-          children: [
-            Row(
+      padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
+      borderColor: kAutoTeal.withValues(alpha: 0.6),
+      onTap: () => open(context),
+      child: Row(
+        children: [
+          const AutoEmblem(size: 76),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _AutoEmblem(size: 84),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.tr('home.autoTitle'),
-                          style: TextStyle(
-                              fontFamily: kUiFont,
-                              fontSize: 21,
-                              height: 1.3,
-                              fontWeight: FontWeight.w700,
-                              color: p.text)),
-                      const SizedBox(height: 6),
-                      Text(context.tr('home.autoDesc'),
-                          style: TextStyle(
-                              fontFamily: kUiFont, fontSize: 13, height: 1.45, color: p.textMuted)),
-                    ],
-                  ),
-                ),
+                Text(context.tr('home.autoTitle'),
+                    style: TextStyle(
+                        fontFamily: kUiFont,
+                        fontSize: 20,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: p.text)),
+                const SizedBox(height: 6),
+                Text(context.tr('home.autoDesc'),
+                    style: TextStyle(
+                        fontFamily: kUiFont, fontSize: 13, height: 1.45, color: p.textMuted)),
               ],
             ),
-            const SizedBox(height: 18),
-            GoldButton(
-              label: context.tr('home.upload'),
-              icon: Icons.cloud_upload_outlined,
-              height: 56,
-              fontSize: 19,
-              onPressed: () => ProjectLauncher.pickFromGallery(context),
-            ),
-            const SizedBox(height: 4),
-            TextButton.icon(
-              onPressed: () => ProjectLauncher.recordFromCamera(context),
-              icon: const Icon(Icons.videocam_outlined, size: 20),
-              label: Text(context.tr('home.recordNow')),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 6),
+          Icon(Icons.chevron_right_rounded, color: p.accentText, size: 28),
+        ],
       ),
     );
   }
@@ -903,9 +883,9 @@ class _StarPainter extends CustomPainter {
 }
 
 /// شعار "النسخ التلقائي": موجة صوت ذهبية تتحول إلى أسطر نص.
-class _AutoEmblem extends StatelessWidget {
+class AutoEmblem extends StatelessWidget {
   final double size;
-  const _AutoEmblem({required this.size});
+  const AutoEmblem({super.key, required this.size});
 
   static const _levels = [0.35, 0.7, 1.0, 0.55, 0.85, 0.4, 0.65];
 
@@ -1345,8 +1325,8 @@ class SettingsPage extends StatelessWidget {
 }
 
 
-/// يوم 13: شريحة دقائق التصدير بالرئيسية (القسم 14.7: خانة تفاعلية). الكبسة تفتح
-/// خيارين: "اشترك" (قريبًا، بلا أي كود دفع حتى يوم 17) أو "تحميل ملف أو تصوير".
+/// يوم 13: شريحة دقائق التصدير بالرئيسية (القسم 14.7: خانة تفاعلية). يوم 14: تكتب
+/// المستخدم من الحد بوحداته ("١٨ ثانية من ٢٠ دقيقة")، والكبسة تفتح صفحة النسخ التلقائي.
 /// عرض فقط: لا تمنح دقائق ولا تمنع تصديرًا.
 class MinutesChip extends StatefulWidget {
   const MinutesChip({super.key});
@@ -1366,69 +1346,28 @@ class _MinutesChipState extends State<MinutesChip> {
     }).catchError((_) {});
   }
 
-  Future<void> _open() async {
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(ctx.tr('minutes.sheetTitle'),
-                  style: const TextStyle(fontFamily: kUiFont, fontSize: 18, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              Text(ctx.tr('minutes.sheetBody'), style: const TextStyle(fontFamily: kUiFont, fontSize: 13.5, height: 1.5)),
-              const SizedBox(height: 16),
-              GoldButton(
-                key: const ValueKey('minutes-subscribe'),
-                onPressed: () => Navigator.pop(ctx, 'subscribe'),
-                icon: Icons.workspace_premium_rounded,
-                label: ctx.tr('minutes.subscribe'),
-              ),
-              const SizedBox(height: 10),
-              GoldOutlineButton(
-                key: const ValueKey('minutes-upload'),
-                onPressed: () => Navigator.pop(ctx, 'upload'),
-                icon: Icons.upload_file_rounded,
-                label: ctx.tr('minutes.upload'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!mounted) return;
-    if (choice == 'subscribe') {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('minutes.soon'))));
-    } else if (choice == 'upload') {
-      await ProjectLauncher.chooseSource(context);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
     final st = _store;
     Widget chip(ExportMinutes? m) {
-      final mins = m == null ? 0.0 : m.at(DateTime.now()).minutes;
-      final shown = mins < 10 ? mins.toStringAsFixed(1) : mins.round().toString();
+      final secs = m == null ? 0.0 : m.at(DateTime.now()).seconds;
+      final used = formatDuration(context.strings, secs);
+      final total = formatDuration(context.strings, kFreeMinutes * 60.0);
       return Material(
         color: AyahColors.gold.withValues(alpha: 0.12),
         shape: StadiumBorder(side: BorderSide(color: AyahColors.gold.withValues(alpha: 0.55))),
         child: InkWell(
           key: const ValueKey('home-minutes-chip'),
           customBorder: const StadiumBorder(),
-          onTap: _open,
+          onTap: () => AutoTranscribeCard.open(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.timer_outlined, size: 18, color: p.accentText),
               const SizedBox(width: 6),
               Flexible(
-                child: FitText(context.tr('minutes.chip', {'m': context.strings.digits(shown)}),
+                child: FitText(context.tr('minutes.chip', {'u': used, 't': total}),
                     style: TextStyle(fontFamily: kUiFont, fontSize: 13, fontWeight: FontWeight.w600, color: p.text)),
               ),
             ]),
