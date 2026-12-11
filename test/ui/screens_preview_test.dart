@@ -1087,6 +1087,10 @@ void main() {
     await t.runAsync(() => store.record('e1', 3 * 60 + 2));
     AppSettings.minutesStoreForTest = store;
     addTearDown(() => AppSettings.minutesStoreForTest = null);
+    // هذا الاختبار عن محتوى صفحة النسخ التلقائي نفسها، مش عن بوابة الكود
+    // (لها اختبار مستقل أدناه)، فنفترض جهازًا مفتوحًا مسبقًا.
+    AppSettings.autoUnlocked.value = true;
+    addTearDown(() => AppSettings.autoUnlocked.value = false);
     for (final lang in [AppLang.ar, AppLang.en]) {
       AppSettings.lang.value = lang;
       await t.pumpWidget(_app(HomeShell(key: ValueKey(lang))));
