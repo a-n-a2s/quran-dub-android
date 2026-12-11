@@ -1,5 +1,6 @@
 // تجهيز خطة التصدير من المشروع (يوم 8). الجزء الصافي ([planForRequest])
 // مختبر بـ test/export؛ رسم الصور نفسه بـ [OverlayRenderController].
+import '../editor/media_tracks.dart';
 import '../overlay/overlay_metrics.dart';
 import '../overlay/overlay_style.dart';
 import '../overlay/overlay_timeline.dart';
@@ -84,6 +85,14 @@ class ExportRequest {
 String overlayPngPath(String workDir, int i) =>
     '$workDir/overlays/cue_${i.toString().padLeft(4, '0')}.png';
 
+/// يوم 13: أجزاء مسار صوت على خط الناتج، أو null لو تغطي الناتج كله.
+List<TimeRange>? outputKeepFor(
+    VideoTools tools, MediaTrack track, double duration, double trimStart, double trimEnd) {
+  if (duration <= 0 || !trimEnd.isFinite) return null;
+  final out = piecesOnOutput(tools.piecesOf(track, duration), trimStart, trimEnd);
+  return coversRange(out, 0, trimEnd - trimStart) ? null : out;
+}
+
 /// الخطة كاملة (بدون رسم): الأبعاد، الـ bitrate، الشريط، المقاطع، الصوت...
 ExportPlan planForRequest(
   ExportRequest req, {
@@ -96,13 +105,22 @@ ExportPlan planForRequest(
   final metrics = OverlayMetrics.forSize(size.width, size.height);
   final tl = req.timeline;
   final fps = effectiveFps(info.fps);
-  final tools = req.effectiveTools;
+  var tools = req.effectiveTools;
   final (trimStart, trimEnd) = req.trimWindow;
   final outSegs = req.outputSegments;
+  final dur = info.durationSeconds;
+  final vKeep = outputKeepFor(tools, MediaTrack.originalAudio, dur, trimStart, trimEnd);
+  final eKeep = outputKeepFor(tools, MediaTrack.recitation, dur, trimStart, trimEnd);
+  // مسار حُذفت كل أجزائه = مكتوم.
+  if (vKeep != null && vKeep.isEmpty) tools = tools.copyWith(originalMuted: true);
+  if (eKeep != null && eKeep.isEmpty) tools = tools.copyWith(recitationVolume: 0);
+  final audio = ExportAudio.forInput(req.input, tools);
   return ExportPlan(
     id: id,
     inputPath: req.input.videoPath,
-    audio: ExportAudio.forInput(req.input, tools),
+    audio: audio,
+    videoKeep: audio.videoGain > 0 ? vKeep : null,
+    externalKeep: audio.externalGain > 0 ? eKeep : null,
     trimStartSeconds: trimStart,
     trimEndSeconds: trimEnd.isFinite && trimEnd < info.durationSeconds - 0.005 ? trimEnd : null,
     darken: tools.darken,

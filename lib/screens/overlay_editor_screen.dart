@@ -13,6 +13,7 @@ import 'package:video_player/video_player.dart';
 
 import '../asr/native_audio_decoder.dart';
 import '../data/quran_database.dart';
+import '../editor/media_tracks.dart';
 import '../editor/project_edit_store.dart';
 import '../export/video_tools.dart';
 import '../editor/segment_edits.dart';
@@ -89,7 +90,10 @@ enum _Tool {
 class _Snapshot {
   final List<RecitationSegment> segments;
   final OverlayStyle style;
-  const _Snapshot(this.segments, this.style);
+
+  /// يوم 13: أدوات الفيديو (القص وأجزاء الصوت) ضمن التراجع/الإعادة.
+  final VideoTools tools;
+  const _Snapshot(this.segments, this.style, this.tools);
 }
 
 /// المحرر 1 (يوم 9، مش التصميم النهائي يوم 22): معاينة الفيديو مع النص
@@ -173,6 +177,14 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
   /// أدوات الفيديو (يوم 11): القص والصوت والتغميق. نفس القيم بالمعاينة
   /// والتصدير، وبتنحفظ مع تعديلات المشروع.
   late VideoTools _tools = VideoTools.defaultsFor(widget.input);
+
+  /// يوم 13: المسار المحدد على الخط الزمني (فيديو/صوت المقطع/صوت التلاوة)،
+  /// والجزء المحدد منه. لا يُحدَّد مسار وآية معًا.
+  MediaTrack? _track;
+  int? _piece;
+
+  /// آخر كسب طُبّق على المشغّلَين (لتجنّب setVolume مع كل إطار).
+  double? _lastVGain, _lastAGain;
   final GlobalKey<EditorTimelineState> _timelineKey = GlobalKey<EditorTimelineState>();
 
   late OverlayTimeline _timeline;
@@ -251,6 +263,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     _ticker = createTicker((_) {
       if (!_scrubbing) _time.value = _clock.now(_wallSeconds);
       _updateCue();
+      _gateVolumes();
       // يوم 11: التشغيل بيوقف عند نهاية القص (المعاينة = الناتج).
       if (_playing.value && !_scrubbing && _time.value >= _trimEnd - 0.02 && _trimEnd < _duration - 0.01) {
         _pauseAtTrimEnd();
@@ -531,7 +544,7 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
 
   // --------------------------- تراجع / إعادة ---------------------------
 
-  _Snapshot get _snap => _Snapshot(List.of(_segments), _style);
+  _Snapshot get _snap => _Snapshot(List.of(_segments), _style, _tools);
 
   void _checkpoint() {
     _undo.add(_snap);
@@ -543,12 +556,15 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     setState(() {
       _segments = List.of(s.segments);
       _style = s.style;
+      _tools = s.tools;
+      if (_track != null && _piece != null && _piece! >= _trackPieces(_track!).length) _piece = null;
       if (_selectedSegment != null && _selectedSegment! >= _segments.length) {
         _selectedSegment = null;
       }
       _rebuildTimeline();
     });
     _updateCue();
+    _applyVolumes();
     _saveEdits();
   }
 
@@ -988,6 +1004,10 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     setState(() {
       if (i != _selectedSegment) _applyToAll = false;
       _selectedSegment = i;
+      if (i != null) {
+        _track = null;
+        _piece = null;
+      }
       if (i == null && _tool == _Tool.split) _tool = null;
     });
     if (i != null && i < _segments.length) {
@@ -1480,6 +1500,16 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
               onAdd: _addSegmentFlow,
               trimStart: _trimStart,
               trimEnd: _trimEnd < _duration - 0.005 ? _trimEnd : null,
+              originalPieces: _videoHasAudio ? _trackPieces(MediaTrack.originalAudio) : null,
+              recitationPieces: _hasExternal ? _trackPieces(MediaTrack.recitation) : null,
+              selectedTrack: _track,
+              selectedPiece: _piece,
+              originalMuted: !_videoHasAudio || _trackMuted(MediaTrack.originalAudio),
+              recitationMuted: _trackMuted(MediaTrack.recitation),
+              onSelectTrack: _onSelectTrack,
+              onTrackHandleStart: _onTrackHandleStart,
+              onTrackHandleDrag: _onTrackHandleDrag,
+              onTrackHandleEnd: _onTrackHandleEnd,
             ),
           ),
           // زر "+" ثابت عطرف مسار الآيات (زي زر الإضافة بـ CapCut).
@@ -1523,7 +1553,9 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
     final sel = _selectedSegment;
     final hasSel = sel != null && sel < _segments.length;
     final items = <Widget>[];
-    if (hasSel) {
+    if (_track != null && !hasSel) {
+      items.addAll(_trackToolItems(_track!));
+    } else if (hasSel) {
       final s = _segments[sel];
       items.addAll([
         _ToolButton(
@@ -1945,11 +1977,176 @@ class _OverlayEditorScreenState extends State<OverlayEditorScreen>
 
   /// الصوت بالمعاينة = نفس كسب التصدير.
   Future<void> _applyVolumes() async {
+    _lastVGain = _lastAGain = null;
+    _gateVolumes();
+  }
+
+  /// يوم 13: الكسب الفعلي بالمعاينة = كسب الأداة × (هل اللحظة داخل جزء محفوظ
+  /// من المسار؟). نفس الأجزاء التي يكتمها التصدير (`GainEnvelopeAudioProcessor`).
+  void _gateVolumes() {
+    final d = _duration;
+    final t = _time.value;
+    final vg = !_videoHasAudio
+        ? 0.0
+        : (d > 0 && !keepsAt(_tools.piecesOf(MediaTrack.originalAudio, d), t) ? 0.0 : _tools.originalGain);
+    final ag = d > 0 && !keepsAt(_tools.piecesOf(MediaTrack.recitation, d), t) ? 0.0 : _tools.recitationGain;
     try {
-      final v = _video;
-      if (v != null) await v.setVolume(_videoHasAudio ? _tools.originalGain : 0);
-      await _audio?.setVolume(_tools.recitationGain);
+      if (vg != _lastVGain && _video != null) {
+        _lastVGain = vg;
+        _video!.setVolume(vg);
+      }
+      if (_audio != null && ag != _lastAGain) {
+        _lastAGain = ag;
+        _audio!.setVolume(ag);
+      }
     } catch (_) {}
+  }
+
+  // ------------------- يوم 13: مسارا الفيديو والصوت -------------------
+
+  List<TimeRange> _trackPieces(MediaTrack t) =>
+      _duration > 0 ? _tools.piecesOf(t, _duration) : const [];
+
+  void _onSelectTrack(MediaTrack? track, int? piece) {
+    FocusScope.of(context).unfocus();
+    if (track == MediaTrack.originalAudio && !_videoHasAudio) return;
+    setState(() {
+      _track = track;
+      _piece = track == null ? null : (track == MediaTrack.video ? 0 : piece);
+      if (track != null) _selectedSegment = null;
+      if (_tool != null && !_isVideoTool(_tool!)) _tool = null;
+    });
+  }
+
+  void _onTrackHandleStart(MediaTrack track, int piece, bool isStart) {
+    _checkpoint();
+    if (_master?.value.isPlaying ?? false) {
+      for (final c in [_video!, if (_audio != null) _audio!]) {
+        c.pause();
+      }
+    }
+  }
+
+  void _onTrackHandleDrag(MediaTrack track, int piece, bool isStart, double v) {
+    final d = _duration;
+    if (d <= 0) return;
+    if (track == MediaTrack.video) {
+      final (ns, ne) = dragTrimHandle(start: _trimStart, end: _trimEnd, duration: d, isStart: isStart, to: v);
+      _setTools(
+          _tools.copyWith(trimStart: ns, trimEnd: ne >= d - 0.005 ? null : ne, clearTrimEnd: ne >= d - 0.005),
+          save: false);
+      // المعاينة تُظهر الإطار عند الحد المسحوب (seek محدود بالمعدّل في _seekTo).
+      _seekTo(isStart ? ns : ne);
+      return;
+    }
+    final pieces = _trackPieces(track);
+    if (piece >= pieces.length) return;
+    _setKeep(track, dragPieceEdge(pieces, piece, isStart, v, d), save: false);
+  }
+
+  void _onTrackHandleEnd() => _saveEdits(now: true);
+
+  void _setKeep(MediaTrack track, List<TimeRange> pieces, {bool save = true}) {
+    _setTools(
+        track == MediaTrack.recitation ? _tools.copyWith(recitationKeep: pieces) : _tools.copyWith(originalKeep: pieces),
+        save: save);
+  }
+
+  void _splitTrack() {
+    final track = _track;
+    if (track == null || track == MediaTrack.video) return;
+    final out = splitPieceAt(_trackPieces(track), _time.value);
+    if (out == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('tl.splitFailed'))));
+      return;
+    }
+    _checkpoint();
+    _setKeep(track, out);
+    setState(() => _piece = pieceAt(out, _time.value));
+  }
+
+  void _deleteTrackPiece() {
+    final track = _track, i = _piece;
+    if (track == null || track == MediaTrack.video || i == null) return;
+    final pieces = _trackPieces(track);
+    if (i >= pieces.length) return;
+    _checkpoint();
+    _setKeep(track, deletePiece(pieces, i));
+    setState(() => _piece = null);
+  }
+
+  void _restoreTrack() {
+    final track = _track;
+    if (track == null) return;
+    _checkpoint();
+    if (track == MediaTrack.video) {
+      _setTools(_tools.copyWith(trimStart: 0, clearTrimEnd: true));
+    } else {
+      _setTools(track == MediaTrack.recitation
+          ? _tools.copyWith(clearRecitationKeep: true)
+          : _tools.copyWith(clearOriginalKeep: true));
+      setState(() => _piece = 0);
+    }
+  }
+
+  void _toggleTrackMute() {
+    final track = _track;
+    if (track == null) return;
+    _checkpoint();
+    if (track == MediaTrack.recitation) {
+      _setTools(_tools.copyWith(recitationVolume: _tools.recitationGain > 0 ? 0 : 1));
+    } else {
+      _setTools(_tools.copyWith(originalMuted: !_tools.originalMuted));
+    }
+  }
+
+  bool _trackMuted(MediaTrack t) => t == MediaTrack.recitation
+      ? _tools.recitationGain <= 0
+      : (_tools.originalMuted || _tools.originalVolume <= 0);
+
+  /// حذف ما قبل المؤشر أو ما بعده من مسار الفيديو (= قص البداية أو النهاية).
+  void _cutVideo({required bool before}) {
+    final d = _duration, t = _time.value;
+    if (d <= 0) return;
+    final ok = before ? _trimEnd - t >= kMinTrimmedDuration : t - _trimStart >= kMinTrimmedDuration;
+    if (!ok || t <= 0 || t >= d) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('tl.cutFailed'))));
+      return;
+    }
+    _checkpoint();
+    _setTools(before
+        ? _tools.copyWith(trimStart: t)
+        : _tools.copyWith(trimEnd: t >= d - 0.005 ? null : t, clearTrimEnd: t >= d - 0.005));
+  }
+
+  List<Widget> _trackToolItems(MediaTrack track) {
+    final muted = _trackMuted(track);
+    return [
+      _ToolButton(icon: Icons.chevron_right_rounded, label: context.tr('ed.back'), onTap: () => _onSelectTrack(null, null)),
+      if (track == MediaTrack.video) ...[
+        _ToolButton(icon: _Tool.trim.icon, label: context.tr('tool.trim'), onTap: () => _openTool(_Tool.trim)),
+        _ToolButton(
+            icon: Icons.first_page_rounded, label: context.tr('tl.cutBefore'), onTap: () => _cutVideo(before: true)),
+        _ToolButton(
+            icon: Icons.last_page_rounded, label: context.tr('tl.cutAfter'), onTap: () => _cutVideo(before: false)),
+        _ToolButton(icon: _Tool.audio.icon, label: context.tr('tool.audio'), onTap: () => _openTool(_Tool.audio)),
+        _ToolButton(icon: _Tool.darken.icon, label: context.tr('tool.darken'), onTap: () => _openTool(_Tool.darken)),
+      ] else ...[
+        _ToolButton(icon: Icons.content_cut_rounded, label: context.tr('ed.split'), onTap: _splitTrack),
+        if (_piece != null)
+          _ToolButton(
+              icon: Icons.delete_outline_rounded,
+              label: context.tr('tl.deletePiece'),
+              color: AyahColors.danger,
+              onTap: _deleteTrackPiece),
+        _ToolButton(
+            icon: muted ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            label: context.tr(muted ? 'tl.unmute' : 'tl.mute'),
+            onTap: _toggleTrackMute),
+        _ToolButton(icon: Icons.graphic_eq_rounded, label: context.tr('tl.volume'), onTap: () => _openTool(_Tool.audio)),
+      ],
+      _ToolButton(icon: Icons.restore_rounded, label: context.tr('tl.restore'), onTap: _restoreTrack, dim: true),
+    ];
   }
 
   void _setTools(VideoTools t, {bool save = true}) {

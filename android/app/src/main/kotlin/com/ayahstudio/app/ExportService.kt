@@ -264,8 +264,8 @@ class ExportService : Service() {
 
         val mix = p.audioKind == "mix"
         val keepAudio = p.audioKind == "original" || mix
-        val videoAudioFx = if (keepAudio && (mix || abs(p.videoGain - 1f) > 0.001f)) {
-            audioChain(p.videoGain, normalize = mix)
+        val videoAudioFx = if (keepAudio && (mix || abs(p.videoGain - 1f) > 0.001f || p.videoKeepUs != null)) {
+            audioChain(p.videoGain, normalize = mix, keepUs = p.videoKeepUs)
         } else {
             ImmutableList.of<AudioProcessor>()
         }
@@ -304,8 +304,8 @@ class ExportService : Service() {
             .setUri(Uri.fromFile(File(p.audioPath!!)))
             .setClippingConfiguration(aClip.build())
             .build()
-        val extFx = if (mix || abs(p.externalGain - 1f) > 0.001f) {
-            audioChain(p.externalGain, normalize = mix)
+        val extFx = if (mix || abs(p.externalGain - 1f) > 0.001f || p.externalKeepUs != null) {
+            audioChain(p.externalGain, normalize = mix, keepUs = p.externalKeepUs)
         } else {
             ImmutableList.of<AudioProcessor>()
         }
@@ -323,16 +323,18 @@ class ExportService : Service() {
      * للدمج ([normalize]): كل مصدر بيتحوّل لـ stereo و48kHz قبل الخلّاط، عشان
      * اختلاف الـ sample rate والقنوات بين الفيديو وملف التلاوة ما يفرق.
      */
-    private fun audioChain(gain: Float, normalize: Boolean): ImmutableList<AudioProcessor> {
+    private fun audioChain(gain: Float, normalize: Boolean, keepUs: List<LongArray>? = null): ImmutableList<AudioProcessor> {
         val mixer = ChannelMixingAudioProcessor()
         for (inCh in 1..2) {
             val outCh = if (normalize) 2 else inCh
             mixer.putChannelMixingMatrix(ChannelMixingMatrix.create(inCh, outCh).scaleBy(gain))
         }
-        if (!normalize) return ImmutableList.of(mixer)
+        // يوم 13: الأجزاء المحذوفة من مسار الصوت = صمت (أول المعالجة، بتوقيت خط الناتج).
+        val head = if (keepUs != null) listOf<AudioProcessor>(GainEnvelopeAudioProcessor(keepUs)) else emptyList()
+        if (!normalize) return ImmutableList.copyOf(head + mixer)
         val sonic = SonicAudioProcessor()
         sonic.setOutputSampleRateHz(48000)
-        return ImmutableList.of(mixer, sonic)
+        return ImmutableList.copyOf(head + listOf(mixer, sonic))
     }
 
     private val pollProgress = object : Runnable {

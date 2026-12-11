@@ -7,6 +7,7 @@
 // بيقروا من نفس القيم. جزء صافي بدون Flutter، مختبر بـ test/export.
 import 'dart:math' as math;
 
+import '../editor/media_tracks.dart';
 import '../pipeline/project_input.dart';
 import '../pipeline/recitation_segment.dart';
 
@@ -35,6 +36,13 @@ class VideoTools {
   /// تغميق الفيديو تحت النص 0..[kMaxDarken] (0 = بدون).
   final double darken;
 
+  /// يوم 13: أجزاء صوت المقطع الأصلي المحفوظة (على خط الفيديو الأصلي، انظر
+  /// `media_tracks.dart`). null = الصوت كله (المشاريع القديمة كذلك).
+  final List<TimeRange>? originalKeep;
+
+  /// يوم 13: أجزاء صوت ملف التلاوة المنفصل المحفوظة. null = كله.
+  final List<TimeRange>? recitationKeep;
+
   const VideoTools({
     this.trimStart = 0,
     this.trimEnd,
@@ -42,7 +50,18 @@ class VideoTools {
     this.originalMuted = false,
     this.recitationVolume = 1,
     this.darken = 0,
+    this.originalKeep,
+    this.recitationKeep,
   });
+
+  /// أجزاء المسار [track] على مقطع مدته [duration] (الافتراضي: كله).
+  List<TimeRange> piecesOf(MediaTrack track, double duration) => normalizePieces(
+      switch (track) {
+        MediaTrack.originalAudio => originalKeep,
+        MediaTrack.recitation => recitationKeep,
+        MediaTrack.video => [(startFor(duration), endFor(duration))],
+      },
+      duration);
 
   /// الافتراضي حسب المشروع: لو في ملف تلاوة منفصل مفعّل، صوت الفيديو مكتوم
   /// (نفس سلوك الأيام 7–10: التلاوة بتستبدله)، والمستخدم بيرفعه للدمج.
@@ -77,7 +96,9 @@ class VideoTools {
       originalVolume == 1 &&
       !originalMuted &&
       recitationVolume == 1 &&
-      darken == 0;
+      darken == 0 &&
+      originalKeep == null &&
+      recitationKeep == null;
 
   /// نسخة مضبوطة على مدة المقطع: البداية ≥ 0، النهاية ≤ المدة، والفرق ≥
   /// [kMinTrimmedDuration]. النهاية بآخر المقطع = null.
@@ -93,7 +114,16 @@ class VideoTools {
       originalMuted: originalMuted,
       recitationVolume: recitationVolume.clamp(0.0, 1.0).toDouble(),
       darken: darken.clamp(0.0, kMaxDarken).toDouble(),
+      originalKeep: _normKeep(originalKeep, duration),
+      recitationKeep: _normKeep(recitationKeep, duration),
     );
+  }
+
+  /// أجزاء تغطي المقطع كله = null (الافتراضي).
+  static List<TimeRange>? _normKeep(List<TimeRange>? k, double duration) {
+    if (k == null) return null;
+    final n = normalizePieces(k, duration);
+    return n.length == 1 && coversRange(n, 0, duration) ? null : n;
   }
 
   VideoTools copyWith({
@@ -104,6 +134,10 @@ class VideoTools {
     bool? originalMuted,
     double? recitationVolume,
     double? darken,
+    List<TimeRange>? originalKeep,
+    bool clearOriginalKeep = false,
+    List<TimeRange>? recitationKeep,
+    bool clearRecitationKeep = false,
   }) =>
       VideoTools(
         trimStart: trimStart ?? this.trimStart,
@@ -112,6 +146,8 @@ class VideoTools {
         originalMuted: originalMuted ?? this.originalMuted,
         recitationVolume: recitationVolume ?? this.recitationVolume,
         darken: darken ?? this.darken,
+        originalKeep: clearOriginalKeep ? null : (originalKeep ?? this.originalKeep),
+        recitationKeep: clearRecitationKeep ? null : (recitationKeep ?? this.recitationKeep),
       );
 
   Map<String, Object?> toJson() => {
@@ -121,6 +157,8 @@ class VideoTools {
         'originalMuted': originalMuted,
         'recitationVolume': _r(recitationVolume),
         'darken': _r(darken),
+        if (originalKeep != null) 'originalKeep': piecesToJson(originalKeep!),
+        if (recitationKeep != null) 'recitationKeep': piecesToJson(recitationKeep!),
       };
 
   static VideoTools fromJson(Object? j, {VideoTools fallback = const VideoTools()}) {
@@ -133,6 +171,8 @@ class VideoTools {
       originalMuted: j['originalMuted'] == true,
       recitationVolume: (d(j['recitationVolume']) ?? 1).clamp(0.0, 1.0).toDouble(),
       darken: (d(j['darken']) ?? 0).clamp(0.0, kMaxDarken).toDouble(),
+      originalKeep: piecesFromJson(j['originalKeep']),
+      recitationKeep: piecesFromJson(j['recitationKeep']),
     );
   }
 
@@ -144,11 +184,14 @@ class VideoTools {
       other.originalVolume == originalVolume &&
       other.originalMuted == originalMuted &&
       other.recitationVolume == recitationVolume &&
-      other.darken == darken;
+      other.darken == darken &&
+      samePieces(other.originalKeep, originalKeep) &&
+      samePieces(other.recitationKeep, recitationKeep);
 
   @override
   int get hashCode =>
-      Object.hash(trimStart, trimEnd, originalVolume, originalMuted, recitationVolume, darken);
+      Object.hash(trimStart, trimEnd, originalVolume, originalMuted, recitationVolume, darken,
+          originalKeep?.length, recitationKeep?.length);
 }
 
 double _r(double v) => (v * 1000).round() / 1000;

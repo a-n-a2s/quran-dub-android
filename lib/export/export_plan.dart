@@ -9,6 +9,7 @@
 // ([ExportCue.alpha] عينات منها). هيك أي تغيير بالشكل أو بالتوقيت (يوم 9/10)
 // بينعكس على التصدير بدون ما نلمس الـ Kotlin.
 import 'dart:math' as math;
+import '../editor/media_tracks.dart';
 
 import '../overlay/overlay_layout.dart';
 import '../overlay/overlay_metrics.dart';
@@ -214,6 +215,12 @@ class ExportPlan {
   /// تغميق الفيديو تحت النص (0..0.6)، بيتطبّق قبل النص.
   final double darken;
 
+  /// يوم 13: أجزاء صوت الفيديو المسموعة على خط الناتج (ثوانٍ). null = كله.
+  final List<TimeRange>? videoKeep;
+
+  /// يوم 13: أجزاء ملف التلاوة المسموعة على خط الناتج. null = كله.
+  final List<TimeRange>? externalKeep;
+
   /// شكل النص (يوم 9): نفس [OverlayStyle.toJson] اللي انرسمت فيه الصور —
   /// للتقرير والفحص بس (الـ Kotlin ما بيقرأه، الصور جاهزة).
   final Map<String, Object?> style;
@@ -236,6 +243,8 @@ class ExportPlan {
     this.trimStartSeconds = 0,
     this.trimEndSeconds,
     this.darken = 0,
+    this.videoKeep,
+    this.externalKeep,
   });
 
   bool get hasAudio => audio is! NoAudio;
@@ -268,6 +277,11 @@ class ExportPlan {
           'endMs': trimEndSeconds == null ? null : (trimEndSeconds! * 1000).round(),
         },
         'darken': darken,
+        // يوم 13: الأجزاء المسموعة (ms على خط الناتج)؛ غيابها = المسار كله.
+        'audioKeep': {
+          if (videoKeep != null) 'video': _keepMs(videoKeep!),
+          if (externalKeep != null) 'external': _keepMs(externalKeep!),
+        },
         // نصوص الإشعارات بلغة الواجهة (يوم 12)؛ الـ Kotlin يرجع للعربية لو غابت.
         'ui': exportNotificationStrings(),
       };
@@ -290,3 +304,7 @@ Map<String, String> exportNotificationStrings([AppStrings? s]) {
     'percent': st.t('common.percent', {'p': '{t}'}),
   };
 }
+
+List<List<int>> _keepMs(List<TimeRange> k) => [
+      for (final (a, b) in k) [(a * 1000).round(), (b * 1000).round()]
+    ];

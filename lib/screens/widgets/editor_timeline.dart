@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
+import '../../editor/media_tracks.dart';
 import '../../editor/timeline_geometry.dart';
 import '../../editor/waveform.dart';
 import '../../pipeline/recitation_segment.dart';
@@ -38,6 +39,12 @@ class TimelineMetrics {
   static const double audioH = 30;
   static const double height = audioTop + audioH + 8;
   static const double handleTouch = 44;
+
+  /// يوم 13: مسار ثانٍ للصوت (ملف التلاوة المنفصل) تحت صوت المقطع الأصلي.
+  static const double audio2Top = audioTop + audioH + 6;
+  static const double heightTwoAudio = audio2Top + audioH + 8;
+
+  static double heightFor({required bool twoAudio}) => twoAudio ? heightTwoAudio : height;
 }
 
 /// حساب درجات المسطرة: خطوة التسمية (ثواني) حسب التكبير، بحيث يكون بين
@@ -82,6 +89,23 @@ class EditorTimeline extends StatefulWidget {
   final double trimStart;
   final double? trimEnd;
 
+  /// يوم 13: أجزاء صوت المقطع الأصلي المحفوظة (null = لا صوت في الفيديو).
+  final List<TimeRange>? originalPieces;
+
+  /// يوم 13: أجزاء ملف التلاوة المنفصل (null = لا ملف منفصل → مسار صوت واحد).
+  final List<TimeRange>? recitationPieces;
+
+  /// المسار المحدد (إطار ذهبي ومقبضان)، والجزء المحدد منه (للصوت).
+  final MediaTrack? selectedTrack;
+  final int? selectedPiece;
+  final bool originalMuted;
+  final bool recitationMuted;
+  /// كبسة على مسار: (المسار، الجزء تحت الإصبع). كبسة على المحدد نفسه = (null، null).
+  final void Function(MediaTrack? track, int? piece)? onSelectTrack;
+  final void Function(MediaTrack track, int piece, bool isStart)? onTrackHandleStart;
+  final void Function(MediaTrack track, int piece, bool isStart, double seconds)? onTrackHandleDrag;
+  final VoidCallback? onTrackHandleEnd;
+
   const EditorTimeline({
     super.key,
     required this.segments,
@@ -100,7 +124,46 @@ class EditorTimeline extends StatefulWidget {
     required this.onAdd,
     this.trimStart = 0,
     this.trimEnd,
+    this.originalPieces,
+    this.recitationPieces,
+    this.selectedTrack,
+    this.selectedPiece,
+    this.originalMuted = false,
+    this.recitationMuted = false,
+    this.onSelectTrack,
+    this.onTrackHandleStart,
+    this.onTrackHandleDrag,
+    this.onTrackHandleEnd,
   });
+
+  bool get twoAudio => recitationPieces != null;
+
+  /// أعلى مسار صوت [track] على الخط الزمني.
+  double laneTop(MediaTrack track) => switch (track) {
+        MediaTrack.video => TimelineMetrics.videoTop,
+        MediaTrack.originalAudio => TimelineMetrics.audioTop,
+        MediaTrack.recitation => TimelineMetrics.audio2Top,
+      };
+
+  double laneHeight(MediaTrack track) =>
+      track == MediaTrack.video ? TimelineMetrics.videoH : TimelineMetrics.audioH;
+
+  /// المسار تحت النقطة [dy] (null = مسار الآيات أو المسطرة).
+  MediaTrack? trackAtY(double dy) {
+    for (final t in MediaTrack.values) {
+      if (t == MediaTrack.recitation && !twoAudio) continue;
+      final top = laneTop(t);
+      if (dy >= top - 3 && dy <= top + laneHeight(t) + 3) return t;
+    }
+    return null;
+  }
+
+  /// أجزاء [track] كما تُرسم (الفيديو = نافذة القص).
+  List<TimeRange> piecesOf(MediaTrack track) => switch (track) {
+        MediaTrack.video => [(trimStart, trimEnd ?? duration)],
+        MediaTrack.originalAudio => originalPieces ?? const [],
+        MediaTrack.recitation => recitationPieces ?? const [],
+      };
 
   @override
   State<EditorTimeline> createState() => EditorTimelineState();
@@ -261,6 +324,14 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
         }
       }
     }
+    final track = widget.trackAtY(p.dy);
+    if (track != null && widget.onSelectTrack != null && t >= 0 && t <= widget.duration) {
+      HapticFeedback.selectionClick();
+      final piece = track == MediaTrack.video ? 0 : pieceAt(widget.piecesOf(track), t);
+      final same = widget.selectedTrack == track && widget.selectedPiece == piece;
+      widget.onSelectTrack!(same ? null : track, same ? null : piece);
+      return;
+    }
     if (p.dy < TimelineMetrics.videoTop) {
       // كبسة عالمسطرة = روح لهاللحظة.
       final tt = _clampT(t);
@@ -309,6 +380,52 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
     widget.onHandleEnd();
   }
 
+  // ----------------------- مقابض مسارات الفيديو والصوت -----------------------
+
+  MediaTrack? _tTrack;
+  int _tPiece = 0;
+
+  void _tStart(MediaTrack track, int piece, bool isStart, DragStartDetails d) {
+    _stopFling();
+    final pieces = widget.piecesOf(track);
+    if (piece >= pieces.length) return;
+    _tTrack = track;
+    _tPiece = piece;
+    _hIsStart = isStart;
+    _hStartSec = isStart ? pieces[piece].$1 : pieces[piece].$2;
+    _hStartX = d.globalPosition.dx;
+    _frozen = true;
+    _lastSnap = null;
+    HapticFeedback.selectionClick();
+    widget.onTrackHandleStart?.call(track, piece, isStart);
+  }
+
+  void _tUpdate(DragUpdateDetails d) {
+    final track = _tTrack;
+    if (track == null) return;
+    var sec = _hStartSec + (d.globalPosition.dx - _hStartX) / _zoom.value;
+    // نفس منطق سحب الآية: التصاق بحدود المقاطع والأجزاء المجاورة وبالسهم وبالصفر.
+    final cands = <double>[
+      0,
+      widget.duration,
+      _view.value,
+      for (final s in widget.segments) ...[s.start, s.end],
+      for (final (a, b) in widget.piecesOf(track)) ...[a, b],
+    ]..remove(_hStartSec);
+    final (snapped, which) = snapSeconds(sec, cands, threshold: 10 / _zoom.value);
+    if (which != null && which != _lastSnap) HapticFeedback.selectionClick();
+    _lastSnap = which;
+    sec = snapped;
+    widget.onTrackHandleDrag?.call(track, _tPiece, _hIsStart, _clampT(sec));
+  }
+
+  void _tEnd([Object? _]) {
+    if (_tTrack == null) return;
+    _tTrack = null;
+    _frozen = false;
+    widget.onTrackHandleEnd?.call();
+  }
+
   TextPainter _label(String text) {
     final cached = _labels[text];
     if (cached != null) return cached;
@@ -342,7 +459,7 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
       }
       final sel = widget.selectedIndex;
       return SizedBox(
-        height: TimelineMetrics.height,
+        height: TimelineMetrics.heightFor(twoAudio: widget.twoAudio),
         child: Stack(
           clipBehavior: Clip.hardEdge,
           children: [
@@ -367,6 +484,12 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
                       label: _label,
                       trimStart: widget.trimStart,
                       trimEnd: widget.trimEnd,
+                      originalPieces: widget.originalPieces,
+                      recitationPieces: widget.recitationPieces,
+                      selectedTrack: widget.selectedTrack,
+                      selectedPiece: widget.selectedPiece,
+                      originalMuted: widget.originalMuted,
+                      recitationMuted: widget.recitationMuted,
                     ),
                   ),
                 ),
@@ -399,6 +522,39 @@ class EditorTimelineState extends State<EditorTimeline> with SingleTickerProvide
                   return Stack(children: [handle(true), handle(false)]);
                 },
               ),
+            if (widget.selectedTrack != null &&
+                widget.selectedPiece != null &&
+                widget.selectedPiece! >= 0 &&
+                widget.selectedPiece! < widget.piecesOf(widget.selectedTrack!).length)
+              AnimatedBuilder(
+                animation: Listenable.merge([_view, _zoom]),
+                builder: (_, __) {
+                  final track = widget.selectedTrack!;
+                  final i = widget.selectedPiece!;
+                  final (a, b) = widget.piecesOf(track)[i];
+                  final top = widget.laneTop(track), h = widget.laneHeight(track);
+                  Widget handle(bool isStart) {
+                    final x = _xOf(isStart ? a : b);
+                    return Positioned(
+                      left: x - TimelineMetrics.handleTouch / 2 + (isStart ? -6 : 6),
+                      top: top - 8,
+                      width: TimelineMetrics.handleTouch,
+                      height: h + 16,
+                      child: GestureDetector(
+                        key: ValueKey('track-handle-${track.name}-${isStart ? 's' : 'e'}'),
+                        behavior: HitTestBehavior.opaque,
+                        dragStartBehavior: DragStartBehavior.down,
+                        onHorizontalDragStart: (d) => _tStart(track, i, isStart, d),
+                        onHorizontalDragUpdate: _tUpdate,
+                        onHorizontalDragEnd: _tEnd,
+                        onHorizontalDragCancel: _tEnd,
+                      ),
+                    );
+                  }
+
+                  return Stack(children: [handle(true), handle(false)]);
+                },
+              ),
           ],
         ),
       );
@@ -418,6 +574,12 @@ class _TimelinePainter extends CustomPainter {
   final TextPainter Function(String) label;
   final double trimStart;
   final double? trimEnd;
+  final List<TimeRange>? originalPieces;
+  final List<TimeRange>? recitationPieces;
+  final MediaTrack? selectedTrack;
+  final int? selectedPiece;
+  final bool originalMuted;
+  final bool recitationMuted;
 
   _TimelinePainter({
     required this.segments,
@@ -431,6 +593,12 @@ class _TimelinePainter extends CustomPainter {
     required this.label,
     this.trimStart = 0,
     this.trimEnd,
+    this.originalPieces,
+    this.recitationPieces,
+    this.selectedTrack,
+    this.selectedPiece,
+    this.originalMuted = false,
+    this.recitationMuted = false,
   }) : super(repaint: Listenable.merge([view, zoom, playhead]));
 
   static final Paint _fill = Paint();
@@ -448,12 +616,34 @@ class _TimelinePainter extends CustomPainter {
     _ruler(canvas, size, pps, t0, t1, xOf);
     _videoTrack(canvas, size, x0, xEnd, pps, c, cx);
     _ayahTrack(canvas, size, t0, t1, xOf, x0, xEnd);
-    _audioTrack(canvas, size, x0, xEnd, pps, c, cx);
+    final two = recitationPieces != null;
+    // يوم 13: مسار صوت المقطع الأصلي، ومسار التلاوة المنفصل (لو موجود). الموجة
+    // من ملف التحليل: ملف التلاوة إن وُجد، وإلا صوت الفيديو.
+    _audioTrack(canvas, size, x0, xEnd, pps, c, cx,
+        top: TimelineMetrics.audioTop,
+        pieces: originalPieces,
+        withPeaks: !two,
+        muted: originalMuted,
+        track: MediaTrack.originalAudio);
+    if (two) {
+      _audioTrack(canvas, size, x0, xEnd, pps, c, cx,
+          top: TimelineMetrics.audio2Top,
+          pieces: recitationPieces,
+          withPeaks: true,
+          muted: recitationMuted,
+          track: MediaTrack.recitation);
+    }
+    if (selectedTrack == MediaTrack.video) {
+      final rr = RRect.fromLTRBR(xOf(trimStart), TimelineMetrics.videoTop, xOf(trimEnd ?? duration),
+          TimelineMetrics.videoTop + TimelineMetrics.videoH, const Radius.circular(8));
+      _selectionFrame(canvas, rr);
+    }
 
     // يوم 11: القص.
     final te = trimEnd ?? duration;
     if (trimStart > 0.005 || te < duration - 0.005) {
-      final top = TimelineMetrics.videoTop - 2, bottom = TimelineMetrics.audioTop + TimelineMetrics.audioH + 2;
+      final top = TimelineMetrics.videoTop - 2,
+          bottom = (two ? TimelineMetrics.audio2Top : TimelineMetrics.audioTop) + TimelineMetrics.audioH + 2;
       _fill
         ..color = const Color(0xA6000000)
         ..style = PaintingStyle.fill;
@@ -618,20 +808,74 @@ class _TimelinePainter extends CustomPainter {
     }
   }
 
-  void _audioTrack(Canvas canvas, Size size, double x0, double xEnd, double pps, double c, double cx) {
-    final top = TimelineMetrics.audioTop, h = TimelineMetrics.audioH;
-    final l = math.max(x0, 0.0), r = math.min(xEnd, size.width);
-    _fill.color = const Color(0x3317694F);
+  /// إطار ذهبي ومقبضان ذهبيان للمسار المحدد (يوم 13).
+  void _selectionFrame(Canvas canvas, RRect rr) {
+    _stroke
+      ..color = AyahColors.gold
+      ..strokeWidth = 2.4;
+    canvas.drawRRect(rr.inflate(1.2), _stroke);
+    _fill.color = AyahColors.gold;
+    final hl = RRect.fromLTRBR(rr.left - 12, rr.top - 2, rr.left, rr.bottom + 2, const Radius.circular(5));
+    final hr = RRect.fromLTRBR(rr.right, rr.top - 2, rr.right + 12, rr.bottom + 2, const Radius.circular(5));
+    canvas.drawRRect(hl, _fill);
+    canvas.drawRRect(hr, _fill);
+    _fill.color = const Color(0xFF1B1B1B);
+    for (final hh in [hl, hr]) {
+      final mx = hh.center.dx, my = hh.center.dy;
+      canvas.drawRRect(RRect.fromLTRBR(mx - 1.1, my - 6, mx + 1.1, my + 6, const Radius.circular(1)), _fill);
+    }
+  }
+
+  void _audioTrack(Canvas canvas, Size size, double x0, double xEnd, double pps, double c, double cx,
+      {required double top,
+      required List<TimeRange>? pieces,
+      required bool withPeaks,
+      required bool muted,
+      required MediaTrack track}) {
+    final h = TimelineMetrics.audioH;
+    double xOf(double t) => cx + (t - c) * pps;
+    // خلفية المسار كله (الأجزاء المحذوفة تبقى خلفية باهتة).
+    _fill.color = const Color(0x14FFFFFF);
     canvas.drawRRect(RRect.fromLTRBR(x0, top, xEnd, top + h, const Radius.circular(6)), _fill);
+    final ps = pieces ?? const <TimeRange>[];
     final pk = peaks;
-    if (pk == null || pk.peaks.isEmpty || r <= l) return;
-    _fill.color = AyahColors.teal.withValues(alpha: 0.85);
     final mid = top + h / 2;
-    for (var x = l; x < r; x += 3) {
-      final t = c + (x - cx) / pps;
-      final v = pk.at(t).clamp(0.0, 1.0);
-      final bh = math.max(1.5, v * (h - 6));
-      canvas.drawRect(Rect.fromLTWH(x, mid - bh / 2, 2, bh), _fill);
+    for (var i = 0; i < ps.length; i++) {
+      final (a, b) = ps[i];
+      final l = math.max(xOf(a), -4.0), r = math.min(xOf(b), size.width + 4);
+      if (r <= l) continue;
+      final rr = RRect.fromLTRBR(xOf(a) + 0.5, top, xOf(b) - 0.5, top + h, const Radius.circular(6));
+      _fill.color = muted ? const Color(0x22FFFFFF) : const Color(0x3317694F);
+      canvas.drawRRect(rr, _fill);
+      canvas.save();
+      canvas.clipRRect(rr);
+      _fill.color = muted
+          ? const Color(0x55FFFFFF)
+          : (track == MediaTrack.recitation ? AyahColors.gold : AyahColors.teal).withValues(alpha: 0.85);
+      for (var x = math.max(l, 0.0); x < math.min(r, size.width); x += 3) {
+        final t = c + (x - cx) / pps;
+        double v;
+        if (withPeaks && pk != null && pk.peaks.isNotEmpty) {
+          v = pk.at(t).clamp(0.0, 1.0);
+        } else {
+          v = 0.18; // لا موجة لهذا المسار: شريط ثابت يدل على وجود الصوت.
+        }
+        final bh = math.max(1.5, v * (h - 6));
+        canvas.drawRect(Rect.fromLTWH(x, mid - bh / 2, 2, bh), _fill);
+      }
+      canvas.restore();
+      if (selectedTrack == track && selectedPiece == i) _selectionFrame(canvas, rr);
+    }
+    // اسم المسار بأول الجزء الظاهر.
+    final name = trNow(track == MediaTrack.recitation ? 'tl.recitation' : 'tl.originalAudio');
+    final tp = label(muted ? '$name • ${trNow('tl.muted')}' : name);
+    final lx = math.max(x0, 4.0) + 6;
+    if (lx + tp.width < size.width) {
+      canvas.save();
+      canvas.translate(lx, top + 2);
+      canvas.scale(0.75);
+      tp.paint(canvas, Offset.zero);
+      canvas.restore();
     }
   }
 
@@ -640,6 +884,12 @@ class _TimelinePainter extends CustomPainter {
       old.segments != segments ||
       old.trimStart != trimStart ||
       old.trimEnd != trimEnd ||
+      old.originalPieces != originalPieces ||
+      old.recitationPieces != recitationPieces ||
+      old.selectedTrack != selectedTrack ||
+      old.selectedPiece != selectedPiece ||
+      old.originalMuted != originalMuted ||
+      old.recitationMuted != recitationMuted ||
       old.selected != selected ||
       old.peaks != peaks ||
       old.thumbs != thumbs ||

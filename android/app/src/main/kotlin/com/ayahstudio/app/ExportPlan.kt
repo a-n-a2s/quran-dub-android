@@ -37,6 +37,9 @@ data class ExportPlan(
     val trimEndMs: Long = -1L,
     /** يوم 11: تغميق الفيديو تحت النص (0..0.6). */
     val darken: Float = 0f,
+    /** يوم 13: الأجزاء المسموعة من صوت الفيديو/ملف التلاوة (µs على خط الناتج). null = كله. */
+    val videoKeepUs: List<LongArray>? = null,
+    val externalKeepUs: List<LongArray>? = null,
 ) {
     val isTrimmed: Boolean get() = trimStartMs > 0L || trimEndMs >= 0L
 
@@ -99,6 +102,14 @@ data class ExportPlan(
             }
             cues.sortBy { it.startUs }
             val trim = o.optJSONObject("trim")
+            val keep = o.optJSONObject("audioKeep")
+            fun keepOf(name: String): List<LongArray>? {
+                val arr = keep?.optJSONArray(name) ?: return null
+                return (0 until arr.length()).map {
+                    val p = arr.getJSONArray(it)
+                    longArrayOf(p.getLong(0) * 1000L, p.getLong(1) * 1000L)
+                }
+            }
             return ExportPlan(
                 id = o.getString("id"),
                 input = o.getString("input"),
@@ -124,6 +135,8 @@ data class ExportPlan(
                 trimStartMs = trim?.optLong("startMs", 0L) ?: 0L,
                 trimEndMs = if (trim == null || trim.isNull("endMs")) -1L else trim.getLong("endMs"),
                 darken = o.optDouble("darken", 0.0).toFloat(),
+                videoKeepUs = keepOf("video"),
+                externalKeepUs = keepOf("external"),
             )
         }
     }
