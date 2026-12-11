@@ -92,6 +92,9 @@ class OverlayTimeline {
       } else {
         holdEnd = s.end + config.tailAfterLast;
       }
+      // يوم 13: بعد حذف المقطع التالي لا يمتد النص فوق وقت المحذوف.
+      final cap = s.holdUntil;
+      if (cap != null) holdEnd = math.min(holdEnd, math.max(s.end, cap));
       if (videoDuration != null && videoDuration > 0) {
         holdEnd = math.min(holdEnd, videoDuration);
       }

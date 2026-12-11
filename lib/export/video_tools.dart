@@ -172,6 +172,7 @@ List<RecitationSegment> trimSegments(List<RecitationSegment> segments, double st
         s.copyWith(
           start: math.max(0.0, s.start - start),
           end: math.min(d, s.end - start),
+          holdUntil: s.holdUntil == null ? null : s.holdUntil! - start,
         ),
   ];
 }

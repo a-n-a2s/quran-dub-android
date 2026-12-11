@@ -87,6 +87,13 @@ class RecitationSegment {
   final double? spanFrom;
   final double? spanTo;
 
+  /// (يوم 13، بلاغ أنس: حذف آية من الخط الزمني كان يُبقي نصًّا ظاهرًا مكانها)
+  /// أقصى وقت (ثوانٍ) يبقى فيه نص هذا المقطع ظاهرًا بعد نهايته. يُضبط عند حذف
+  /// المقطع الذي بعده: كان النص يمتد "حتى بداية المقطع التالي" فيغطي وقت
+  /// المحذوف. العرض الفعلي ينتهي عند min(بداية التالي، max(النهاية، هذا الحد)).
+  /// null = بلا حد (السلوك الأصلي).
+  final double? holdUntil;
+
   const RecitationSegment({
     required this.start,
     required this.end,
@@ -108,6 +115,7 @@ class RecitationSegment {
     this.inferred = false,
     this.spanFrom,
     this.spanTo,
+    this.holdUntil,
   });
 
   String? get ref => surah == null ? null : '$surah:$ayah';
@@ -147,6 +155,8 @@ class RecitationSegment {
     bool? inferred,
     double? spanFrom,
     double? spanTo,
+    double? holdUntil,
+    bool clearHoldUntil = false,
   }) =>
       RecitationSegment(
         start: start ?? this.start,
@@ -169,6 +179,7 @@ class RecitationSegment {
         inferred: inferred ?? this.inferred,
         spanFrom: spanFrom ?? this.spanFrom,
         spanTo: spanTo ?? this.spanTo,
+        holdUntil: clearHoldUntil ? null : (holdUntil ?? this.holdUntil),
       );
 
   String get kindLabel => switch (kind) {
@@ -214,6 +225,7 @@ class RecitationSegment {
         'inferred': inferred,
         if (spanFrom != null) 'span_from': spanFrom,
         if (spanTo != null) 'span_to': spanTo,
+        if (holdUntil != null) 'hold_until': holdUntil,
       };
 
   /// من [toJson] (يوم 10: تخزين تعديلات المحرر محلياً، `ProjectEditStore`).
@@ -250,6 +262,7 @@ class RecitationSegment {
       inferred: j['inferred'] == true,
       spanFrom: (j['span_from'] is num) ? (j['span_from'] as num).toDouble() : null,
       spanTo: (j['span_to'] is num) ? (j['span_to'] as num).toDouble() : null,
+      holdUntil: (j['hold_until'] is num) ? (j['hold_until'] as num).toDouble() : null,
     );
   }
 }

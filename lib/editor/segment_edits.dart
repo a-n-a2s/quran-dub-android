@@ -77,8 +77,16 @@ SegmentEdit changeAyah(
     [for (var i = from; i <= to; i++) (segs[i].start, segs[i].end)],
     options: options,
   );
-  final out = [...segs]..replaceRange(from, to + 1, rebuilt);
+  final out = [...segs]..replaceRange(from, to + 1, _carryHold(segs[to], rebuilt));
   return SegmentEdit(out, _identity(segs.length), focus: index);
+}
+
+/// يوم 13: إعادة بناء مجموعة أجزاء لا تُسقط حد العرض ([RecitationSegment.holdUntil])
+/// الذي وضعه حذف سابق؛ ينتقل إلى آخر جزء جديد.
+List<RecitationSegment> _carryHold(RecitationSegment lastOld, List<RecitationSegment> rebuilt) {
+  final h = lastOld.holdUntil;
+  if (h == null || rebuilt.isEmpty) return rebuilt;
+  return [...rebuilt]..last = rebuilt.last.copyWith(holdUntil: h);
 }
 
 /// حذف المقطع [index]. لو كان جزء من آية مقسومة، **الأجزاء الباقية بتضل زي
@@ -93,6 +101,17 @@ SegmentEdit deleteSegment(
 }) {
   final (from, to) = readingGroupAt(segs, index);
   final out = [...segs]..removeAt(index);
+  // يوم 13 (بلاغ أنس): الحذف يزيل النص من المعاينة والتصدير فعلًا. كان نص
+  // المقطع السابق يمتد "حتى بداية التالي" فيغطي وقت المحذوف؛ الآن يتوقف حيث
+  // كان يتوقف قبل الحذف (بداية المحذوف)، فيبقى وقت المحذوف بلا نص.
+  if (index > 0) {
+    final prev = out[index - 1];
+    final cut = segs[index].start;
+    final old = prev.holdUntil;
+    if (cut >= prev.start) {
+      out[index - 1] = prev.copyWith(holdUntil: old == null ? cut : math.min(old, cut));
+    }
+  }
   if (to > from) {
     final n = to - from; // عدد الباقي
     for (var k = 0; k < n; k++) {
@@ -160,7 +179,7 @@ SegmentEdit convertToNonQuran(
   final s = segs[index];
   final replacement =
       buildUserTextSegment(start: s.start, end: s.end, userText: userText)
-          .copyWith(clearUserText: userText.trim().isEmpty);
+          .copyWith(clearUserText: userText.trim().isEmpty, holdUntil: s.holdUntil);
   final (from, to) = readingGroupAt(segs, index);
   final out = [...segs]..[index] = replacement;
   if (text != null && to > from && s.surah != null && s.ayah != null) {
@@ -169,7 +188,7 @@ SegmentEdit convertToNonQuran(
       final part = buildAyahReading(text, s.surah!, s.ayah!,
           [for (var i = a; i <= b; i++) (out[i].start, out[i].end)],
           options: options, confidence: out[a].confidence);
-      out.replaceRange(a, b + 1, part);
+      out.replaceRange(a, b + 1, _carryHold(out[b], part));
     }
   }
   return SegmentEdit(out, _identity(segs.length), focus: index);
@@ -251,7 +270,7 @@ SegmentEdit splitAyahAtWords(QuranTextSource text, List<RecitationSegment> segs,
     confidence: s.confidence,
   );
   if (rebuilt.isEmpty) return SegmentEdit(segs, _identity(segs.length), focus: index);
-  final out = [...segs]..replaceRange(from, to + 1, rebuilt);
+  final out = [...segs]..replaceRange(from, to + 1, _carryHold(segs[to], rebuilt));
   final delta = rebuilt.length - oldCount;
   final mapping = <int?>[
     for (var i = 0; i < segs.length; i++)
