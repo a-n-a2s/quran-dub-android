@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../access/auto_access.dart';
 import '../l10n/strings.dart';
 import '../l10n/surah_names.dart';
 import '../pipeline/project_input.dart';
@@ -773,47 +774,195 @@ class MushafFeatureCard extends StatelessWidget {
 
 /// زر "النسخ التلقائي لآيات القرآن" تحت "مصحفي" (يوم 14، طلب أنس): يفتح صفحة
 /// فيها تحميل ملف أو تصوير، ودقائق التصدير، والاشتراكات، والخطة المجانية.
+///
+/// نسخة الأصدقاء رقم 2: الخانة مقفلة بكود دخول (lib/access/auto_access.dart)
+/// لحد ما يتحقق كود صحيح على هذا الجهاز؛ بعدها بتفتح مباشرة بدون كود كل مرة.
 class AutoTranscribeCard extends StatelessWidget {
   const AutoTranscribeCard({super.key});
 
-  static void open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AutoTranscribeScreen()));
+  static Future<void> open(BuildContext context) async {
+    if (!AppSettings.autoUnlocked.value) {
+      final unlocked = await showAccessCodeSheet(context);
+      if (unlocked != true || !context.mounted) return;
+    }
+    if (!context.mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AutoTranscribeScreen()));
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = AyahPalette.of(context);
-    return GlassCard(
-      key: const ValueKey('home-auto-card'),
-      padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
-      borderColor: kAutoTeal.withValues(alpha: 0.6),
-      onTap: () => open(context),
-      child: Row(
-        children: [
-          const AutoEmblem(size: 76),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.tr('home.autoTitle'),
-                    style: TextStyle(
-                        fontFamily: kUiFont,
-                        fontSize: 20,
-                        height: 1.3,
-                        fontWeight: FontWeight.w700,
-                        color: p.text)),
-                const SizedBox(height: 6),
-                Text(context.tr('home.autoDesc'),
-                    style: TextStyle(
-                        fontFamily: kUiFont, fontSize: 13, height: 1.45, color: p.textMuted)),
-              ],
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppSettings.autoUnlocked,
+      builder: (_, unlocked, __) => GlassCard(
+        key: const ValueKey('home-auto-card'),
+        padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
+        borderColor: kAutoTeal.withValues(alpha: 0.6),
+        onTap: () => open(context),
+        child: Row(
+          children: [
+            const AutoEmblem(size: 76),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(context.tr('home.autoTitle'),
+                          style: TextStyle(
+                              fontFamily: kUiFont,
+                              fontSize: 20,
+                              height: 1.3,
+                              fontWeight: FontWeight.w700,
+                              color: p.text)),
+                      if (!unlocked) AyahTag(context.tr('access.badge'), gold: false),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(context.tr('home.autoDesc'),
+                      style: TextStyle(
+                          fontFamily: kUiFont, fontSize: 13, height: 1.45, color: p.textMuted)),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
-          Icon(Icons.chevron_right_rounded, color: p.accentText, size: 28),
-        ],
+            const SizedBox(width: 6),
+            Icon(unlocked ? Icons.chevron_right_rounded : Icons.lock_outline_rounded,
+                color: p.accentText, size: unlocked ? 28 : 24),
+          ],
+        ),
       ),
     );
+  }
+}
+
+/// لوحة سفلية لإدخال كود الدخول (lib/access/auto_access.dart).
+/// بترجع true لو انفتح (كود صحيح)، وإلا null.
+Future<bool?> showAccessCodeSheet(BuildContext context) {
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+      child: const _AccessCodeSheet(),
+    ),
+  );
+}
+
+class _AccessCodeSheet extends StatefulWidget {
+  const _AccessCodeSheet();
+
+  @override
+  State<_AccessCodeSheet> createState() => _AccessCodeSheetState();
+}
+
+class _AccessCodeSheetState extends State<_AccessCodeSheet> {
+  final _controller = TextEditingController();
+  String? _error;
+  bool _checking = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_checking) return;
+    final input = _controller.text;
+    if (normalizeAccessCode(input).isEmpty) return;
+    setState(() {
+      _checking = true;
+      _error = null;
+    });
+    final result = await redeemAccessCode(input, await AppSettings.deviceId());
+    if (!mounted) return;
+    if (result != AccessResult.ok) {
+      HapticFeedback.heavyImpact();
+      setState(() {
+        _checking = false;
+        _error = context.tr(switch (result) {
+          AccessResult.used => 'access.used',
+          AccessResult.network => 'access.network',
+          _ => 'access.wrong',
+        });
+      });
+      return;
+    }
+    await AppSettings.setAutoUnlocked(true);
+    if (!mounted) return;
+    Navigator.of(context).pop(true);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.tr('access.unlocked'))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AyahPalette.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.tr('access.title'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontFamily: kUiFont, fontSize: 22, fontWeight: FontWeight.w700, color: p.text)),
+            const SizedBox(height: 6),
+            Text(context.tr('access.hint'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: kUiFont, fontSize: 13, height: 1.45, color: p.textMuted)),
+            const SizedBox(height: 18),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: TextField(
+                controller: _controller,
+                autofocus: true,
+                textAlign: TextAlign.center,
+                textCapitalization: TextCapitalization.characters,
+                inputFormatters: [UpperCaseTextFormatter()],
+                textInputAction: TextInputAction.done,
+                onChanged: (_) {
+                  if (_error != null) setState(() => _error = null);
+                },
+                onSubmitted: (_) => _submit(),
+                style: TextStyle(
+                    fontFamily: kUiFont,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.2,
+                    color: p.text),
+                decoration: InputDecoration(
+                  hintText: context.tr('access.fieldLabel'),
+                  errorText: _error,
+                  prefixIcon: Icon(Icons.vpn_key_outlined, color: p.accentText),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            GoldButton(
+              label: context.tr('access.submit'),
+              icon: Icons.check_rounded,
+              onPressed: _checking ? null : _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// يحوّل الإدخال لحروف كابيتال أثناء الكتابة (شكل الكود: حروف وأرقام فقط).
+class UpperCaseTextFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    return newValue.copyWith(text: newValue.text.toUpperCase());
   }
 }
 

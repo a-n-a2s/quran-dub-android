@@ -113,6 +113,36 @@ const Map<String, List<String>> kStrings = {
     'Muat naik klip bacaan, dan aplikasi akan mengenal pasti ayat lalu menulisnya bersama tafsir pada video secara automatik.',
     'Unggah klip bacaan, lalu aplikasi mengenali ayat dan menuliskannya beserta tafsirnya di atas video secara otomatis.',
   ],
+  // ───────────── كود الدخول (نسخة الأصدقاء رقم 2) ─────────────
+  'access.badge': ['بحاجة كود دخول', 'Access code needed', 'Perlukan kod akses', 'Perlu kode akses'],
+  'access.title': ['كود الدخول', 'Access code', 'Kod akses', 'Kode akses'],
+  'access.hint': [
+    'هذه نسخة محدودة التوزيع. أدخل كود الدخول الذي حصلت عليه لتفعيلها على هذا الجهاز.',
+    'This is a limited-distribution version. Enter the access code you were given to activate it on this device.',
+    'Ini versi edaran terhad. Masukkan kod akses yang anda terima untuk mengaktifkannya pada peranti ini.',
+    'Ini versi distribusi terbatas. Masukkan kode akses yang Anda terima untuk mengaktifkannya di perangkat ini.',
+  ],
+  'access.fieldLabel': ['كود الدخول', 'Access code', 'Kod akses', 'Kode akses'],
+  'access.submit': ['تأكيد', 'Confirm', 'Sahkan', 'Konfirmasi'],
+  'access.wrong': ['الكود غير صحيح', 'That code is not correct', 'Kod itu tidak betul', 'Kode itu tidak benar'],
+  'access.used': [
+    'هذا الكود مستخدم على جهاز آخر',
+    'This code is already used on another device',
+    'Kod ini telah digunakan pada peranti lain',
+    'Kode ini sudah dipakai di perangkat lain',
+  ],
+  'access.network': [
+    'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى',
+    'Could not reach the server. Check your internet and try again',
+    'Pelayan tidak dapat dihubungi. Semak internet anda dan cuba lagi',
+    'Server tidak dapat dihubungi. Periksa internet Anda dan coba lagi',
+  ],
+  'access.unlocked': [
+    'تم تفعيل الميزة على هذا الجهاز',
+    'The feature is now active on this device',
+    'Ciri ini kini aktif pada peranti ini',
+    'Fitur ini kini aktif di perangkat ini',
+  ],
   'home.upload': ['تحميل الملف', 'Upload a file', 'Muat naik fail', 'Unggah file'],
   'home.recordNow': ['أو صوّر مقطعًا الآن', 'or record a clip now', 'atau rakam klip sekarang', 'atau rekam klip sekarang'],
   'home.recentTitle': [
